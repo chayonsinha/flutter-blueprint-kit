@@ -51,6 +51,7 @@ one; it never copies kit files over tailored project files.
 
 Do not edit, create or delete files, and do not commit, until the user approves the plan. After approval,
 apply the approved items through the normal feature loop (`/flutter-blueprint:feature` steps 4–7: tests,
-`/flutter-blueprint:verify`, architect REVIEW). Update the "Blueprint kit version" row with the new
+the checks `/flutter-blueprint:verify` lists, run directly since you cannot invoke user-only commands,
+then the architect REVIEW). Update the "Blueprint kit version" row with the new
 version, source revision and date only after the applied items pass their checks. Record deferred items
 in `.project/memory/CONTEXT.md` so the next upgrade picks them up.

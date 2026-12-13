@@ -4,6 +4,12 @@
 
 No changes yet.
 
+## 0.5.2 — 2026-12-13
+
+- Kit only: add the plugin icon (`.claude-plugin/icon.png`, 1024 px), the last plugin-directory warning.
+- Kit only: `/flutter-blueprint:upgrade` tells the agent to run the checks `/flutter-blueprint:verify`
+  lists directly; the model cannot invoke user-only commands (found upgrading field test 2 to 0.5.0).
+
 ## 0.5.1 — 2026-12-13
 
 Publishing:
