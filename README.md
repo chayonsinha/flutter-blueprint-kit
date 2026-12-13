@@ -4,8 +4,6 @@ A portable starting kit for Flutter projects using BLoC/Cubit, constructor injec
 Firebase, and version-committing release scripts. Built from a study of a production Flutter app, with
 product details removed and known implementation gaps turned into explicit engineering requirements.
 
-## Copy into a repository and test
-
 ## Install (Claude Code)
 
 The kit is a Claude Code plugin (`flutter-blueprint`) in its own marketplace (`flutter-blueprint-tools`),
@@ -19,31 +17,46 @@ plus portable skills for Codex. Install it from GitHub, pinned to a release tag:
 For a shared project, pin it at project scope so collaborators get the same version:
 
 ```bash
-claude plugin marketplace add "https://github.com/chayonsinha/flutter-blueprint-kit.git#v0.5.0" --scope project
+claude plugin marketplace add "https://github.com/chayonsinha/flutter-blueprint-kit.git#v0.6.0" --scope project
 claude plugin install flutter-blueprint@flutter-blueprint-tools --scope project
 ```
 
 Then ask for a new Flutter app in plain words; the bootstrap skill loads on its own. It includes two
 skills, five everyday commands and the read-only `flutter-blueprint-architect` agent, with no servers,
 hooks or automatic third-party installs. Upgrading an existing project: `/flutter-blueprint:upgrade`.
-For session-only testing, use `claude --plugin-dir /path/to/a/checkout`; validation and Codex setup are
+For session-only testing, use `claude --plugin-dir /path/to/a/checkout/plugins/flutter-blueprint`; validation and Codex setup are
 in [INSTALL_AND_TEST.md](INSTALL_AND_TEST.md). The version is in
-[.claude-plugin/plugin.json](.claude-plugin/plugin.json). Last field-tested with Flutter 3.50.0 /
+[.claude-plugin/plugin.json](plugins/flutter-blueprint/.claude-plugin/plugin.json). Last field-tested with Flutter 3.50.0 /
 Dart 3.14.0 on a new iOS/Android app with GitHub Actions CI, 2026-12-13
 ([record](research/FIELD_TEST_2026-12-13_NEW_APP_CI.md)). License: [MIT](LICENSE).
 
+## Repository layout
+
+| Path | Holds |
+| --- | --- |
+| `plugins/flutter-blueprint/` | The plugin as installed and submitted: skills, commands, agent, evals, changelog. Documents only. |
+| `reference/project-template/` | The real, tested reference code and scripts (Dart, `build.sh`, `ci.yml`) |
+| `tools/`, `tests/` | Kit tooling: validator, release prep, the generator for the plugin's reference-code copies, and the tests |
+| `.claude-plugin/marketplace.json` | The `flutter-blueprint-tools` marketplace, pointing at the plugin folder |
+
+The plugin directory accepts only documents from publishers it hasn't verified, so the plugin carries
+the reference code as Markdown, each file in a fenced block with its SHA-256. After editing anything
+under `reference/`, run `python3 -B tools/build_reference_docs.py`; a test fails while the copies are
+stale, and another proves each block reproduces its original byte for byte. Bootstrap writes each
+block out and checks its hash before editing it.
+
 ## Start a new project
 
-1. Copy this entire `blueprint-kit` folder into the new workspace, or give the agent its path.
+1. Install the plugin, or give the agent the path of a kit checkout.
 2. Paste [START_HERE.md](START_HERE.md) into Claude Code or Codex.
 3. Answer the setup interview. The agent records answers, presents a project plan, and generates
    only the chosen platforms and integrations. No Firebase connection is assumed.
 4. Keep the generated AGENTS.md, CLAUDE.md, docs, Feature.md, and `.project/memory/` with the project.
 
 The reusable project files live inside
-[the bootstrap skill's assets](skills/flutter-project-bootstrap/assets/project-template/AGENTS.md).
+[the bootstrap skill's assets](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/AGENTS.template.md).
 They are templates: unresolved fields are intentional, and must be resolved before dependent work.
-The template ships a tested reference `scripts/build.sh` for Android/iOS and reference Dart code;
+The kit ships a tested reference `build.sh` for Android/iOS and reference Dart code;
 `deploy.sh` and other targets are specified in the release guide. There is no preconfigured Firebase
 application.
 
@@ -77,7 +90,7 @@ Install both `flutter-project-bootstrap` and `flutter-project-architecture`.
 | Claude Code | `.claude/skills/<skill-name>/` | `~/.claude/skills/<skill-name>/` |
 | Codex | `.agents/skills/<skill-name>/` | `~/.agents/skills/<skill-name>/` |
 
-For example, copy `skills/flutter-project-bootstrap/` into
+For example, copy `plugins/flutter-blueprint/skills/flutter-project-bootstrap/` into
 `.claude/skills/flutter-project-bootstrap/` and `.agents/skills/flutter-project-bootstrap/`,
 then repeat for the architecture skill. Do not overwrite existing skills without comparing them.
 Follow the runtime's current reload/discovery guidance if a newly installed skill is not listed.
@@ -92,16 +105,16 @@ update both from the same kit version. Project-local instructions remain the sou
 
 ## What is included
 
-- [Required UI skill setup](skills/flutter-project-bootstrap/assets/project-template/docs/UI_SKILL_SETUP.md):
+- [Required UI skill setup](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/UI_SKILL_SETUP.md):
   check/install frontend-design for Claude Code and Codex before UI work.
-- [Agent plugin selection](skills/flutter-project-bootstrap/assets/project-template/docs/AGENT_TOOLING.md):
+- [Agent plugin selection](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/AGENT_TOOLING.md):
   optional Superpowers, Flutter/Dart, Firebase, browser, security and research tools.
-- [Bootstrap skill](skills/flutter-project-bootstrap/SKILL.md): interview, adaptation, setup, handoff.
-- [Architecture skill](skills/flutter-project-architecture/SKILL.md): change plans and diff reviews.
+- [Bootstrap skill](plugins/flutter-blueprint/skills/flutter-project-bootstrap/SKILL.md): interview, adaptation, setup, handoff.
+- [Architecture skill](plugins/flutter-blueprint/skills/flutter-project-architecture/SKILL.md): change plans and diff reviews.
 - Reference Dart code (Result, Failure, BaseRepository, AppProviderSetup), lint configuration and an
   architecture test that enforces the layer direction; see
-  [the architecture blueprint](skills/flutter-project-bootstrap/assets/project-template/docs/FLUTTER_BLUEPRINT.md).
-- [Project template](skills/flutter-project-bootstrap/assets/project-template/docs/PROJECT_SETUP.md):
+  [the architecture blueprint](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/FLUTTER_BLUEPRINT.md).
+- [Project template](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/PROJECT_SETUP.md):
   project questions, Flutter architecture, Firebase, platforms, releases, testing and memory.
 - Field test records ([1](research/FIELD_TEST_2026-11-18_BOOTSTRAP.md), [2](research/FIELD_TEST_2026-12-13_NEW_APP_CI.md)):
   real bootstraps and what they changed in the kit.
@@ -116,19 +129,19 @@ The template also includes these operational guides:
 
 | Guide | Purpose |
 | --- | --- |
-| [Project health](skills/flutter-project-bootstrap/assets/project-template/docs/PROJECT_HEALTH.md) | Toolchain, configuration and selected-platform readiness |
-| [Dependency upgrades](skills/flutter-project-bootstrap/assets/project-template/docs/DEPENDENCY_UPGRADES.md) | Compatible upgrades, tests and recovery |
-| [Release recovery](skills/flutter-project-bootstrap/assets/project-template/docs/RELEASE_RECOVERY.md) | Failed builds, partial deploys, store rejection and rollback |
-| [Security/privacy](skills/flutter-project-bootstrap/assets/project-template/docs/SECURITY_PRIVACY.md) | Real data, authorization, permissions and lifecycle checks |
-| [Firebase cost design](skills/flutter-project-bootstrap/assets/project-template/docs/FIREBASE_COST_DESIGN.md) | Schema/query planning, listener/read/write budgets and backend amplification checks |
-| [Localization](skills/flutter-project-bootstrap/assets/project-template/docs/LOCALIZATION.md) | Interview-selected locales, RTL and regional formatting |
-| [Accessibility](skills/flutter-project-bootstrap/assets/project-template/docs/ACCESSIBILITY.md) | UI acceptance and assistive-technology verification |
-| [Performance/cost](skills/flutter-project-bootstrap/assets/project-template/docs/PERFORMANCE_COST.md) | Measured baselines and project-specific budgets |
-| [Adoption audit](skills/flutter-project-bootstrap/assets/project-template/docs/ADOPTION_AUDIT.md) | Safe phased adoption into an existing project |
-| [Change workflow](skills/flutter-project-bootstrap/assets/project-template/docs/CHANGE_WORKFLOW.md) | Short routine plans and fuller major-change plans |
-| [Feature flags](skills/flutter-project-bootstrap/assets/project-template/docs/FEATURE_FLAGS.md) | Optional flags, cohorts, staged exposure, safe disable and retirement |
-| [Acceptance testing](skills/flutter-project-bootstrap/assets/project-template/docs/ACCEPTANCE_TESTS.md) | Critical real user journeys, safe environments and honest coverage |
-| [Repository hygiene](skills/flutter-project-bootstrap/assets/project-template/docs/REPOSITORY_HYGIENE.md) | Secrets, generated files, locks, artifacts and preserved Git state |
+| [Project health](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/PROJECT_HEALTH.md) | Toolchain, configuration and selected-platform readiness |
+| [Dependency upgrades](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/DEPENDENCY_UPGRADES.md) | Compatible upgrades, tests and recovery |
+| [Release recovery](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/RELEASE_RECOVERY.md) | Failed builds, partial deploys, store rejection and rollback |
+| [Security/privacy](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/SECURITY_PRIVACY.md) | Real data, authorization, permissions and lifecycle checks |
+| [Firebase cost design](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/FIREBASE_COST_DESIGN.md) | Schema/query planning, listener/read/write budgets and backend amplification checks |
+| [Localization](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/LOCALIZATION.md) | Interview-selected locales, RTL and regional formatting |
+| [Accessibility](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/ACCESSIBILITY.md) | UI acceptance and assistive-technology verification |
+| [Performance/cost](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/PERFORMANCE_COST.md) | Measured baselines and project-specific budgets |
+| [Adoption audit](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/ADOPTION_AUDIT.md) | Safe phased adoption into an existing project |
+| [Change workflow](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/CHANGE_WORKFLOW.md) | Short routine plans and fuller major-change plans |
+| [Feature flags](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/FEATURE_FLAGS.md) | Optional flags, cohorts, staged exposure, safe disable and retirement |
+| [Acceptance testing](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/ACCEPTANCE_TESTS.md) | Critical real user journeys, safe environments and honest coverage |
+| [Repository hygiene](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/REPOSITORY_HYGIENE.md) | Secrets, generated files, locks, artifacts and preserved Git state |
 
 After bootstrapping, update the destination project's own docs and architect prompt when its
 architecture changes. Promote a lesson back into this kit only if it applies to other Flutter apps.
@@ -136,7 +149,8 @@ Do not overwrite working projects with later template versions; compare and appl
 
 ## Validate changes
 
-Run `python3 -B -m unittest discover -s tests -v` and
+Run `python3 -B tools/build_reference_docs.py` after editing `reference/`, then
+`python3 -B -m unittest discover -s tests -v` and
 `python3 -B tools/validate_package.py --claude` (Python 3, Ruby YAML and Claude CLI required).
 Validate a clean copied package with `--root /path/to/copy` if Finder regenerates OS metadata.
 See [runtime acceptance scenarios](tests/ACCEPTANCE.md) and

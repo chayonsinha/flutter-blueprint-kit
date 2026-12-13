@@ -1,7 +1,7 @@
 # Paste this into the new project's agent
 
 Use the `flutter-project-bootstrap` skill in this kit. If it is not installed, read
-`skills/flutter-project-bootstrap/SKILL.md` relative to the kit directory I provided, then use
+`plugins/flutter-blueprint/skills/flutter-project-bootstrap/SKILL.md` relative to the kit directory I provided, then use
 its `assets/project-template/` files. Work in my destination project, not in the source kit.
 
 Ask me the project tier (prototype, product or regulated) first and scale the adopted docs to it;

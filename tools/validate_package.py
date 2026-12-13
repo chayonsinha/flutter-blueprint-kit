@@ -10,24 +10,32 @@ import subprocess
 import sys
 from urllib.parse import unquote, urlsplit
 
-TEMPLATE = 'skills/flutter-project-bootstrap/assets/project-template/'
+PLUGIN = 'plugins/flutter-blueprint/'
+TEMPLATE = PLUGIN + 'skills/flutter-project-bootstrap/assets/project-template/'
+REFERENCE = 'reference/project-template/'
+REFERENCE_DOCS = PLUGIN + 'skills/flutter-project-bootstrap/assets/reference-code/'
 REQUIRED = [
-    '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json',
-    'skills/flutter-project-bootstrap/SKILL.md',
-    'skills/flutter-project-architecture/SKILL.md',
-    'agents/flutter-blueprint-architect.md',
-    *[f'commands/{c}.md' for c in ('plan', 'review', 'verify', 'feature', 'upgrade')],
-    *[TEMPLATE + p for p in ('AGENTS.md', 'CLAUDE.md', 'Feature.md',
-      '.claude/agents/project-architect.md', '.project/memory/CONTEXT.md',
+    '.claude-plugin/marketplace.json', PLUGIN + '.claude-plugin/plugin.json', PLUGIN + 'LICENSE',
+    PLUGIN + 'CHANGELOG.md', PLUGIN + 'skills/flutter-project-bootstrap/SKILL.md',
+    PLUGIN + 'skills/flutter-project-architecture/SKILL.md',
+    PLUGIN + 'agents/flutter-blueprint-architect.md', REFERENCE_DOCS + 'INDEX.md',
+    *[f'{PLUGIN}commands/{c}.md' for c in ('plan', 'review', 'verify', 'feature', 'upgrade')],
+    *[TEMPLATE + p for p in ('AGENTS.template.md', 'CLAUDE.template.md', 'Feature.md',
+      'architect-agent/project-architect.md', '.project/memory/CONTEXT.md',
       '.project/memory/INDEX.md', '.project/memory/sessions/TEMPLATE.md',
       '.project/memory/decisions/TEMPLATE.md')],
 ]
-REFERENCE_CODE = [TEMPLATE + p for p in (
-    'analysis_options.yaml', 'lib/utils/result.dart', 'lib/utils/failures.dart',
+REFERENCE_CODE = [TEMPLATE + 'analysis_options.yaml', *[REFERENCE + p for p in (
+    'lib/utils/result.dart', 'lib/utils/failures.dart',
     'lib/logic/repositories/base_repository.dart', 'lib/logic/providers/app_provider.dart',
-    'test/architecture/layer_rules_test.dart')]
-CI_TEMPLATE = TEMPLATE + '.github/workflows/ci.yml'
-EXECUTABLE = [TEMPLATE + 'scripts/build.sh', TEMPLATE + 'scripts/tests/build_sh_test.sh']
+    'test/architecture/layer_rules_test.dart')]]
+CI_TEMPLATE = REFERENCE + '.github/workflows/ci.yml'
+EXECUTABLE = [REFERENCE + 'scripts/build.sh', REFERENCE + 'scripts/tests/build_sh_test.sh']
+# What Anthropic's plugin directory accepts from an unverified publisher (the portal's rules).
+DIRECTORY_SUFFIXES = {'.md', '.txt', '.json', '.yaml', '.yml', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico'}
+DIRECTORY_NAMES = {'LICENSE', 'VERSION', '.gitignore', '.gitattributes'}
+DIRECTORY_IMAGES = {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico'}
+DIRECTORY_TEXT_LIMIT = 500 * 1024
 # Optional template guides and the <!-- if:name --> guard their references need elsewhere.
 # A guard names exactly one condition. Don't nest guards; use separate blocks instead.
 CONDITIONAL = {'FIREBASE.md': 'firebase', 'FIREBASE_COST_DESIGN.md': 'firebase',
@@ -111,6 +119,38 @@ def gitattributes_errors(root):
     return sorted(set(errors))
 
 
+def directory_errors(root, files):
+    """Keep the submitted plugin folder within the plugin directory's rules for unverified publishers."""
+    errors, text_bytes = [], 0
+    for path in files:
+        rel = path.relative_to(root).as_posix()
+        if not rel.startswith(PLUGIN):
+            continue
+        inner = rel[len(PLUGIN):]
+        parts = inner.split('/')
+        if path.suffix.lower() not in DIRECTORY_SUFFIXES and path.name not in DIRECTORY_NAMES:
+            errors.append(f'{rel}: file type the plugin directory refuses; keep code in reference/')
+        if path.name.lower() in ('agents.md', 'claude.md', 'claude.local.md'):
+            errors.append(f'{rel}: the plugin directory refuses this file name; ship it as *.template.md')
+        if any(p in ('.claude', 'node_modules') for p in parts[:-1]):
+            errors.append(f'{rel}: folder the plugin directory refuses')
+        if '.claude-plugin' in parts[:-1] and (parts[0] != '.claude-plugin' or (
+                path.name != 'plugin.json' and path.suffix.lower() not in DIRECTORY_IMAGES)):
+            errors.append(f'{rel}: only plugin.json and images may sit in the plugin\'s .claude-plugin')
+        if any(p in ('agents', 'commands') for p in parts[1:-1]):
+            errors.append(f'{rel}: an agents/commands folder outside the plugin root is refused')
+        if path.suffix.lower() not in DIRECTORY_IMAGES:
+            data = path.read_bytes()
+            text_bytes += len(data)
+            if data.startswith(b'#!'):
+                errors.append(f'{rel}: starts with #!; the plugin directory refuses scripts')
+            if b'\0' in data:
+                errors.append(f'{rel}: contains NUL bytes')
+    if text_bytes > DIRECTORY_TEXT_LIMIT:
+        errors.append(f'{PLUGIN}: {text_bytes} bytes of non-image files exceeds {DIRECTORY_TEXT_LIMIT}')
+    return errors
+
+
 def validate(root):
     """Return actionable static validation errors for an unpacked Path."""
     errors = []
@@ -126,16 +166,18 @@ def validate(root):
             errors.append(f'missing reference release file: {name}')
         elif not os.access(path, os.X_OK):
             errors.append(f'reference release file not executable: {name}')
-    for path in package_files(root):
+    files = package_files(root)
+    errors.extend(directory_errors(root, files))
+    for path in files:
         rel = path.relative_to(root).as_posix()
         if path.name in ('.DS_Store', 'Thumbs.db'):
             errors.append(f'machine artifact: {rel}')
-        if rel.startswith(TEMPLATE) and path.suffix in ('.md', '.sh', '.yaml', '.json', '.dart'):
+        if rel.startswith((TEMPLATE, REFERENCE)) and path.suffix in ('.md', '.sh', '.yaml', '.yml', '.json', '.dart'):
             text = path.read_text(errors='replace')
             for leak in source_leaks():
                 if leak.lower() in text.lower():
                     errors.append(f'{rel}: source-application reference {leak} in the project template')
-            if path.suffix == '.md':
+            if path.suffix == '.md' and rel.startswith(TEMPLATE):
                 errors.extend(guard_errors(rel, text))
             for line_no, line in enumerate(text.splitlines(), 1):
                 if COCOAPODS_ALLOWANCE.search(line) and not re.search(r'\b(no|not|never)\b', line, re.I):
@@ -143,8 +185,8 @@ def validate(root):
     errors.extend(ci_template_errors(root / CI_TEMPLATE))
     errors.extend(gitattributes_errors(root))
     manifests = {}
-    for name in ('plugin', 'marketplace'):
-        path = root / '.claude-plugin' / f'{name}.json'
+    for name, path in (('plugin', root / PLUGIN / '.claude-plugin/plugin.json'),
+                       ('marketplace', root / '.claude-plugin/marketplace.json')):
         try:
             data = json.loads(path.read_text())
             if not isinstance(data, dict) or not isinstance(data.get('name'), str):
@@ -158,10 +200,10 @@ def validate(root):
             errors.append('plugin.json: version must be MAJOR.MINOR.PATCH')
         else:
             for name in ('flutter-project-bootstrap', 'flutter-project-architecture'):
-                marker = root / 'skills' / name / 'VERSION'
+                marker = root / PLUGIN / 'skills' / name / 'VERSION'
                 if not marker.is_file() or marker.read_text().strip() != version:
                     errors.append(f'{name}: version marker missing or differs from plugin.json')
-            changelog = root / 'CHANGELOG.md'
+            changelog = root / PLUGIN / 'CHANGELOG.md'
             if not changelog.is_file() or not re.search(
                 r'^## ' + re.escape(version) + r'(?:\s|$)', changelog.read_text(), re.M
             ):
@@ -170,7 +212,7 @@ def validate(root):
         entries = manifests['marketplace'].get('plugins', [])
         if not isinstance(entries, list) or not any(
             isinstance(e, dict) and e.get('name') == manifests['plugin']['name']
-            and e.get('source') == './' for e in entries
+            and e.get('source') == './' + PLUGIN.rstrip('/') for e in entries
         ):
             errors.append('marketplace.json: missing matching local plugin entry')
     ruby = shutil.which('ruby')
@@ -181,7 +223,7 @@ def validate(root):
             continue
         content = path.read_text()
         # Inline Markdown links used by this kit; excludes fenced examples.
-        prose = re.sub(r'^```[^\n]*\n.*?^```\s*$', '', content, flags=re.M | re.S)
+        prose = re.sub(r'^(`{3,})[^\n]*\n.*?^\1\s*$', '', content, flags=re.M | re.S)
         for target in re.findall(r'\]\(([^)]+)\)', prose):
             target = target.strip().strip('<>')
             parsed = urlsplit(target)
@@ -189,9 +231,10 @@ def validate(root):
                 continue
             if not (path.parent / unquote(parsed.path)).exists():
                 errors.append(f'{path.relative_to(root)}: broken link {target}')
-        rel_parts = path.relative_to(root).parts
+        rel_path = path.relative_to(root).as_posix()
+        rel_parts = rel_path[len(PLUGIN):].split('/') if rel_path.startswith(PLUGIN) else []
         is_command = len(rel_parts) == 2 and rel_parts[0] == 'commands'
-        is_entry = path.name == 'SKILL.md' or path.parent.name == 'agents' or is_command
+        is_entry = path.name == 'SKILL.md' or (len(rel_parts) == 2 and rel_parts[0] == 'agents') or is_command
         if is_entry and ruby:
             match = re.match(r'\A---\r?\n(.*?)\r?\n---(?:\r?\n|$)', content, re.S)
             if not match:
@@ -224,7 +267,7 @@ def main():
         if not cli:
             errors.append('Claude validation required but CLI unavailable')
         else:
-            for target in ('.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', '.'):
+            for target in (PLUGIN + '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', '.', PLUGIN):
                 result = subprocess.run([cli, 'plugin', 'validate', target, '--strict'], cwd=args.root)
                 if result.returncode:
                     errors.append(f'Claude strict validation failed: {target}')

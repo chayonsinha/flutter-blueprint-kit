@@ -8,7 +8,9 @@ import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATE = 'skills/flutter-project-bootstrap/assets/project-template'
+TEMPLATE = 'plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template'
+REFERENCE = 'reference/project-template'
+PLUGIN = 'plugins/flutter-blueprint'
 
 class PackageValidationTests(unittest.TestCase):
     def setUp(self):
@@ -29,7 +31,7 @@ class PackageValidationTests(unittest.TestCase):
         self.assertEqual(self.validate(), [])
 
     def test_missing_hidden_asset(self):
-        (self.root / 'skills/flutter-project-bootstrap/assets/project-template/.project/memory/CONTEXT.md').unlink()
+        (self.root / 'plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/.project/memory/CONTEXT.md').unlink()
         self.assertTrue(any('CONTEXT.md' in e for e in self.validate()))
 
     def test_broken_link(self):
@@ -37,20 +39,20 @@ class PackageValidationTests(unittest.TestCase):
         self.assertTrue(any('missing.md' in e for e in self.validate()))
 
     def test_invalid_manifest(self):
-        (self.root / '.claude-plugin/plugin.json').write_text('{')
+        (self.root / 'plugins/flutter-blueprint/.claude-plugin/plugin.json').write_text('{')
         self.assertTrue(any('plugin.json' in e for e in self.validate()))
 
     def test_invalid_frontmatter(self):
-        (self.root / 'skills/flutter-project-architecture/SKILL.md').write_text('---\nname: [\n---\n')
+        (self.root / 'plugins/flutter-blueprint/skills/flutter-project-architecture/SKILL.md').write_text('---\nname: [\n---\n')
         self.assertTrue(any('frontmatter' in e for e in self.validate()))
 
     def test_version_drift(self):
-        (self.root / 'skills/flutter-project-bootstrap/VERSION').write_text('99.0.0\n')
+        (self.root / 'plugins/flutter-blueprint/skills/flutter-project-bootstrap/VERSION').write_text('99.0.0\n')
         self.assertTrue(any('version' in e for e in self.validate()))
 
     def test_invalid_version(self):
         import json
-        path = self.root / '.claude-plugin/plugin.json'
+        path = self.root / 'plugins/flutter-blueprint/.claude-plugin/plugin.json'
         data = json.loads(path.read_text())
         data['version'] = 'v01.2'
         path.write_text(json.dumps(data))
@@ -72,20 +74,20 @@ class PackageValidationTests(unittest.TestCase):
 
     def test_ignored_machine_artifact_in_git_copy_passes(self):
         self._git_init()
-        (self.root / 'skills/.DS_Store').write_bytes(b'test')  # ignored by the kit's .gitignore
+        (self.root / 'plugins/flutter-blueprint/skills/.DS_Store').write_bytes(b'test')  # ignored by the kit's .gitignore
         self.assertEqual(self.validate(), [])
 
     def test_tracked_machine_artifact_in_git_copy_fails(self):
         run = self._git_init()
-        (self.root / 'skills/.DS_Store').write_bytes(b'test')
-        run('add', '-f', 'skills/.DS_Store')
+        (self.root / 'plugins/flutter-blueprint/skills/.DS_Store').write_bytes(b'test')
+        run('add', '-f', 'plugins/flutter-blueprint/skills/.DS_Store')
         self.assertTrue(any('.DS_Store' in e for e in self.validate()))
 
     def test_deleted_tracked_file_reports_instead_of_crashing(self):
         self._git_init()
-        (self.root / TEMPLATE / 'AGENTS.md').unlink()  # tracked, required, deleted from the tree
+        (self.root / TEMPLATE / 'AGENTS.template.md').unlink()  # tracked, required, deleted from the tree
         errors = self.validate()  # must not raise FileNotFoundError
-        self.assertTrue(any('AGENTS.md' in e for e in errors), errors)
+        self.assertTrue(any('AGENTS.template.md' in e for e in errors), errors)
 
     @mock.patch.dict(os.environ, {'KIT_SOURCE_LEAKS': 'SourceApp'})
     def test_source_app_leak_any_case(self):
@@ -120,7 +122,7 @@ class PackageValidationTests(unittest.TestCase):
         self.assertTrue(any('if:ci' in e for e in self.validate()))
 
     def edit_ci(self, old, new):
-        path = self.root / TEMPLATE / '.github/workflows/ci.yml'
+        path = self.root / REFERENCE / '.github/workflows/ci.yml'
         text = path.read_text()
         self.assertIn(old, text)
         path.write_text(text.replace(old, new, 1))
@@ -152,12 +154,25 @@ class PackageValidationTests(unittest.TestCase):
         self.assertTrue(any('.gitattributes:1' in e and 'eol=lf' in e for e in errors), errors)
         self.assertFalse(any('.gitattributes:2' in e for e in errors), errors)
 
+    def test_directory_refuses_code_in_plugin(self):
+        (self.root / PLUGIN / 'skills/helper.py').write_text('print(1)\n')
+        (self.root / PLUGIN / 'skills/run.md').write_text('#!/bin/sh\n')
+        (self.root / PLUGIN / 'skills/CLAUDE.md').write_text('x\n')
+        errors = self.validate()
+        self.assertTrue(any('helper.py' in e and 'refuses' in e for e in errors), errors)
+        self.assertTrue(any('run.md' in e and '#!' in e for e in errors), errors)
+        self.assertTrue(any('CLAUDE.md' in e and 'file name' in e for e in errors), errors)
+
+    def test_code_outside_plugin_is_allowed(self):
+        (self.root / 'tools/extra.py').write_text('#!/usr/bin/env python3\n')
+        self.assertFalse(any('extra.py' in e for e in self.validate()))
+
     def test_reference_script_missing(self):
-        (self.root / TEMPLATE / 'scripts/build.sh').unlink()
+        (self.root / REFERENCE / 'scripts/build.sh').unlink()
         self.assertTrue(any('scripts/build.sh' in e for e in self.validate()))
 
     def test_reference_script_not_executable(self):
-        (self.root / TEMPLATE / 'scripts/tests/build_sh_test.sh').chmod(0o644)
+        (self.root / REFERENCE / 'scripts/tests/build_sh_test.sh').chmod(0o644)
         self.assertTrue(any('build_sh_test.sh' in e for e in self.validate()))
 
 if __name__ == '__main__':

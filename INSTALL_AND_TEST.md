@@ -12,22 +12,24 @@ If using Finder, show hidden files before copying; extracting the supplied ZIP r
 
 ```text
 your-new-repo/
-  .claude-plugin/plugin.json
   .claude-plugin/marketplace.json
-  agents/flutter-blueprint-architect.md
-  skills/flutter-project-bootstrap/SKILL.md
-  skills/flutter-project-bootstrap/assets/project-template/...
-  skills/flutter-project-architecture/SKILL.md
+  plugins/flutter-blueprint/.claude-plugin/plugin.json
+  plugins/flutter-blueprint/agents/flutter-blueprint-architect.md
+  plugins/flutter-blueprint/skills/flutter-project-bootstrap/SKILL.md
+  plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/...
+  plugins/flutter-blueprint/skills/flutter-project-architecture/SKILL.md
+  reference/project-template/...
   README.md
   INSTALL_AND_TEST.md
 ```
 
-Keep skills/agents at the repository root, not inside `.claude-plugin/`. The marketplace's `./`
-source points to this same repository root. Changing the GitHub repository name does not require
+Keep skills/agents in `plugins/flutter-blueprint/`, not inside `.claude-plugin/`. The marketplace's
+`./plugins/flutter-blueprint` source points to that folder, which is also what the plugin directory
+receives; it holds documents only (see the README's repository layout). Changing the GitHub repository name does not require
 changing the plugin name `flutter-blueprint` or marketplace name `flutter-blueprint-tools`.
 
 The published kit is MIT licensed ([LICENSE](LICENSE)) with its owner and repository in
-`.claude-plugin/plugin.json`. If you fork it for redistribution, update those and keep the notice.
+`plugins/flutter-blueprint/.claude-plugin/plugin.json`. If you fork it for redistribution, update those and keep the notice.
 A private/local test does not require a public directory submission or hosted service.
 
 ## 2. Validate without installing
@@ -35,8 +37,9 @@ A private/local test does not require a public directory submission or hosted se
 From the copied repository root with a current compatible Claude Code CLI:
 
 ```bash
-claude plugin validate .claude-plugin/plugin.json
+claude plugin validate plugins/flutter-blueprint/.claude-plugin/plugin.json
 claude plugin validate .claude-plugin/marketplace.json
+claude plugin validate plugins/flutter-blueprint --profile directory --strict
 claude plugin validate ./ --strict
 ```
 
@@ -53,7 +56,7 @@ Create/open a separate disposable **destination** folder for the test app. Start
 passing the absolute path to the copied kit (quote paths containing spaces):
 
 ```bash
-claude --plugin-dir "/absolute/path/to/your-new-repo"
+claude --plugin-dir "/absolute/path/to/your-new-repo/plugins/flutter-blueprint"
 ```
 
 Then invoke:
@@ -97,7 +100,8 @@ runtime's update/reload flow and verify the loaded version.
 
 ## 5. Codex: install as skills
 
-Copy the complete `skills/flutter-project-bootstrap/` and `skills/flutter-project-architecture/`
+Copy the complete `plugins/flutter-blueprint/skills/flutter-project-bootstrap/` and
+`plugins/flutter-blueprint/skills/flutter-project-architecture/`
 folders into the destination's `.agents/skills/` directory, preserving existing entries. Keep all
 bootstrap assets. Alternatively ask the available skill installer to install those paths from your
 real repository URL/revision. Do not copy the whole repository into a single skill directory.
@@ -151,13 +155,13 @@ live discovery, generated apps, adoption, missing prerequisites and generated re
 
 ### Skill trigger evals
 
-`evals/` holds `claude plugin eval` cases (Claude Code 2.1.269+) that check each skill loads for
+`plugins/flutter-blueprint/evals/` holds `claude plugin eval` cases (Claude Code 2.1.269+) that check each skill loads for
 the prompts it is meant for and that neither loads for general Flutter or unrelated requests. Each run
 is a paid model call on your account, so they are a manual pre-release step, not part of the unit tests
 (`tests/test_evals.py` only checks the suite's structure):
 
 ```bash
-claude plugin eval . --runs 3 --no-publish --max-cost-usd 5
+claude plugin eval plugins/flutter-blueprint --runs 3 --no-publish --max-cost-usd 5
 ```
 
 Every case should score 1.00 with the plugin. Positive cases are expected to score 0.00 in the

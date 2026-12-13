@@ -12,18 +12,18 @@ VERSION = re.compile(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)')
 def prepare(root, version):
     if not VERSION.fullmatch(version):
         raise ValueError('use MAJOR.MINOR.PATCH without v, leading zeros or prerelease suffixes')
-    manifest = root / '.claude-plugin/plugin.json'
+    manifest = root / 'plugins/flutter-blueprint/.claude-plugin/plugin.json'
     data = json.loads(manifest.read_text())
     current = data['version']
     if not VERSION.fullmatch(current):
         raise ValueError('canonical current version is invalid')
     if tuple(map(int, version.split('.'))) <= tuple(map(int, current.split('.'))):
         raise ValueError('new version must be greater than current version')
-    markers = [root / 'skills' / name / 'VERSION' for name in
+    markers = [root / 'plugins/flutter-blueprint/skills' / name / 'VERSION' for name in
                ('flutter-project-bootstrap', 'flutter-project-architecture')]
     if any(p.read_text().strip() != current for p in markers):
         raise ValueError('skill versions already disagree; resolve drift before release')
-    changelog = root / 'CHANGELOG.md'
+    changelog = root / 'plugins/flutter-blueprint/CHANGELOG.md'
     text = changelog.read_text()
     if text.count('## Unreleased\n') != 1:
         raise ValueError('expected exactly one Unreleased section')

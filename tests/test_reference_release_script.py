@@ -6,7 +6,7 @@ import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / 'skills/flutter-project-bootstrap/assets/project-template/scripts'
+SCRIPTS = ROOT / 'reference/project-template/scripts'
 
 
 class ReferenceReleaseScriptTests(unittest.TestCase):

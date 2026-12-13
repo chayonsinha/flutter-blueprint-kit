@@ -1,6 +1,6 @@
 # Kit versioning and releases
 
-The canonical version is `.claude-plugin/plugin.json` → `version`. Both portable skills contain
+The canonical version is `plugins/flutter-blueprint/.claude-plugin/plugin.json` → `version`. Both portable skills contain
 an adjacent VERSION file with the same value so installed copies remain identifiable without the
 plugin manifest. This is one release unit: plugin, skills, agent, templates and tools share a version.
 The marketplace points to the local plugin and intentionally does not duplicate the version.
@@ -20,7 +20,8 @@ baseline, not just a change of numbering. Version numbers do not certify app/run
 
 ## During development
 
-Keep changes under the top `Unreleased` changelog heading. Record fixes, additions, breaking changes
+The changelog is `plugins/flutter-blueprint/CHANGELOG.md`, inside the plugin so the upgrade command
+can read it. Keep changes under the top `Unreleased` changelog heading. Record fixes, additions, breaking changes
 and migration notes as appropriate. Do not bump on every edit. A version plus commit SHA identifies
 a development snapshot; copied skills must be sourced from a tagged release to identify exact content.
 The version changes only when a release is deliberately prepared.

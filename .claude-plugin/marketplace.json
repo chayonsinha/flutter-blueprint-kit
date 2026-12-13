@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "flutter-blueprint",
-      "source": "./",
+      "source": "./plugins/flutter-blueprint",
       "description": "Flutter project bootstrap and architecture-review skills with a read-only architect agent."
     }
   ]

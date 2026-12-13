@@ -4,8 +4,8 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-EVALS = ROOT / 'evals'
-SKILLS = sorted(p.parent.name for p in (ROOT / 'skills').glob('*/SKILL.md'))
+EVALS = ROOT / 'plugins/flutter-blueprint/evals'
+SKILLS = sorted(p.parent.name for p in (ROOT / 'plugins/flutter-blueprint/skills').glob('*/SKILL.md'))
 FRONTMATTER = re.compile(r'\A---\n(.*?)\n---\n', re.S)
 
 

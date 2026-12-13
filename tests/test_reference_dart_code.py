@@ -8,7 +8,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATE = ROOT / 'skills/flutter-project-bootstrap/assets/project-template'
+TEMPLATE = ROOT / 'reference/project-template'
+ANALYSIS = ROOT / 'plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/analysis_options.yaml'
 PACKAGE = 'blueprint_app'
 EXTERNAL = ('flutter', 'flutter_bloc', 'equatable')
 PUBSPEC = """name: {package}
@@ -44,7 +45,7 @@ class ReferenceDartCodeTests(unittest.TestCase):
         cls.app.mkdir()
         for name in ('lib', 'test'):
             shutil.copytree(TEMPLATE / name, cls.app / name)
-        shutil.copy(TEMPLATE / 'analysis_options.yaml', cls.app)
+        shutil.copy(ANALYSIS, cls.app)
         # The formatter's style follows the package language version, so pin it to the running SDK.
         version = run(['dart', '--version'], cls.app).stdout
         sdk = re.search(r'(\d+\.\d+)\.\d+', version).group(1) + '.0'

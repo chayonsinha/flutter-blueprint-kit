@@ -13,10 +13,10 @@ class VersioningTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name) / 'kit'
         shutil.copytree(ROOT, self.root, ignore=shutil.ignore_patterns('.git', '.DS_Store', '__pycache__'))
-        self.current = json.loads((self.root / '.claude-plugin/plugin.json').read_text())['version']
+        self.current = json.loads((self.root / 'plugins/flutter-blueprint/.claude-plugin/plugin.json').read_text())['version']
         major, minor, patch = map(int, self.current.split('.'))
         self.next = f'{major}.{minor}.{patch + 1}'
-        changelog = self.root / 'CHANGELOG.md'
+        changelog = self.root / 'plugins/flutter-blueprint/CHANGELOG.md'
         changelog.write_text(changelog.read_text().replace('## Unreleased\n', '## Unreleased\n\n- Test fixture release note.\n', 1))
 
     def run_version(self, version):
@@ -27,10 +27,10 @@ class VersioningTests(unittest.TestCase):
     def test_release_updates_all_markers_and_changelog(self):
         result = self.run_version(self.next)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads((self.root / '.claude-plugin/plugin.json').read_text())['version'], self.next)
+        self.assertEqual(json.loads((self.root / 'plugins/flutter-blueprint/.claude-plugin/plugin.json').read_text())['version'], self.next)
         for name in ('flutter-project-bootstrap', 'flutter-project-architecture'):
-            self.assertEqual((self.root / 'skills' / name / 'VERSION').read_text().strip(), self.next)
-        changelog = (self.root / 'CHANGELOG.md').read_text()
+            self.assertEqual((self.root / 'plugins/flutter-blueprint/skills' / name / 'VERSION').read_text().strip(), self.next)
+        changelog = (self.root / 'plugins/flutter-blueprint/CHANGELOG.md').read_text()
         self.assertIn('## Unreleased', changelog)
         self.assertIn(f'## {self.next} —', changelog)
         self.assertIn('## 0.1.0 —', changelog)
