@@ -1,6 +1,6 @@
 {
   "name": "flutter-blueprint",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Bootstrap and review Flutter BLoC/Cubit projects with portable architecture, Firebase, release, security, cost and memory workflows.",
   "author": {
     "name": "Chayon Sinha",

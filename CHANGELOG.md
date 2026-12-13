@@ -4,6 +4,12 @@
 
 No changes yet.
 
+## 0.5.3 — 2026-12-13
+
+- Kit only: `.gitattributes` pins `eol=lf` on its `* text=auto` rule, as the plugin directory's portal
+  requires so installed files match what was validated; the validator now enforces it (the local
+  `claude plugin validate` does not check this rule).
+
 ## 0.5.2 — 2026-12-13
 
 - Kit only: add the plugin icon (`.claude-plugin/icon.png`, 1024 px), the last plugin-directory warning.

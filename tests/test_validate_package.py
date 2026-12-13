@@ -146,6 +146,12 @@ class PackageValidationTests(unittest.TestCase):
         doc.write_text(doc.read_text() + '\nUse SPM, or CocoaPods when a plugin needs it.\n')
         self.assertTrue(any('Swift Package Manager only' in e for e in self.validate()))
 
+    def test_gitattributes_rule_needs_eol_lf(self):
+        (self.root / '.gitattributes').write_text('* text=auto\n*.bat -text\n')
+        errors = self.validate()
+        self.assertTrue(any('.gitattributes:1' in e and 'eol=lf' in e for e in errors), errors)
+        self.assertFalse(any('.gitattributes:2' in e for e in errors), errors)
+
     def test_reference_script_missing(self):
         (self.root / TEMPLATE / 'scripts/build.sh').unlink()
         self.assertTrue(any('scripts/build.sh' in e for e in self.validate()))

@@ -96,6 +96,21 @@ def ci_template_errors(path):
     return errors
 
 
+def gitattributes_errors(root):
+    """Plugin directory rule: every line-ending rule must pin eol=lf, so installs match what was validated."""
+    errors = []
+    for path in [root / '.gitattributes', *root.glob('**/.gitattributes')]:
+        if not path.is_file() or '.git' in path.relative_to(root).parts[:-1]:
+            continue
+        rel = path.relative_to(root).as_posix()
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            attrs = line.split('#', 1)[0].split()[1:]
+            sets_text = any(a == 'text' or a.startswith(('text=', 'eol=')) or a == 'crlf' for a in attrs)
+            if sets_text and 'eol=lf' not in attrs:
+                errors.append(f'{rel}:{number}: line-ending rule must include eol=lf (or use -text)')
+    return sorted(set(errors))
+
+
 def validate(root):
     """Return actionable static validation errors for an unpacked Path."""
     errors = []
@@ -126,6 +141,7 @@ def validate(root):
                 if COCOAPODS_ALLOWANCE.search(line) and not re.search(r'\b(no|not|never)\b', line, re.I):
                     errors.append(f'{rel}:{line_no}: offers CocoaPods; Apple targets use Swift Package Manager only')
     errors.extend(ci_template_errors(root / CI_TEMPLATE))
+    errors.extend(gitattributes_errors(root))
     manifests = {}
     for name in ('plugin', 'marketplace'):
         path = root / '.claude-plugin' / f'{name}.json'
