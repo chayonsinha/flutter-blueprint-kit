@@ -1,0 +1,40 @@
+# The kit's own checks: unit tests (validator, pruning, versioning, eval-suite structure, the reference
+# Dart code and the release-script scenarios) and package validation. Skill trigger evals stay manual:
+# each run is a paid model call (INSTALL_AND_TEST.md). The project template's own workflow lives in
+# skills/flutter-project-bootstrap/assets/project-template/.github/workflows/ci.yml.
+name: Kit CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kit-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Fail instead of skipping when a required tool is missing, so a green run means the checks ran.
+      KIT_CI: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+      - name: Tool versions
+        run: python3 --version && ruby --version && flutter --version
+      - name: Unit tests
+        run: python3 -B -m unittest discover -s tests -v
+      - name: Package validation
+        run: python3 -B tools/validate_package.py

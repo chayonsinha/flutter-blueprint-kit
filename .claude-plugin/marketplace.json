@@ -1,0 +1,15 @@
+{
+  "name": "flutter-blueprint-tools",
+  "description": "A local or Git-hosted catalog for the Flutter Blueprint project-workflow plugin.",
+  "owner": {
+    "name": "Chayon Sinha",
+    "url": "https://github.com/chayonsinha"
+  },
+  "plugins": [
+    {
+      "name": "flutter-blueprint",
+      "source": "./",
+      "description": "Flutter project bootstrap and architecture-review skills with a read-only architect agent."
+    }
+  ]
+}

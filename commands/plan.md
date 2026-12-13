@@ -1,0 +1,27 @@
+---
+description: Get an architect PLAN for a change in this Flutter blueprint project, without editing anything.
+disable-model-invocation: true
+argument-hint: <change to plan>
+---
+
+# Plan a change
+
+Change to plan: $ARGUMENTS
+
+If no change was given, ask what to plan and stop.
+
+1. Confirm the current directory is a project that adopted the blueprint: AGENTS.md,
+   `docs/PROJECT_SETUP.md` and `docs/FLUTTER_BLUEPRINT.md` exist. If not, say so and suggest the
+   `flutter-project-bootstrap` skill; do not plan against templates as if they were project facts.
+2. Read Feature.md and `.project/memory/CONTEXT.md`. If the change already exists or is in progress,
+   report that before planning.
+3. Get the PLAN from an independent architect with the change and the project root. Use the project's
+   `project-architect` agent when it is registered, otherwise `flutter-blueprint:flutter-blueprint-architect`.
+   Follow the `flutter-project-architecture` skill's PLAN section and agent-portability rules: if no
+   independent agent is available, use self-review only where AGENTS.md and the tier permit it, and
+   label it `reviewMode: self`.
+4. Present the plan: change class with reason, files and layers, state/DI, tests, risks, and the open
+   product or security questions that block dependent work.
+
+Do not edit, create or delete files, and do not commit. Implementation starts only after the user
+approves the plan (or use `/flutter-blueprint:feature` for the full loop).

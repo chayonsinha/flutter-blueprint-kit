@@ -1,0 +1,96 @@
+---
+name: flutter-project-architecture
+description: Use when planning or reviewing code changes, new features, backend contracts, dependency upgrades, or major architecture changes in a Flutter project using this blueprint.
+---
+
+# Flutter architecture plan and review
+
+Work from the destination project root. Read AGENTS.md, `docs/PROJECT_SETUP.md`,
+`docs/FLUTTER_BLUEPRINT.md`, Feature.md and `.project/memory/CONTEXT.md`, then relevant source,
+tests, contracts and decisions. Read `.claude/agents/project-architect.md` for project-specific
+invariants and output formats. Do not assume the source kit's paths exist in unrelated projects.
+If these files are absent, request/adopt the bootstrap template rather than inventing project facts;
+a focused review of supplied code may proceed with assumptions explicitly marked.
+
+## PLAN — before code edits
+
+Use docs/CHANGE_WORKFLOW.md to classify routine/feature/major scope and the project tier in
+docs/PROJECT_SETUP.md (docs/PROJECT_TIERS.md) for evidence depth; the tier never waives PLAN/REVIEW; keep routine plans short
+without dropping the PLAN/REVIEW gates. For existing-project adoption use docs/ADOPTION_AUDIT.md.
+Dependency/toolchain changes follow docs/DEPENDENCY_UPGRADES.md; release corrections also use
+docs/RELEASE_RECOVERY.md. Read security/privacy, accessibility, localization and performance/cost
+guides only for the capabilities touched; verify selected requirements without inventing features.
+Plan flags/rollout under docs/FEATURE_FLAGS.md when selected, critical acceptance journeys under
+docs/ACCEPTANCE_TESTS.md, and repository handling under docs/REPOSITORY_HYGIENE.md. Specify relevant
+on/off/link/offline cases, real integration boundaries and safe fixture/cleanup scope.
+
+For any UI scope, first follow the destination's docs/UI_SKILL_SETUP.md and load frontend-design
+in this reviewer's own context. Require installation if absent; keep dependent UI work pending
+unless explicitly waived by the user. Apply the skill within approved Flutter/theme conventions.
+
+Check the feature tracker and search code to avoid rebuilding existing behavior. Identify an
+existing vertical slice to follow. State affected files/layers, BLoC versus Cubit rationale, DI order,
+state ownership, concurrency and cancellation, repository failures, data serialization, offline
+behavior, auth/role boundaries, routes, theme tokens and tests.
+
+For Firebase changes include ownership, allowlisted fields/types, server-owned fields, indexes,
+Storage paths/limits, callable regions, retry/idempotency, deletion coverage and emulator cases.
+Apply docs/SECURITY_PRIVACY.md's exposure/secure-coding checklist to affected paths. For changed
+Firebase data access use docs/FIREBASE_COST_DESIGN.md: schema/query bounds, indexes, cache/freshness,
+listener ownership, expected reads/writes and trigger/summary amplification. Record unknown estimates
+honestly; missing access-cost analysis is a Should fix, not a reason to invent rates or volumes.
+For native/plugin upgrades verify selected-platform support and SPM/Gradle toolchain compatibility.
+Apple targets use Swift Package Manager only: a plugin or change that needs CocoaPods (a Podfile,
+`pod install`, a Pods/ reference) is Blocking unless it is the planned removal of CocoaPods.
+Read the relevant destination integration guides; do not load every optional guide.
+
+List genuine product/security questions and block dependent work until answered. Routine choices
+within established conventions can be settled directly. For major architecture changes require an
+ADR covering alternatives, migration/rollback, old-client compatibility, rollout and validation.
+Never bypass the declared backend security boundary to fit an implementation.
+
+## REVIEW — after edits
+
+Read the actual unstaged/staged diff and all new files, not only an implementation summary.
+Loosening the layer rule test or analysis options, or adding lint ignores, is Blocking without an ADR;
+new repositories should extend BaseRepository and return Result rather than add parallel types.
+Compare behavior with the approved plan, current rules/tests and product requirements. Check
+loading/empty/error/offline/success states, duplicate taps, async disposal and user switching,
+nullable clearing, sync durability, account deletion, unsupported platform code, secrets exposure,
+release commit isolation, and feature/memory consistency. Report drift in the local architect prompt.
+For UI review, load frontend-design again in this review context and verify its recorded source/use.
+Review the security checklist evidence and actual public/private boundaries, rules/handler ownership,
+media/export/log leakage and cross-account tests. Inspect query/listener/write paths for duplicate
+work, full scans, N+1 lookups, no-op writes and retry/trigger loops. Cost savings never justify unsafe
+access, stale authorization or dropped local edits. Verify behavior/call bounds with relevant tests.
+Check selected flag defaults/eligibility/disable behavior and rollout evidence; flags are not auth.
+Verify acceptance coverage and mock/emulator/device limitations honestly. Inspect staged/new files
+for secrets, unintended generated/large artifacts, lockfile policy and unrelated commit contamination.
+
+Output `APPROVE` or `CHANGES REQUIRED`, with Blocking, Should fix, Nits, Missing verification,
+and Drift. Cite file:line and a concrete remedy for actual findings. Missing required checks block
+completion unless explicitly waived by the user and recorded; optional unavailable platform checks
+must remain visibly unverified. Configuration alone does not verify cloud state or device behavior.
+
+Review is read-only. The implementer fixes Blocking and Should fix items and sends the revised
+diff again until APPROVE. Reuse the same reviewer for follow-up when practical.
+
+## Agent portability
+
+Prefer an independent agent using the project's architect prompt. Claude Code discovers the
+project's `.claude/agents/project-architect.md` only after the file exists and the session reloads;
+until then (for example during bootstrap) use the plugin's `flutter-blueprint:flutter-blueprint-architect`
+or give the prompt to a general-purpose or forked subagent; Codex can pass the prompt to an available subagent. Native custom-agent
+registration is optional; do not assume another runtime recognizes Claude metadata.
+
+If no independent-agent capability exists, explicitly record `reviewMode: self` and perform a
+separate pass using the same checklist. Never invent an independent review or APPROVE result.
+Respect existing instructions that require an independent reviewer; if they forbid fallback,
+report the exact blocker rather than silently replacing the requirement.
+
+## Kit version provenance
+
+Read the adjacent `VERSION` file to identify this installed skill version. Both blueprint skills
+share one kit version; report a mismatch before combining their instructions. Record the kit
+version and source revision (when available) in the destination setup record. Updates to the kit
+do not automatically migrate existing project code or overwrite tailored instructions.

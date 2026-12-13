@@ -1,0 +1,20 @@
+{
+  "name": "flutter-blueprint",
+  "version": "0.5.1",
+  "description": "Bootstrap and review Flutter BLoC/Cubit projects with portable architecture, Firebase, release, security, cost and memory workflows.",
+  "author": {
+    "name": "Chayon Sinha",
+    "url": "https://github.com/chayonsinha"
+  },
+  "keywords": [
+    "flutter",
+    "dart",
+    "bloc",
+    "architecture",
+    "firebase",
+    "project-template"
+  ],
+  "homepage": "https://github.com/chayonsinha/flutter-blueprint-kit",
+  "repository": "https://github.com/chayonsinha/flutter-blueprint-kit",
+  "license": "MIT"
+}

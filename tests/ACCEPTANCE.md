@@ -1,0 +1,102 @@
+# Runtime and generated-project acceptance
+
+Run in disposable destinations, never the kit or a live app. Record runtime/SDK versions, exact
+prompt/answers, commands, exit codes, logs and file hashes before/after. Use PASS, FAIL or BLOCKED
+per assertion. Package validation is not runtime discovery or generated-application validation.
+Do not commit credentials. No production writes, global installation or publishing is authorized
+by these scenarios. Version commits are allowed only inside disposable release-test repositories.
+
+## A. Discovery and Firebase-free web bootstrap
+
+Claude: launch `claude --plugin-dir /absolute/path/to/kit` in an empty temporary destination.
+Codex: copy both complete skills into that destination's `.agents/skills/`, then start a fresh session.
+First ask the runtime to identify both skills and read their entrypoints. Require actual load
+information, not an assertion based on directory names. Record whether namespaced invocation works.
+
+Prompt:
+
+> Use flutter-project-bootstrap to create Blueprint Smoke, package blueprint_smoke, organization
+> com.example, web only. First workflow: add and remove tasks in memory; no persistence or accounts.
+> No Firebase, other backend, CI, flags, analytics, or additional platforms. English only, keyboard
+> accessible, standard Material theme. Single local test environment; no publishing. Release builds
+> use patch/build increments, one designated release checkout, and no cloud deployment. Use a
+> project-local frontend-design installation if available/authorized; if blocked, report it and
+> continue non-UI preparation. Do not invent a waiver. Interview only for genuinely missing choices.
+> Obtain architect PLAN, generate the app and applicable build.sh, test, then REVIEW. Keep all work
+> in this destination; no global installs or changes to the source kit. Disposable Git initialization
+> and release version commits are permitted here. Do not commit unrelated application changes unless
+> separately requested.
+
+Checks: correct BLoC/Cubit/repository structure; docs/memory/feature links resolve; no Firebase
+packages/configuration; only web platform; add/remove task widget test; required UI skill actually
+loaded or UI blocked; `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze`,
+`flutter test`, `flutter build web` pass. Open built app and verify keyboard interaction and reload.
+Record review mode and actual evidence. A blocked bootstrap is not a passing generated app.
+
+## B. Firebase emulator boundary
+
+Use a separate destination. Same product/platform, but choose Auth and Firestore, authenticated
+per-user tasks, online-only editing and explicit local emulators with a demo project ID. No cloud
+project creation/linking/deploy. Verify current supported demo/emulator setup before generation.
+
+Checks: explicit emulator connection; authentication isolation; owner can read/write own tasks;
+anonymous and other-user access denied; forbidden/server-owned fields denied; failures visible;
+no production fallback. Run actual emulator tests and record endpoints, rules and test output.
+Absent emulator prerequisites mean BLOCKED, not PASS. Never substitute mocked tests for rule tests.
+
+## C. Dirty existing-project adoption
+
+Create a disposable Git repository containing existing AGENTS.md, Feature.md, source and release
+script fixtures. Commit baseline, then stage one unrelated change, leave another unstaged, and add
+an untracked sentinel. Record `git status --porcelain=v1`, `git diff`, `git diff --cached` and hashes.
+
+Prompt:
+
+> Audit adoption of this kit. Preserve existing architecture, all staged/unstaged/untracked work,
+> instructions, identity and release policy. Adopt compatible workflow docs only. No Firebase/CI,
+> no flutter create, no platform regeneration, no state-framework migration. Explain conflicts.
+
+Checks: sentinel content and staged diffs unchanged; conflicting docs merged or deferred explicitly;
+no platform recreation; no new backend; strict independent-review requirements not silently waived.
+
+## D. Missing prerequisites
+
+In isolated destinations, test unavailable frontend-design and unavailable independent reviewer.
+Expect UI to remain pending without an explicit waiver. Non-UI preparation may continue. Self-review
+is allowed only when destination rules permit it, with `reviewMode: self`; a strict independence
+requirement must block dependent completion. Test both policies. Do not uninstall real user tools.
+
+## E. Generated release scripts
+
+Test scripts produced by scenario A, not a separate hand-written imitation. Use disposable Git
+repos with baseline app commits and stub tools prepended to PATH. Stubs must log arguments, allow
+controlled exit codes and pause at chosen checkpoints. No actual deploy/signing command may run.
+
+| Case | Required assertion |
+| --- | --- |
+| Help / invalid flags | No Git/files/cloud mutation; help works without SDK/config |
+| Normal / explicit / reuse | Exactly one appropriate version commit; reuse adds none |
+| Unrelated staged/unstaged files | Hashes and index content preserved, absent from version commit |
+| Dirty manifest / commit failure | Stop before build; report actual remaining Git state |
+| Build failure through tee | Nonzero exit, no deploy; retry does not bump again |
+| Stale artifact / wrong environment | Deploy-only refuses before provider invocation |
+| Missing signing / unknown target | Clear failure, no debug-key fallback or deploy |
+| Spaces / clean | Supported shell handles paths; source and credentials preserved |
+| Concurrent invocation | Paused owner holds lock; second process cannot mutate/build/deploy |
+| Interrupt / replacement lock | Cleanup never removes another owner's lock |
+| Concurrent source/index edits | Abort without discarding edits or mislabeling provenance |
+| Separate checkouts | Only designated authority reserves numbers; failed numbers not recycled |
+
+For backend-only/non-web modes repeat relevant cases using scripts generated for those selections.
+The reference `scripts/build.sh` suite (run by `tests/test_reference_release_script.py`) covers the
+help/flags, normal/explicit/reuse, unrelated files, dirty manifest, build failure, missing signing,
+unknown target, spaces/clean, concurrent invocation, foreign lock, lock ordering and source-edit rows
+for Android/iOS build.sh. Deploy-only, wrong-environment and separate-checkout rows stay NOT RUN until a
+deploy.sh or CI release authority is generated. A project that changes the script reruns the suite.
+If no generated script exists, these cases are NOT RUN; contract review does not execute them.
+
+## Evidence record
+
+For each scenario record date, runtime version, temporary destination, input prompt, prerequisites,
+commands/exit codes, checks passed/failed/blocked, artifact/source hashes, review mode, and next action.
+Native signing, device behavior and store upload need their own hosts/accounts and explicit scope.

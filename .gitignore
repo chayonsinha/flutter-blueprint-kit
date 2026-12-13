@@ -1,0 +1,24 @@
+# Repository-local development output, not template source.
+.DS_Store
+Thumbs.db
+*.log
+*.zip
+*.tar.gz
+.env
+.env.*
+!.env.example
+!.env.*.example
+node_modules/
+.dart_tool/
+build/
+.firebase/
+.claude/settings.local.json
+/.agents/
+
+# Keep the nested project-template/.project and .claude/agents assets versioned.
+# No broad .claude/, .project/, assets/ or lockfile ignore rule belongs here.
+__pycache__/
+*.pyc
+
+# claude plugin eval output (reports and per-run transcripts).
+evals/results/

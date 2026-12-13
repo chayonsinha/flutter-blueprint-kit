@@ -1,0 +1,26 @@
+---
+description: Run the architect REVIEW on the current uncommitted changes and report APPROVE or CHANGES REQUIRED.
+disable-model-invocation: true
+argument-hint: "[focus or base revision, optional]"
+---
+
+# Review the current changes
+
+Optional focus or base revision: $ARGUMENTS
+
+1. Confirm this is a blueprint project (AGENTS.md and `docs/FLUTTER_BLUEPRINT.md` exist); otherwise
+   say so and stop.
+2. Collect the scope with `git status --porcelain` and `git diff HEAD` (or the diff against the given
+   base revision). Include untracked files by reading them. If there are no changes, say so and stop.
+3. Find the approved plan for this work in the conversation, Feature.md or `.project/memory/`. If none
+   exists, review anyway and report the missing PLAN under Missing verification.
+4. Get the REVIEW from an independent architect: the project's `project-architect` agent when it is
+   registered, otherwise `flutter-blueprint:flutter-blueprint-architect`. Give it the project root,
+   the full change list, the approved plan and any focus. Follow the `flutter-project-architecture`
+   skill's REVIEW section; record `reviewMode: self` honestly if no independent agent is available
+   and AGENTS.md permits it.
+5. Report the verdict exactly as returned: Blocking, Should fix, Nits, Missing verification, Drift,
+   with file:line references.
+
+This command is read-only. Do not fix findings here; the implementer fixes them and runs the review
+again until APPROVE.
