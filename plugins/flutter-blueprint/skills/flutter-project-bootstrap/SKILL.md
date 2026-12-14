@@ -114,9 +114,9 @@ Release scripts automatically bump and commit versions.
 20. Write the reference code per `docs/FLUTTER_BLUEPRINT.md` ("Reference implementation") and the
     [reference code index](assets/reference-code/INDEX.md), checking each file's SHA-256: `lib/utils/`,
     `lib/logic/repositories/base_repository.dart`, `lib/logic/providers/app_provider.dart`, their
-    tests, `test/architecture/` and `analysis_options.yaml` (merge it with the generated file). Replace
-    `package:blueprint_app/` with the app's package name (after the hash check), `flutter pub add flutter_bloc equatable`
-    (keep the generated `flutter_lints`), and run analyze and test before building on it. In adoption,
+    tests, `test/architecture/` and the lint settings (merged into the generated `analysis_options.yaml`).
+    Replace `package:blueprint_app/` with the app's package name (after the hash check), add `flutter_bloc`
+    and `equatable` as dependencies (keep the generated `flutter_lints`), and run analyze and test before building on it. In adoption,
     map these onto existing equivalents in the audit instead of copying over them. Then build models,
     state, routes, theme and one minimal real vertical slice. No demo domains, unused packages or
     empty infrastructure.

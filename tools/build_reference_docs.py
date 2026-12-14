@@ -24,12 +24,30 @@ DESTINATIONS = {
                                        'Android/iOS release tooling selected (docs/RELEASES.md)'),
     '.github/workflows/ci.yml': ('.github/workflows/ci.yml', 'GitHub Actions selected (docs/TESTING.md)'),
 }
+DESTINATIONS['analysis_options.yaml'] = ('analysis_options.yaml',
+                                         'always: merged into the generated file (docs/FLUTTER_BLUEPRINT.md)')
 ALWAYS = 'always: reference code (docs/FLUTTER_BLUEPRINT.md)'
+# Plugin-side names. The plugin directory flags plugin files whose names appear in shell commands, so
+# a copy never carries its file's own name (`build.sh.md` would match `./build.sh`).
+DOC_NAMES = {
+    'analysis_options.yaml': 'lint-settings',
+    'lib/utils/result.dart': 'dart-result',
+    'lib/utils/failures.dart': 'dart-failures',
+    'lib/logic/repositories/base_repository.dart': 'dart-base-repository',
+    'lib/logic/providers/app_provider.dart': 'dart-app-provider-setup',
+    'test/utils/result_test.dart': 'dart-test-result',
+    'test/logic/base_repository_test.dart': 'dart-test-base-repository',
+    'test/logic/app_provider_test.dart': 'dart-test-app-provider-setup',
+    'test/architecture/layer_rules_test.dart': 'dart-test-layer-rules',
+    'scripts/build.sh': 'release-script',
+    'scripts/tests/build_sh_test.sh': 'release-script-scenarios',
+    '.github/workflows/ci.yml': 'github-actions-workflow',
+}
 
 
 def doc_name(rel):
-    """Plugin-side name: drop leading dots so no hidden folders ship, add .md."""
-    return '/'.join(part.lstrip('.') for part in rel.split('/')) + '.md'
+    """Plugin-side name: a neutral, flat name (see DOC_NAMES), never the file's own name."""
+    return DOC_NAMES[rel] + '.md'
 
 
 def fence_for(text):
@@ -55,7 +73,7 @@ def render():
             f'Write the fenced block below to `{dest}` in the destination project, exactly as it is: no\n'
             f'reformatting, the same line endings (LF) and one final newline. Before any edit, its SHA-256\n'
             f'must be:\n\n`{digest}`\n\n'
-            f'When to write it and which edits are allowed afterwards: [INDEX.md]({"../" * name.count("/")}INDEX.md).\n\n'
+            f'When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).\n\n'
             f'{fence}{LANGUAGES.get(path.suffix, "")}\n{text}{fence}\n')
         rows.append(f'| [{name}]({name}) | `{dest}` | {when} | `{digest[:16]}…` |')
     files[Path('INDEX.md')] = INDEX_HEAD + '\n'.join(rows) + '\n' + INDEX_TAIL
@@ -81,7 +99,8 @@ INDEX_TAIL = """
    with the reference file's full hash. On a mismatch, write the file again from the block and recheck;
    never edit a file toward a hash. Record the check in the session note.
 3. Only after the hash matches, make the documented edits: replace `package:blueprint_app/` with the
-   app's package name in Dart files, set `APP_ID` and the other config-block values in `build.sh`, set
+   app's package name in Dart files, merge the lint settings into the generated `analysis_options.yaml`
+   (keep its `include:` line), set `APP_ID` and the other config-block values in `build.sh`, set
    the pinned Flutter version and default branch in `ci.yml`. Make `build.sh` and its suite executable.
 4. Run the checks the owning guide names (analyze and test for Dart; the suite for `build.sh`).
 """
@@ -93,7 +112,7 @@ def main():
     args = parser.parse_args()
     files = render()
     stale = []
-    existing = {p.relative_to(OUTPUT) for p in OUTPUT.rglob('*.md')} if OUTPUT.exists() else set()
+    existing = {p.relative_to(OUTPUT) for p in OUTPUT.rglob('*') if p.is_file()} if OUTPUT.exists() else set()
     for rel, content in files.items():
         target = OUTPUT / rel
         if not target.is_file() or target.read_text() != content:

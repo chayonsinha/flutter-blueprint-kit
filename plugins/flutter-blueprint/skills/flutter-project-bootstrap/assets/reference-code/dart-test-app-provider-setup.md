@@ -6,7 +6,7 @@ must be:
 
 `2dd5a858c41df60491dcd4f143b9b3d7e3c6d04e17338cf2739c3b1ad774bd7b`
 
-When to write it and which edits are allowed afterwards: [INDEX.md](../../INDEX.md).
+When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 
 ````dart
 import 'package:blueprint_app/logic/providers/app_provider.dart';

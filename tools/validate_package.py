@@ -25,7 +25,7 @@ REQUIRED = [
       '.project/memory/INDEX.md', '.project/memory/sessions/TEMPLATE.md',
       '.project/memory/decisions/TEMPLATE.md')],
 ]
-REFERENCE_CODE = [TEMPLATE + 'analysis_options.yaml', *[REFERENCE + p for p in (
+REFERENCE_CODE = [REFERENCE + 'analysis_options.yaml', *[REFERENCE + p for p in (
     'lib/utils/result.dart', 'lib/utils/failures.dart',
     'lib/logic/repositories/base_repository.dart', 'lib/logic/providers/app_provider.dart',
     'test/architecture/layer_rules_test.dart')]]

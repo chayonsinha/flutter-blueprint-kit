@@ -4,6 +4,22 @@
 
 No changes yet.
 
+## 0.6.1 — 2026-12-14
+
+Second round of plugin directory findings:
+
+- The reference-code copies have neutral names (`release-script.md`, `dart-result.md`,
+  `github-actions-workflow.md`, …) in one flat folder, so no plugin file shares a name with a command
+  the docs show (such as `./build.sh`).
+- The lint settings (`analysis_options.yaml`) now ship as reference code too, merged into the
+  generated file as before; the plugin holds only Markdown, JSON, the icon and plain text.
+- Install wording: the bootstrap skill says to add `flutter_bloc` and `equatable` as dependencies
+  rather than showing the command; TESTING.md describes the Firebase functions/rules-test contract in
+  prose with links instead of `npm` commands; the Codex UI-skill fallback follows the publisher's own
+  install instructions.
+
+Migration: none.
+
 ## 0.6.0 — 2026-12-13
 
 Plugin directory readiness: Anthropic's plugin directory accepts only documents (Markdown, text, JSON,

@@ -6,7 +6,7 @@ must be:
 
 `b74e2fe3a2af65da1eae16eee4925720e208fcdd651d04786753076e57a47d9b`
 
-When to write it and which edits are allowed afterwards: [INDEX.md](../../INDEX.md).
+When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 
 ````dart
 import 'package:blueprint_app/utils/failures.dart';

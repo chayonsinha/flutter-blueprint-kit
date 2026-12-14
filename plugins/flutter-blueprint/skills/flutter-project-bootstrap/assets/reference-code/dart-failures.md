@@ -6,7 +6,7 @@ must be:
 
 `7f73fb20280b5be961bd12e53991afce9ce6652c264c77f804d35b2c56b39cc9`
 
-When to write it and which edits are allowed afterwards: [INDEX.md](../../INDEX.md).
+When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 
 ````dart
 import 'package:equatable/equatable.dart';

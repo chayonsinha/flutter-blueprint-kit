@@ -6,7 +6,7 @@ must be:
 
 `a8914afe8e7f81482bdf27cfe85df70a7fc46ff16baffb946d96a80d25c94f1d`
 
-When to write it and which edits are allowed afterwards: [INDEX.md](../../INDEX.md).
+When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 
 ````bash
 #!/usr/bin/env bash

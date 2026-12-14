@@ -6,7 +6,7 @@ must be:
 
 `852253e9ee80d2ef9458b1a12d32fc90a14b4984ae7773e83aee5e36c917f03f`
 
-When to write it and which edits are allowed afterwards: [INDEX.md](../../../INDEX.md).
+When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 
 ````dart
 import 'dart:async';

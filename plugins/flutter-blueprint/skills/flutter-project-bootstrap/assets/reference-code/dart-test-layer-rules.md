@@ -6,7 +6,7 @@ must be:
 
 `627b7e1cce26fcf06fe164b3ddfe296ad8fa7f313c5cc5fe8ffb2c7770751f39`
 
-When to write it and which edits are allowed afterwards: [INDEX.md](../../INDEX.md).
+When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 
 ````dart
 // Enforces the dependency direction in docs/FLUTTER_BLUEPRINT.md on every `flutter test` run.

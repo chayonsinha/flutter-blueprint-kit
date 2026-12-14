@@ -46,8 +46,8 @@ Preserve license notices and any referenced resources; inspect their resolution 
 license/resource lives outside the skill directory, retain it from the same revision as required.
 Do not bundle a rewritten imitation or copy the whole Claude plugin as though Codex executes it.
 
-If no installer exists, retrieve the official directory using supported download/Git tooling,
-record its revision/source and install it intact in the selected location. Verify SKILL.md and its
+If no installer exists, follow the skill publisher's own installation instructions, record the
+revision/source and keep the skill intact in the selected location. Verify SKILL.md and its
 references, then follow the runtime's current discovery/reload guidance. If automatic discovery is
 pending, explicitly read the installed SKILL.md before UI work and disclose the discovery state.
 

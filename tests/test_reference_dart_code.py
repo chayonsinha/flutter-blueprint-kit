@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / 'reference/project-template'
-ANALYSIS = ROOT / 'plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/analysis_options.yaml'
+ANALYSIS = ROOT / 'reference/project-template/analysis_options.yaml'
 PACKAGE = 'blueprint_app'
 EXTERNAL = ('flutter', 'flutter_bloc', 'equatable')
 PUBSPEC = """name: {package}

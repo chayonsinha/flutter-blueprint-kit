@@ -1,5 +1,6 @@
 """The plugin's Markdown copies of the reference code must reproduce the tested originals exactly."""
 import hashlib
+import importlib.util
 from pathlib import Path
 import re
 import subprocess
@@ -9,6 +10,9 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'reference/project-template'
 OUTPUT = ROOT / 'plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/reference-code'
+SPEC = importlib.util.spec_from_file_location('builder', ROOT / 'tools/build_reference_docs.py')
+BUILDER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(BUILDER)
 BLOCK = re.compile(r'^(`{4,})[a-z]*\n(.*)^\1\n\Z', re.M | re.S)
 
 
@@ -28,15 +32,22 @@ class ReferenceDocsTests(unittest.TestCase):
 
     def test_every_source_round_trips_with_its_hash(self):
         sources = sorted(p for p in SOURCE.rglob('*') if p.is_file())
+        names = {rel: f'{n}.md' for rel, n in BUILDER.DOC_NAMES.items()}
         self.assertTrue(sources)
         for src in sources:
             rel = src.relative_to(SOURCE).as_posix()
-            doc = OUTPUT / ('/'.join(part.lstrip('.') for part in rel.split('/')) + '.md')
+            doc = OUTPUT / names[rel]
             with self.subTest(rel):
                 written = extract(doc)
                 self.assertEqual(written, src.read_bytes())
                 digest = hashlib.sha256(written).hexdigest()
                 self.assertIn(f'`{digest}`', doc.read_text())
+
+    def test_no_copy_carries_a_source_file_name(self):
+        for src in SOURCE.rglob('*'):
+            if src.is_file():
+                for doc in OUTPUT.iterdir():
+                    self.assertNotIn(src.name, doc.name, f'{doc.name} carries {src.name}')
 
     def test_index_lists_every_copy(self):
         index = (OUTPUT / 'INDEX.md').read_text()

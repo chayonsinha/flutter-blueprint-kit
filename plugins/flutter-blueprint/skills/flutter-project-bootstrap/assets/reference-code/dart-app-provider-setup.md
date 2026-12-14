@@ -6,7 +6,7 @@ must be:
 
 `55c5adf87a4d76d6d6b72e1d2035b8585a42aa9d3717f0d2cc1dd311b589f826`
 
-When to write it and which edits are allowed afterwards: [INDEX.md](../../../INDEX.md).
+When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 
 ````dart
 import 'package:flutter/widgets.dart';

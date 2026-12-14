@@ -6,7 +6,7 @@ must be:
 
 `6b9f30f5c39fb692742ec16e423e24d7fe466f6c8e035fbcf6e290d205b054af`
 
-When to write it and which edits are allowed afterwards: [INDEX.md](../../INDEX.md).
+When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 
 ````yaml
 # Optional CI (GitHub Actions). Bootstrap copies this only when the interview selects GitHub Actions;

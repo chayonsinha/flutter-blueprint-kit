@@ -9,10 +9,12 @@ not-run result with a reason, not a pass. Distinguish automated, manual, and liv
 Run from the destination root with its selected pinned tools:
 
 ```bash
-dart format <touched-dart-files>   # width 120 comes from analysis_options.yaml
+dart format <touched-dart-files>
 flutter analyze
 flutter test
 ```
+
+The formatter's width of 120 comes from the project's analysis options.
 
 For CI use the formatter's check-only mode on the intended files. Do not reformat the whole adopted
 tree. Resolve new analysis/test failures; report unrelated existing failures separately. A green
@@ -58,13 +60,11 @@ using CHANGE_WORKFLOW.md while retaining required checks.
 Use the exact CLI version recorded in PLATFORMS.md, installed locally or explicitly versioned.
 Set up package scripts and tests before claiming these commands exist. Suggested contract:
 
-```bash
-npm --prefix firebase/functions ci
-npm --prefix firebase/functions run lint
-npm --prefix firebase/functions test
-npm --prefix firebase/rules-tests ci
-firebase emulators:exec --project demo-project-tests --only firestore,storage "npm --prefix firebase/rules-tests test"
-```
+- `firebase/functions`: a clean install from its lockfile (see npm's documentation for `ci`), then its
+  `lint` and `test` scripts.
+- `firebase/rules-tests`: a clean install from its lockfile, then its `test` script run inside the
+  Firebase emulators for the selected services (Firestore, Storage) against a `demo-` test project, as
+  [the Emulator Suite documentation](https://firebase.google.com/docs/emulator-suite) describes.
 
 The rules-tests package's test command must discover both Firestore and Storage suites when both
 are selected. Omit unused services/functions commands; do not run tests against production. Add
