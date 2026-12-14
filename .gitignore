@@ -21,4 +21,4 @@ __pycache__/
 *.pyc
 
 # claude plugin eval output (reports and per-run transcripts).
-evals/results/
+**/evals/results/

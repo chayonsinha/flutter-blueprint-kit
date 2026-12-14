@@ -1,6 +1,6 @@
 ---
 name: flutter-project-bootstrap
-description: Use when starting a Flutter project or adopting this portable Flutter blueprint into an existing project for Claude Code or Codex.
+description: Use when the user asks to create, start, scaffold or set up a new Flutter app or project, even a small or simple one, or to adopt this Flutter blueprint (BLoC/Cubit layers, setup interview, project docs and memory) into an existing Flutter project, in Claude Code or Codex. Interviews the owner before generating anything.
 ---
 
 # Bootstrap a Flutter project
