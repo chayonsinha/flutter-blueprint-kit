@@ -4,6 +4,22 @@
 
 No changes yet.
 
+## 0.6.3 — 2026-12-14
+
+- The bootstrap skill now loads for plain new-app requests. A test bootstrap asked for "a simple habit
+  tracker" and the session built a bare app without the skill; its description now covers creating,
+  starting, scaffolding or setting up a Flutter app of any size, and says it interviews first. A new
+  eval case (`bootstrap-plain-request`) uses that exact request: 3/3 runs load the skill, and the
+  general-Flutter negative still loads none (3/3).
+- Kit only: a test bootstrap on the 0.6 layout (prototype tier, Android + iOS, GitHub Actions and
+  `build.sh` selected) wrote all 12 reference files from the Markdown, checked their SHA-256 before
+  editing, made only the allowed edits (package name, `APP_ID`, CI Flutter version and branch), restored
+  `AGENTS.md`/`CLAUDE.md`, and enabled SPM before adding packages; analyze was clean, 72 tests and the 82
+  release-script scenarios passed. The run stopped at the account's spend limit before the first slice
+  and commit.
+- Kit only: `main` requires the Kit CI check and a pull request; eval results are ignored wherever the
+  suite lives.
+
 ## 0.6.2 — 2026-12-14
 
 - Kit only: no plugin text names the icon's path; the plugin directory refuses text or scripts that

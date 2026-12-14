@@ -25,6 +25,7 @@
 | 6 | Skill trigger evals (`evals/`) | 0.4.0 | Manual, paid; 6/6 cases passed on one run |
 | — | Kit CI for this repository; `Kit only:` changelog labels | 0.4.1 | Follow-ups from the 0.4.0 probes |
 | — | Field test 2: new app with GitHub Actions CI | 0.5.0 | [Record](research/FIELD_TEST_2026-12-13_NEW_APP_CI.md); five findings fixed; SPM made mandatory |
+| — | Public release and plugin directory readiness | 0.5.1–0.6.2 | MIT, icon; plugin in `plugins/flutter-blueprint/` holding documents only, reference code as hash-checked Markdown (`reference/` holds the tested originals) |
 
 ## Original notes (0.3.0 planning)
 
