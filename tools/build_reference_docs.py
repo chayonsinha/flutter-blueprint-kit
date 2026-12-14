@@ -27,6 +27,10 @@ DESTINATIONS = {
 DESTINATIONS['analysis_options.yaml'] = ('analysis_options.yaml',
                                          'always: merged into the generated file (docs/FLUTTER_BLUEPRINT.md)')
 ALWAYS = 'always: reference code (docs/FLUTTER_BLUEPRINT.md)'
+# Not shipped in the plugin: the plugin directory's automated review refuses shipped shell scripts it
+# can't fully check. The user copies these from the kit repository; the index gives link and hash.
+REPOSITORY = 'https://github.com/chayonsinha/flutter-blueprint-kit/blob/main/reference/project-template/'
+NOT_SHIPPED = ('scripts/build.sh', 'scripts/tests/build_sh_test.sh')
 # Plugin-side names. The plugin directory flags plugin files whose names appear in shell commands, so
 # a copy never carries its file's own name (`build.sh.md` would match `./build.sh`).
 DOC_NAMES = {
@@ -57,7 +61,7 @@ def fence_for(text):
 
 def render():
     """Return {plugin-relative Path: content} for every reference file plus INDEX.md."""
-    files, rows = {}, []
+    files, rows, linked = {}, [], []
     for path in sorted(p for p in SOURCE.rglob('*') if p.is_file()):
         rel = path.relative_to(SOURCE).as_posix()
         data = path.read_bytes()
@@ -66,6 +70,9 @@ def render():
             raise ValueError(f'{rel}: reference files must use LF and end with a newline')
         digest = hashlib.sha256(data).hexdigest()
         dest, when = DESTINATIONS.get(rel, (rel, ALWAYS))
+        if rel in NOT_SHIPPED:
+            linked.append(f'| [{rel}]({REPOSITORY}{rel}) | `{dest}` | {when} | `{digest}` |')
+            continue
         fence = fence_for(text)
         name = doc_name(rel)
         files[Path(name)] = (
@@ -76,7 +83,8 @@ def render():
             f'When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).\n\n'
             f'{fence}{LANGUAGES.get(path.suffix, "")}\n{text}{fence}\n')
         rows.append(f'| [{name}]({name}) | `{dest}` | {when} | `{digest[:16]}…` |')
-    files[Path('INDEX.md')] = INDEX_HEAD + '\n'.join(rows) + '\n' + INDEX_TAIL
+    files[Path('INDEX.md')] = (INDEX_HEAD + '\n'.join(rows) + '\n' + INDEX_TAIL + LINKED_HEAD
+                               + '\n'.join(linked) + '\n' + LINKED_TAIL)
     return files
 
 
@@ -105,6 +113,25 @@ INDEX_TAIL = """
 4. Run the checks the owning guide names (analyze and test for Dart; the suite for `build.sh`).
 """
 
+
+
+LINKED_HEAD = """
+## Release script (copied by the user, not shipped)
+
+The tested Android/iOS release script and its 82-scenario suite are not part of the plugin. They live in
+the kit repository. When release tooling is selected, give the user these links and ask them to copy
+both files into the project at the destinations shown, from the release matching this plugin's version
+(its `VERSION` file). Do not download them yourself. Once the user has copied them, check each file's
+SHA-256 against the table before any edit, then follow steps 3 and 4 above.
+
+| File in the kit repository | Destination | Used when | SHA-256 |
+| --- | --- | --- | --- |
+"""
+
+LINKED_TAIL = """
+If the user would rather not copy them, follow the release contract in docs/RELEASES.md and record that
+the reference script was not adopted.
+"""
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

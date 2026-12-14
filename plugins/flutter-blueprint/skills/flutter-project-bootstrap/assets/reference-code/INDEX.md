@@ -11,8 +11,6 @@ documents. The kit's own tests analyze and run the originals; each file below ca
 | [dart-base-repository.md](dart-base-repository.md) | `lib/logic/repositories/base_repository.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `852253e9ee80d2ef…` |
 | [dart-failures.md](dart-failures.md) | `lib/utils/failures.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `7f73fb20280b5be9…` |
 | [dart-result.md](dart-result.md) | `lib/utils/result.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `b74e2fe3a2af65da…` |
-| [release-script.md](release-script.md) | `build.sh` | Android/iOS release tooling selected (docs/RELEASES.md) | `fe18db1c719395b6…` |
-| [release-script-scenarios.md](release-script-scenarios.md) | `tests/scripts/build_sh_test.sh` | Android/iOS release tooling selected (docs/RELEASES.md) | `a8914afe8e7f8148…` |
 | [dart-test-layer-rules.md](dart-test-layer-rules.md) | `test/architecture/layer_rules_test.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `627b7e1cce26fcf0…` |
 | [dart-test-app-provider-setup.md](dart-test-app-provider-setup.md) | `test/logic/app_provider_test.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `2dd5a858c41df604…` |
 | [dart-test-base-repository.md](dart-test-base-repository.md) | `test/logic/base_repository_test.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `65b0ce71065bbe7b…` |
@@ -31,3 +29,19 @@ documents. The kit's own tests analyze and run the originals; each file below ca
    (keep its `include:` line), set `APP_ID` and the other config-block values in `build.sh`, set
    the pinned Flutter version and default branch in `ci.yml`. Make `build.sh` and its suite executable.
 4. Run the checks the owning guide names (analyze and test for Dart; the suite for `build.sh`).
+
+## Release script (copied by the user, not shipped)
+
+The tested Android/iOS release script and its 82-scenario suite are not part of the plugin. They live in
+the kit repository. When release tooling is selected, give the user these links and ask them to copy
+both files into the project at the destinations shown, from the release matching this plugin's version
+(its `VERSION` file). Do not download them yourself. Once the user has copied them, check each file's
+SHA-256 against the table before any edit, then follow steps 3 and 4 above.
+
+| File in the kit repository | Destination | Used when | SHA-256 |
+| --- | --- | --- | --- |
+| [scripts/build.sh](https://github.com/chayonsinha/flutter-blueprint-kit/blob/main/reference/project-template/scripts/build.sh) | `build.sh` | Android/iOS release tooling selected (docs/RELEASES.md) | `fe18db1c719395b6bcce8977e4be4082cd5357dddf567c4d7ae7fd293ba87aca` |
+| [scripts/tests/build_sh_test.sh](https://github.com/chayonsinha/flutter-blueprint-kit/blob/main/reference/project-template/scripts/tests/build_sh_test.sh) | `tests/scripts/build_sh_test.sh` | Android/iOS release tooling selected (docs/RELEASES.md) | `a8914afe8e7f81482bdf27cfe85df70a7fc46ff16baffb946d96a80d25c94f1d` |
+
+If the user would rather not copy them, follow the release contract in docs/RELEASES.md and record that
+the reference script was not adopted.

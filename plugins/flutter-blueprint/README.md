@@ -21,7 +21,8 @@ Everything happens in the project folder you run it in, and only after the setup
 
 - **Your project files.** It runs `flutter create` for the platforms you choose and writes `AGENTS.md`,
   `CLAUDE.md`, `.claude/agents/project-architect.md`, `docs/`, `Feature.md`, `.project/memory/` and the
-  reference code; with your choices also `.github/workflows/ci.yml` and `build.sh`. It turns on Swift
+  reference code; with your choices also `.github/workflows/ci.yml`. A tested Android/iOS release
+  script is available from the kit repository for you to copy in yourself; the plugin doesn't download it. It turns on Swift
   Package Manager in that project's `pubspec.yaml` and adds `flutter_bloc` and `equatable`. In an
   existing project it shows an adoption plan first and merges rather than overwrites.
 - **Git.** It commits only if you allow it in the interview, and never pushes or deploys on its own.

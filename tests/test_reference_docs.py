@@ -36,6 +36,10 @@ class ReferenceDocsTests(unittest.TestCase):
         self.assertTrue(sources)
         for src in sources:
             rel = src.relative_to(SOURCE).as_posix()
+            if rel in BUILDER.NOT_SHIPPED:
+                digest = hashlib.sha256(src.read_bytes()).hexdigest()
+                self.assertIn(f'`{digest}`', (OUTPUT / 'INDEX.md').read_text(), rel)
+                continue
             doc = OUTPUT / names[rel]
             with self.subTest(rel):
                 written = extract(doc)

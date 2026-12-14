@@ -13,14 +13,15 @@ expansion and review [repository hygiene](REPOSITORY_HYGIENE.md) before version/
 
 ## Reference implementation (build.sh)
 
-The kit ships `build.sh` and its stubbed scenario suite `tests/scripts/build_sh_test.sh` as reference
-code (Markdown blocks with a SHA-256 each, in the bootstrap skill's `assets/reference-code/`)
-(disposable Git repos in a path containing a space; no real builds, signing or uploads). It covers
+The kit's repository holds a tested `build.sh` and its stubbed scenario suite
+`tests/scripts/build_sh_test.sh` (disposable Git repos in a path containing a space; no real builds,
+signing or uploads). They are not shipped in the plugin; the bootstrap skill's reference code index
+links them with their SHA-256 hashes. It covers
 Android AAB/APK and iOS unsigned build or signed IPA on Bash 3.2+. To adopt it:
 
-1. Write the reference `build.sh` to the project root as `./build.sh` and the suite to
-   `tests/scripts/build_sh_test.sh`, exactly; check both SHA-256 hashes before editing, then make both
-   executable.
+1. The owner copies `build.sh` to the project root as `./build.sh` and the suite to
+   `tests/scripts/build_sh_test.sh`, from the kit release matching the installed plugin's version.
+   Check both SHA-256 hashes before editing, then make both executable.
 2. Edit only the `Project config` block: `APP_ID` (the verified final application/bundle ID),
    `LOCK_NAME` and `DEFAULT_TARGETS`. The unedited placeholder ID is refused.
 3. Ensure `build/` and `releases/` are gitignored and `android/key.properties` names a keystore outside
