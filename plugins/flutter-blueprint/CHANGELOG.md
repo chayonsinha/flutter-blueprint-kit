@@ -4,6 +4,19 @@
 
 No changes yet.
 
+## 0.6.5 — 2026-12-14
+
+Plugin directory automated review (v0.6.4 was refused over the release script):
+
+- The tested Android/iOS release script (`build.sh`) and its 82-scenario suite are no longer shipped in
+  the plugin. They stay in the kit repository, tested as before; the reference code index links them
+  with their SHA-256 hashes, and bootstrap asks the user to copy them in (it never downloads them),
+  then checks the hashes before editing. The review flagged the shipped script as able to reach the
+  plugin's icon and the suite's stub tools as a download-and-run pattern.
+- Changelog wording no longer shows plugin or package-manager commands.
+
+Migration: none for adopted projects; their copies of `build.sh` and the suite are unchanged.
+
 ## 0.6.4 — 2026-12-14
 
 Plugin directory policy: the plugin must ask before installing anything and the listing must say what
@@ -91,7 +104,7 @@ marketplace automatically. Local `--plugin-dir` tests now point at `plugins/flut
 
 - Kit only: `.gitattributes` pins `eol=lf` on its `* text=auto` rule, as the plugin directory's portal
   requires so installed files match what was validated; the validator now enforces it (the local
-  `claude plugin validate` does not check this rule).
+  plugin validator does not check this rule).
 
 ## 0.5.2 — 2026-12-13
 
@@ -113,7 +126,7 @@ Publishing:
 Upgrades:
 
 - `/flutter-blueprint:upgrade` and VERSIONING explain moving a project's pinned plugin version:
-  re-add the marketplace at the new tag, then `claude plugin update`; editing `ref` alone does not
+  re-add the marketplace at the new tag, then update the plugin; editing `ref` alone does not
   update the install (found upgrading the field test 2 project to 0.5.0).
 
 ## 0.5.0 — 2026-12-13
@@ -137,7 +150,7 @@ Field test 2 ([record](https://github.com/chayonsinha/flutter-blueprint-kit/blob
   `output-dir` there: Flutter 3.50's generated localizations reference delegates deprecated in 3.47,
   so `flutter analyze` (and CI) failed and each project needed its own ADR to exclude them.
 - `analysis_options.yaml` lists `build/**` and every platform folder, matching what Flutter 3.50's
-  analysis-options migration re-adds on `pub get`; a reviewer had asked to remove them, and they came back.
+  analysis-options migration re-adds when dependencies resolve; a reviewer had asked to remove them, and they came back.
 - Bootstrap enables Swift Package Manager right after `flutter create`, before any package is added:
   with SPM off globally, adding packages first generated a CocoaPods integration that had to be removed.
 - Bootstrap records the kit's source revision from the install's marketplace ref or release tag; the
@@ -180,7 +193,7 @@ Optional CI:
 
 Skill trigger evals:
 
-- Kit only: add `evals/` with `claude plugin eval` cases: two trigger cases per skill and two negatives (a general
+- Kit only: add `evals/` with plugin eval cases: two trigger cases per skill and two negatives (a general
   Flutter question, an unrelated request). `tests/test_evals.py` keeps the suite in step with the skills.
 
 Dependencies:

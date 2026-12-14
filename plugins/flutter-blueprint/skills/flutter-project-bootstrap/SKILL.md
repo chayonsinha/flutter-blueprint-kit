@@ -14,7 +14,7 @@ pending with a link to the tool's own install instructions.
 The plugin ships only documents, so three template files carry a stand-in name: write
 `AGENTS.template.md` as `AGENTS.md`, `CLAUDE.template.md` as `CLAUDE.md` and
 `architect-agent/project-architect.md` as `.claude/agents/project-architect.md`. Code and scripts
-(Dart, `build.sh`, `ci.yml`) ship as Markdown in [reference code](assets/reference-code/INDEX.md):
+(Dart, lint settings, `ci.yml`) ship as Markdown in [reference code](assets/reference-code/INDEX.md):
 write each block out exactly and check its SHA-256 before any edit.
 Resolve the destination from the user's request; ask if ambiguous. Never scaffold inside this skill
 directory. Work through the phases in order and record each phase's status in the destination's
@@ -132,9 +132,10 @@ Release scripts automatically bump and commit versions.
     If GitHub Actions was selected, tailor `.github/workflows/ci.yml` per `docs/TESTING.md` (pinned
     Flutter version, default branch, release-script job only with `./build.sh`); in adoption, merge
     with existing workflows instead of replacing them. Other CI providers follow the same contract.
-22. For selected Android/iOS release tooling, write the reference `build.sh` and its suite
-    (`tests/scripts/build_sh_test.sh`) from the reference code per `docs/RELEASES.md`, checking both
-    hashes and making them executable; edit only its config block, commit native files a first build rewrites, and
+22. For selected Android/iOS release tooling, the tested `build.sh` and its suite are not shipped in the
+    plugin: give the user the links in the [reference code index](assets/reference-code/INDEX.md) and ask
+    them to copy both files into place (never download them yourself). Once copied, check both hashes,
+    make them executable, edit only the config block per `docs/RELEASES.md`, commit native files a first build rewrites, and
     run the suite. Other targets and `deploy.sh`
     follow the contract and need their own tests. On Windows use the selected PowerShell/WSL strategy.
 23. Run `docs/TESTING.md` checks for the selected scope; do not introduce unrelated third-party
