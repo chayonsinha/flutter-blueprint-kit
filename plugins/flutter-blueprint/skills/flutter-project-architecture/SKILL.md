@@ -25,8 +25,8 @@ docs/ACCEPTANCE_TESTS.md, and repository handling under docs/REPOSITORY_HYGIENE.
 on/off/link/offline cases, real integration boundaries and safe fixture/cleanup scope.
 
 For any UI scope, first follow the destination's docs/UI_SKILL_SETUP.md and load frontend-design
-in this reviewer's own context. Require installation if absent; keep dependent UI work pending
-unless explicitly waived by the user. Apply the skill within approved Flutter/theme conventions.
+in this reviewer's own context. If it is absent, ask the user to install it (never install it
+yourself) and keep dependent UI work pending unless the user explicitly waives it. Apply the skill within approved Flutter/theme conventions.
 
 Check the feature tracker and search code to avoid rebuilding existing behavior. Identify an
 existing vertical slice to follow. State affected files/layers, BLoC versus Cubit rationale, DI order,

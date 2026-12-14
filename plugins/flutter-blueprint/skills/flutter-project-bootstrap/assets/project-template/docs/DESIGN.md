@@ -16,7 +16,7 @@ focus, accessible labels, non-color state indicators and reduced motion. Support
 as appropriate. Feature pages own local widgets; genuinely shared components live in shared widgets.
 
 Frontend-design is required before UI planning, coding and review. Follow
-[UI_SKILL_SETUP.md](UI_SKILL_SETUP.md) to check, install and load it for the active runtime.
+[UI_SKILL_SETUP.md](UI_SKILL_SETUP.md) to check and load it for the active runtime, asking the user before any install.
 This document and theme tokens govern approved identity; translate skill guidance into Flutter.
 If installation is blocked, continue non-UI work and report the exact installation action needed.
 Use [ACCESSIBILITY.md](ACCESSIBILITY.md) for UI acceptance and [LOCALIZATION.md](LOCALIZATION.md)

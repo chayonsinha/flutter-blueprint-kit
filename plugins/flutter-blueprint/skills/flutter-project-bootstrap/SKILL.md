@@ -6,6 +6,11 @@ description: Use when the user asks to create, start, scaffold or set up a new F
 # Bootstrap a Flutter project
 
 The bundled `assets/project-template/` is read-only source material, not facts about the destination.
+**Never install a plugin, marketplace, MCP server or skill pack, or copy skills into a skills folder,
+without asking.** For each one, ask the user in plain words, naming what it is, where it comes from and
+which settings or folders it changes, and go ahead only after they say yes. A selection in the setup
+interview is not that yes; a permission prompt is not that yes. If they decline, record it as declined or
+pending with a link to the tool's own install instructions.
 The plugin ships only documents, so three template files carry a stand-in name: write
 `AGENTS.template.md` as `AGENTS.md`, `CLAUDE.template.md` as `CLAUDE.md` and
 `architect-agent/project-architect.md` as `.claude/agents/project-architect.md`. Code and scripts
@@ -29,7 +34,7 @@ Release scripts automatically bump and commit versions.
    `flutter config --list` (global flags such as a disabled Swift Package Manager change what
    `flutter create` and the first build generate). Record ready, blocked and unknown checks.
 3. Inventory agent tools per [agent tooling](assets/project-template/docs/AGENT_TOOLING.md). After the
-   interview, install missing selected tools within granted permissions. Never copy machine settings.
+   interview, ask the user first, naming the plugin, marketplace or skill, its source and the scope it would change, and install only after they say yes (see the rule above). Never copy machine settings.
 
 ## B. Interview
 
@@ -101,12 +106,13 @@ Release scripts automatically bump and commit versions.
     The `ci` blocks are kept, and `.github/workflows/ci.yml` written from the reference code, only when
     the interview selected GitHub Actions; never touch an existing project's workflows otherwise.
 17. Populate `.claude/agents/project-architect.md` invariants, Feature.md and `.project/memory/`.
-18. Install both kit skills in `.claude/skills/` and `.agents/skills/` for the selected runtimes without
-    overwriting existing versions. If Claude already loads them from this plugin, do not duplicate the
-    Claude copies; Codex installation is separate. Record a missing companion as pending.
+18. Kit skill copies: if Claude already loads them from this plugin, make no Claude copies. For Codex,
+    or for a Claude setup without the plugin, offer to copy both kit skills into `.agents/skills/` or
+    `.claude/skills/` and copy only after the user agrees, never overwriting existing versions. Record a
+    declined or missing companion as pending.
 19. For UI work follow [UI skill setup](assets/project-template/docs/UI_SKILL_SETUP.md): load
-    frontend-design, installing it if absent within granted permissions; otherwise give exact steps and
-    keep only dependent UI work pending. Do not copy machine settings or enable conflicting
+    frontend-design if it is available. If it is absent, ask the user first, naming the plugin, marketplace or skill, its source and the scope it would change, and install only after they say yes; if they decline, link its install
+    instructions and keep only dependent UI work pending. Do not copy machine settings or enable conflicting
     state-management guidance.
 
 ## G. First slice, release tooling and tests

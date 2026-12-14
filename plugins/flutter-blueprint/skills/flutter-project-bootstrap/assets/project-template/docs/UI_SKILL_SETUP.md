@@ -53,13 +53,14 @@ pending, explicitly read the installed SKILL.md before UI work and disclose the 
 
 ## Installation authorization and failures
 
-The bootstrap request to set up this kit includes its required UI skill in the destination project.
-Perform project-scoped installation when supported within granted permissions. Respect sandbox,
+Installing frontend-design changes the user's plugin settings, so ask first: name the plugin, its
+source (Anthropic's official marketplace) and the scope (project by default), and install only after
+the user says yes. A request to set up this kit is not that yes. Respect sandbox,
 network, plugin trust, organization policy and write approvals; never bypass them. Do not choose a
 global install or change unrelated plugin settings without scope authorization. If installation
 needs a user-only panel, blocked network or an approval, provide the exact verified command/action,
-explain the blocker and keep UI work pending. Continue independent non-UI work. Do not repeatedly
-ask for already-granted authorization, and do not treat pending installation as installed.
+explain the blocker and keep UI work pending. Continue independent non-UI work. Do not ask again
+in the same session once the user has answered, and do not treat pending installation as installed.
 
 ## Apply to Flutter
 

@@ -134,7 +134,8 @@ Acceptance coverage and repository practices: UNRESOLVED.
 Follow AGENT_TOOLING.md. Frontend-design is required for UI. Ask whether to use Superpowers,
 official Flutter/Dart tools, Firebase MCP (if applicable), browser automation (web), and security/
 repository/research integrations as needed. Record choices and installation/load/connection status
-per runtime. Install selected missing tools or give the exact blocked/user-only step. Do not install
+per runtime. Before installing a selected missing tool, ask the user again by name and scope; install only after a
+yes, otherwise record the blocked/user-only step. Do not install
 every available plugin or import another machine's settings.
 
 Tool choices and status: UNRESOLVED.

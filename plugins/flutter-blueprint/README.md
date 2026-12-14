@@ -15,6 +15,23 @@ rules with a read-only architect.
 
 No MCP servers, hooks or background downloads. iOS and macOS targets use Swift Package Manager only.
 
+## What it changes on your machine
+
+Everything happens in the project folder you run it in, and only after the setup interview:
+
+- **Your project files.** It runs `flutter create` for the platforms you choose and writes `AGENTS.md`,
+  `CLAUDE.md`, `.claude/agents/project-architect.md`, `docs/`, `Feature.md`, `.project/memory/` and the
+  reference code; with your choices also `.github/workflows/ci.yml` and `build.sh`. It turns on Swift
+  Package Manager in that project's `pubspec.yaml` and adds `flutter_bloc` and `equatable`. In an
+  existing project it shows an adoption plan first and merges rather than overwrites.
+- **Git.** It commits only if you allow it in the interview, and never pushes or deploys on its own.
+- **Other plugins and skills.** It never installs a plugin, marketplace, MCP server or skill pack
+  without asking. Before each one (for example Anthropic's `frontend-design`, which it recommends for UI
+  work) it names the tool, its source and the settings it would change, and installs only if you say
+  yes; otherwise it links the tool's own install instructions.
+- **Nothing else.** It doesn't change your global Flutter settings or anything outside the project
+  folder, unless you agree to it when asked (for example installing a tool user-wide).
+
 ## Use
 
 In an empty folder, ask in plain words, for example "Start a new Flutter app here: a pantry tracker".

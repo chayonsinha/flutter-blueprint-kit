@@ -1,7 +1,9 @@
 # Agent plugins, skills and MCP setup
 
-Interview the owner about optional tooling. Install required/selected tools that are missing within
-the authorized scope; if an install needs user action, give exact current steps and record it pending.
+Interview the owner about optional tooling. Before installing any missing tool (plugin, marketplace,
+MCP server or skill pack), ask the user, naming it, its source and the scope it changes, and install
+only after they say yes; a selection in the interview is not that yes. If they decline or an install
+needs user action, link the tool's own install instructions and record it pending.
 This is developer tooling, not Flutter pubspec dependencies. Never copy a workstation's entire
 plugin list, OAuth grants, settings, hooks, MCP configuration or credentials into the new project.
 
