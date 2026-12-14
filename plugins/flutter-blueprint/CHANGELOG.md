@@ -4,6 +4,24 @@
 
 No changes yet.
 
+## 0.6.4 — 2026-12-14
+
+Plugin directory policy: the plugin must ask before installing anything and the listing must say what
+it changes.
+
+- The bootstrap never installs a plugin, marketplace, MCP server or skill pack, or copies skills into a
+  skills folder, without asking the user by name, source and scope first; a selection in the setup
+  interview or a permission prompt no longer counts as that yes. A declined tool is recorded with a link
+  to its own install instructions. This covers frontend-design (UI_SKILL_SETUP.md, DESIGN.md,
+  AGENTS.md), the optional agent tools (AGENT_TOOLING.md, PROJECT_SETUP.md) and the kit's own skill
+  copies, which are now offered rather than made by default. The architecture skill asks the user to
+  install frontend-design instead of requiring it.
+- The plugin README has a "What it changes on your machine" section, and the manifest description says
+  the plugin writes into the project folder and asks before installing anything or committing.
+
+Migration: optional. Adopted projects can apply the same wording to their `AGENTS.md` UI rule and
+`docs/AGENT_TOOLING.md`; behavior is otherwise unchanged.
+
 ## 0.6.3 — 2026-12-14
 
 - The bootstrap skill now loads for plain new-app requests. A test bootstrap asked for "a simple habit
