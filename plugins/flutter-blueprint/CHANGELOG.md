@@ -4,6 +4,11 @@
 
 No changes yet.
 
+## 0.6.2 — 2026-12-14
+
+- Kit only: no plugin text names the icon's path; the plugin directory refuses text or scripts that
+  could point a shell at an image. The validator now enforces this.
+
 ## 0.6.1 — 2026-12-14
 
 Second round of plugin directory findings:
@@ -56,7 +61,7 @@ marketplace automatically. Local `--plugin-dir` tests now point at `plugins/flut
 
 ## 0.5.2 — 2026-12-13
 
-- Kit only: add the plugin icon (`.claude-plugin/icon.png`, 1024 px), the last plugin-directory warning.
+- Kit only: add the plugin icon (1024 px), the last plugin-directory warning.
 - Kit only: `/flutter-blueprint:upgrade` tells the agent to run the checks `/flutter-blueprint:verify`
   lists directly; the model cannot invoke user-only commands (found upgrading field test 2 to 0.5.0).
 

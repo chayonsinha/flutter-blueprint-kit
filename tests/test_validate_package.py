@@ -163,6 +163,11 @@ class PackageValidationTests(unittest.TestCase):
         self.assertTrue(any('run.md' in e and '#!' in e for e in errors), errors)
         self.assertTrue(any('CLAUDE.md' in e and 'file name' in e for e in errors), errors)
 
+    def test_plugin_text_naming_the_icon_is_refused(self):
+        doc = self.root / PLUGIN / 'README.md'
+        doc.write_text(doc.read_text() + '\nSee .claude-plugin/icon.png.\n')
+        self.assertTrue(any('README.md' in e and 'icon.png' in e for e in self.validate()))
+
     def test_code_outside_plugin_is_allowed(self):
         (self.root / 'tools/extra.py').write_text('#!/usr/bin/env python3\n')
         self.assertFalse(any('extra.py' in e for e in self.validate()))

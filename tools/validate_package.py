@@ -122,6 +122,8 @@ def gitattributes_errors(root):
 def directory_errors(root, files):
     """Keep the submitted plugin folder within the plugin directory's rules for unverified publishers."""
     errors, text_bytes = [], 0
+    images = [p.relative_to(root / PLUGIN).as_posix() for p in files
+              if p.suffix.lower() in DIRECTORY_IMAGES and p.relative_to(root).as_posix().startswith(PLUGIN)]
     for path in files:
         rel = path.relative_to(root).as_posix()
         if not rel.startswith(PLUGIN):
@@ -141,6 +143,9 @@ def directory_errors(root, files):
             errors.append(f'{rel}: an agents/commands folder outside the plugin root is refused')
         if path.suffix.lower() not in DIRECTORY_IMAGES:
             data = path.read_bytes()
+            for image in images if inner != '.claude-plugin/plugin.json' else ():  # its icon field is allowed
+                if image.encode() in data:
+                    errors.append(f'{rel}: names the image {image}; the plugin directory refuses that')
             text_bytes += len(data)
             if data.startswith(b'#!'):
                 errors.append(f'{rel}: starts with #!; the plugin directory refuses scripts')
