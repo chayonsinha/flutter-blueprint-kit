@@ -220,6 +220,17 @@ def validate(root):
             and e.get('source') == './' + PLUGIN.rstrip('/') for e in entries
         ):
             errors.append('marketplace.json: missing matching local plugin entry')
+    try:
+        portable = json.loads((root / PLUGIN / 'plugin.json').read_text())
+        catalog = json.loads((root / '.agents/plugins/marketplace.json').read_text())
+        if any(portable[key] != manifests['plugin'][key] for key in ('name', 'version')):
+            errors.append('portable plugin.json differs from Claude name or version')
+        if (catalog['name'] != manifests['marketplace']['name'] or not any(
+                entry['name'] == portable['name'] and entry['source'] ==
+                {'source': 'local', 'path': './' + PLUGIN.rstrip('/')} for entry in catalog['plugins'])):
+            errors.append('Codex marketplace.json must point to the shared plugin')
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        errors.append(f'Codex package: {exc}')
     ruby = shutil.which('ruby')
     if not ruby:
         errors.append('frontmatter: Ruby is required for YAML validation; install it and retry')

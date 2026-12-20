@@ -28,6 +28,7 @@ class VersioningTests(unittest.TestCase):
         result = self.run_version(self.next)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads((self.root / 'plugins/flutter-blueprint/.claude-plugin/plugin.json').read_text())['version'], self.next)
+        self.assertEqual(json.loads((self.root / 'plugins/flutter-blueprint/plugin.json').read_text())['version'], self.next)
         for name in ('flutter-project-bootstrap', 'flutter-project-architecture'):
             self.assertEqual((self.root / 'plugins/flutter-blueprint/skills' / name / 'VERSION').read_text().strip(), self.next)
         changelog = (self.root / 'plugins/flutter-blueprint/CHANGELOG.md').read_text()

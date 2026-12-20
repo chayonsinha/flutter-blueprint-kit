@@ -13,7 +13,10 @@ node_modules/
 build/
 .firebase/
 .claude/settings.local.json
-/.agents/
+/.agents/*
+!/.agents/plugins/
+/.agents/plugins/*
+!/.agents/plugins/marketplace.json
 
 # Keep the nested project-template/.project and .claude/agents assets versioned.
 # No broad .claude/, .project/, assets/ or lockfile ignore rule belongs here.

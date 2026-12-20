@@ -7,7 +7,7 @@ product details removed and known implementation gaps turned into explicit engin
 ## Install (Claude Code)
 
 The kit is a Claude Code plugin (`flutter-blueprint`) in its own marketplace (`flutter-blueprint-tools`),
-plus portable skills for Codex. Install it from GitHub, pinned to a release tag:
+with a shared [Codex plugin](#install-codex) and portable skills. Install it from GitHub, pinned to a release tag:
 
 ```text
 /plugin marketplace add chayonsinha/flutter-blueprint-kit
@@ -60,6 +60,34 @@ The kit ships a tested reference `build.sh` for Android/iOS and reference Dart c
 `deploy.sh` and other targets are specified in the release guide. There is no preconfigured Firebase
 application.
 
+## Install (Codex)
+
+From the repository root, run the following with the Codex CLI. Keep the checkout available
+because the marketplace points to this folder.
+
+```bash
+codex plugin marketplace add "$PWD"
+codex plugin add flutter-blueprint@flutter-blueprint-tools
+codex plugin list
+```
+
+Start a new Codex session in the destination app. Choose the installed skill from the
+`$` picker. For example, start with
+`$flutter-blueprint:flutter-project-bootstrap Set up this Flutter app`.
+In an adopted app, use the architecture skill with one of these requests.
+
+| Codex request | Purpose |
+| --- | --- |
+| `$flutter-blueprint:flutter-project-architecture plan add offline search` | Read-only plan |
+| `$flutter-blueprint:flutter-project-architecture feature add offline search` | Plan, get approval, implement, verify and review |
+| `$flutter-blueprint:flutter-project-architecture verify` | Check the project and record results |
+| `$flutter-blueprint:flutter-project-architecture review` | Read-only diff review |
+| `$flutter-blueprint:flutter-project-architecture upgrade` | Propose a kit migration and wait for approval |
+
+Both hosts read the same workflow files. Codex can also use an optional project-local
+`flutter_blueprint_architect` agent. Bootstrap asks before writing its TOML file.
+See [installation checks](INSTALL_AND_TEST.md) for how to test discovery.
+
 ## Day-to-day use (Claude Code)
 
 With the plugin loaded, run these from a project that adopted the blueprint:
@@ -73,14 +101,12 @@ With the plugin loaded, run these from a project that adopted the blueprint:
 | `/flutter-blueprint:upgrade [version]` | Plan a reviewed migration from the project's adopted kit version to the installed one; edits nothing until you approve |
 
 They only sequence the project's own AGENTS.md rules and the two skills, and never commit unless the
-project authorizes it. Codex has no plugin commands: ask for the `flutter-project-architecture` skill
-directly.
+project authorizes it.
 
 ## Install the skills
 
-For Claude plugin installation use the preceding section; do not also copy the same Claude skills
-into local skill folders. Manual skills-only installation remains an alternative, and Codex uses
-the portable skill folders below independently of Claude installation.
+Skip manual copies for any runtime already loading the plugin. Standalone copies support
+bootstrap and architecture planning/review. The five workflow documents require the full plugin.
 
 Both skill folders are self-contained; keep the complete bootstrap folder, including `assets/`.
 Install both `flutter-project-bootstrap` and `flutter-project-architecture`.

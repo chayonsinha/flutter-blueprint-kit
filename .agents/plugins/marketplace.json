@@ -1,0 +1,12 @@
+{
+  "name": "flutter-blueprint-tools",
+  "interface": { "displayName": "Flutter Blueprint Tools" },
+  "plugins": [
+    {
+      "name": "flutter-blueprint",
+      "source": { "source": "local", "path": "./plugins/flutter-blueprint" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}

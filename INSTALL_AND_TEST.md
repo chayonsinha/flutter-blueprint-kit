@@ -1,12 +1,12 @@
 # Copy, install and test
 
-This repository is a Claude Code plugin/marketplace plus two portable skills for Codex. It contains
+This repository is a shared Claude Code and Codex plugin with two portable skills. It contains
 no server, automatic hooks or cloud credentials. These commands are instructions for your test
 machine; preparing the package did not run installation, create a GitHub repo or deploy anything.
 
 ## 1. Copy into a separate repository
 
-Copy **the contents of blueprint-kit**, including `.claude-plugin/`, `.gitignore` and `.gitattributes`,
+Copy **the contents of blueprint-kit**, including `.agents/plugins/marketplace.json`, `.claude-plugin/`, `.gitignore` and `.gitattributes`,
 into your new repository root. Do not copy any source app or its .git/config/.env/native files.
 If using Finder, show hidden files before copying; extracting the supplied ZIP retains them.
 
@@ -98,7 +98,16 @@ path. Private repositories require appropriate Git access. No GitHub account or 
 Updating source files does not prove an installed cached version refreshed; follow the installed
 runtime's update/reload flow and verify the loaded version.
 
-## 5. Codex: install as skills
+## 5. Codex plugin and standalone skills
+
+Use the [Codex installation steps](README.md#install-codex) or run
+`python3 -B -m unittest discover -s tests -p test_codex_plugin.py -v` from this checkout.
+With the Codex CLI available this registers the local catalog in a temporary CODEX_HOME,
+installs the plugin and queries the app server for both enabled skills. No model call is made.
+For a manual check, use the plan example in a disposable adopted project and confirm no
+files change. Check that the optional architect is available before claiming independent review.
+
+### Standalone installation
 
 Copy the complete `plugins/flutter-blueprint/skills/flutter-project-bootstrap/` and
 `plugins/flutter-blueprint/skills/flutter-project-architecture/`
@@ -107,10 +116,9 @@ bootstrap assets. Alternatively ask the available skill installer to install tho
 real repository URL/revision. Do not copy the whole repository into a single skill directory.
 
 Follow the runtime's discovery/reload guidance, verify both skill names, then request
-`$flutter-project-bootstrap` in the destination project. Claude's marketplace manifest/agent entry
-does not install a native Codex plugin; the architecture skill uses the generated local prompt with
-an available subagent or the explicitly permitted self-review fallback. No Codex plugin or account
-upload is claimed by this distribution.
+`$flutter-project-bootstrap` in the destination project. Use an available independent
+subagent with the project prompt or the explicitly permitted self-review fallback.
+Standalone copies omit the five plugin workflow documents.
 
 ## 6. Acceptance checklist
 

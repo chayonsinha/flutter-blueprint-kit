@@ -12,6 +12,27 @@ invariants and output formats. Do not assume the source kit's paths exist in unr
 If these files are absent, request/adopt the bootstrap template rather than inventing project facts;
 a focused review of supplied code may proceed with assumptions explicitly marked.
 
+## Explicit Codex workflows
+
+Only when explicitly requested with this installed plugin, use the matching workflow below.
+Resolve paths from this skill's directory, two levels up to the plugin root. Read the named
+Markdown body as instructions. Ignore Claude frontmatter and use the user's remaining text
+for `$ARGUMENTS`. With standalone skill copies, report missing workflow files and offer
+the regular PLAN or REVIEW when applicable.
+
+- `plan` → `../../commands/plan.md` (read-only)
+- `feature` → `../../commands/feature.md` (wait for approval before edits)
+- `verify` → `../../commands/verify.md` (checks and evidence only)
+- `review` → `../../commands/review.md` (read-only)
+- `upgrade` → `../../commands/upgrade.md` (plan first, preserve project customizations)
+
+For Codex, follow nested workflow references by reading the corresponding files, never by
+executing Claude slash commands. Resolve `${CLAUDE_PLUGIN_ROOT}` to the installed plugin root
+and use its root `plugin.json` for version checks. Skip Claude installation steps for Codex.
+Never modify the plugin cache. Use the Codex architect or portability fallback below in place
+of Claude agent names. An architect receiving a delegated PLAN or REVIEW performs it directly
+without delegating again.
+
 ## PLAN — before code edits
 
 Use docs/CHANGE_WORKFLOW.md to classify routine/feature/major scope and the project tier in
@@ -80,7 +101,8 @@ diff again until APPROVE. Reuse the same reviewer for follow-up when practical.
 Prefer an independent agent using the project's architect prompt. Claude Code discovers the
 project's `.claude/agents/project-architect.md` only after the file exists and the session reloads;
 until then (for example during bootstrap) use the plugin's `flutter-blueprint:flutter-blueprint-architect`
-or give the prompt to a general-purpose or forked subagent; Codex can pass the prompt to an available subagent. Native custom-agent
+or give the prompt to a general-purpose or forked subagent; Codex uses the project-local `flutter_blueprint_architect`
+when available, otherwise passes the same prompt to an available subagent. Native custom-agent
 registration is optional; do not assume another runtime recognizes Claude metadata.
 
 If no independent-agent capability exists, explicitly record `reviewMode: self` and perform a

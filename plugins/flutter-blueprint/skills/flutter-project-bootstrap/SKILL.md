@@ -14,7 +14,7 @@ pending with a link to the tool's own install instructions.
 The plugin ships only documents, so three template files carry a stand-in name: write
 `AGENTS.template.md` as `AGENTS.md`, `CLAUDE.template.md` as `CLAUDE.md` and
 `architect-agent/project-architect.md` as `.claude/agents/project-architect.md`. Code and scripts
-(Dart, lint settings, `ci.yml`) ship as Markdown in [reference code](assets/reference-code/INDEX.md):
+(Dart, `build.sh`, `ci.yml`) ship as Markdown in [reference code](assets/reference-code/INDEX.md):
 write each block out exactly and check its SHA-256 before any edit.
 Resolve the destination from the user's request; ask if ambiguous. Never scaffold inside this skill
 directory. Work through the phases in order and record each phase's status in the destination's
@@ -106,10 +106,11 @@ Release scripts automatically bump and commit versions.
     The `ci` blocks are kept, and `.github/workflows/ci.yml` written from the reference code, only when
     the interview selected GitHub Actions; never touch an existing project's workflows otherwise.
 17. Populate `.claude/agents/project-architect.md` invariants, Feature.md and `.project/memory/`.
-18. Kit skill copies: if Claude already loads them from this plugin, make no Claude copies. For Codex,
-    or for a Claude setup without the plugin, offer to copy both kit skills into `.agents/skills/` or
-    `.claude/skills/` and copy only after the user agrees, never overwriting existing versions. Record a
-    declined or missing companion as pending.
+18. For each runtime already loading both skills from the plugin, skip local skill copies.
+    Otherwise offer both skills in `.agents/skills/` for Codex or `.claude/skills/` for Claude.
+    Copy only with explicit agreement, preserving existing versions. Record missing companions.
+    For Codex, offer the optional [project architect](assets/codex-architect.md). Explain its
+    source and destination, get approval before writing it, and preserve existing agent files.
 19. For UI work follow [UI skill setup](assets/project-template/docs/UI_SKILL_SETUP.md): load
     frontend-design if it is available. If it is absent, ask the user first, naming the plugin, marketplace or skill, its source and the scope it would change, and install only after they say yes; if they decline, link its install
     instructions and keep only dependent UI work pending. Do not copy machine settings or enable conflicting
@@ -132,12 +133,13 @@ Release scripts automatically bump and commit versions.
     If GitHub Actions was selected, tailor `.github/workflows/ci.yml` per `docs/TESTING.md` (pinned
     Flutter version, default branch, release-script job only with `./build.sh`); in adoption, merge
     with existing workflows instead of replacing them. Other CI providers follow the same contract.
-22. For selected Android/iOS release tooling, the tested `build.sh` and its suite are not shipped in the
-    plugin: give the user the links in the [reference code index](assets/reference-code/INDEX.md) and ask
-    them to copy both files into place (never download them yourself). Once copied, check both hashes,
-    make them executable, edit only the config block per `docs/RELEASES.md`, commit native files a first build rewrites, and
-    run the suite. Other targets and `deploy.sh`
-    follow the contract and need their own tests. On Windows use the selected PowerShell/WSL strategy.
+22. When Android/iOS release tooling is selected, write `./build.sh` and
+    `tests/scripts/build_sh_test.sh` from the bundled [reference code](assets/reference-code/INDEX.md).
+    Preserve existing scripts during adoption and plan any merge first. Verify both SHA-256 hashes
+    before edits, make both files executable, configure only the script's project config block per
+    `docs/RELEASES.md`, then run the scenario suite. A real release build can create a version commit.
+    Run it only with authorization. Other targets and `deploy.sh` follow the release contract and
+    need their own tests. On Windows use the selected PowerShell/WSL strategy.
 23. Run `docs/TESTING.md` checks for the selected scope; do not introduce unrelated third-party
     prerequisites. Mutation-check tests for subtle UI/async fixes.
 
@@ -155,6 +157,6 @@ Release scripts automatically bump and commit versions.
 Read the adjacent `VERSION` file. Both blueprint skills share one kit version; report a mismatch before
 combining their instructions. Record the kit version, source revision and adoption date in the
 destination setup record. The plugin cache holds no Git metadata: take the revision from how the kit
-was installed (the marketplace `ref` tag or commit in `.claude/settings.json`, or the copied skills'
+was installed (the Codex marketplace revision when available, the Claude marketplace `ref` tag or commit in `.claude/settings.json`, or the copied skills'
 release tag); write "unknown" with the reason only when none exists. Kit updates never migrate existing project code or overwrite tailored
 instructions automatically.

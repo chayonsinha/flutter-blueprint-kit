@@ -11,7 +11,10 @@ rules with a read-only architect.
   CI and an Android/iOS release script, each written out and checked against its SHA-256.
 - **`flutter-project-architecture` skill:** architecture plans and diff reviews for a blueprint project.
 - **`flutter-blueprint-architect` agent:** read-only planning and review.
-- **Commands:** `/flutter-blueprint:plan`, `:feature`, `:verify`, `:review` and `:upgrade`.
+- **Codex:** Select `$flutter-blueprint:flutter-project-architecture` and request `plan`, `feature`,
+  `verify`, `review` or `upgrade`. With approval bootstrap can add a read-only architect prompt
+  at `.codex/agents/flutter_blueprint_architect.toml`.
+- **Claude Code commands:** `/flutter-blueprint:plan`, `:feature`, `:verify`, `:review` and `:upgrade`.
 
 No MCP servers, hooks or background downloads. iOS and macOS targets use Swift Package Manager only.
 
@@ -21,8 +24,7 @@ Everything happens in the project folder you run it in, and only after the setup
 
 - **Your project files.** It runs `flutter create` for the platforms you choose and writes `AGENTS.md`,
   `CLAUDE.md`, `.claude/agents/project-architect.md`, `docs/`, `Feature.md`, `.project/memory/` and the
-  reference code; with your choices also `.github/workflows/ci.yml`. A tested Android/iOS release
-  script is available from the kit repository for you to copy in yourself; the plugin doesn't download it. It turns on Swift
+  reference code; with your choices also `.github/workflows/ci.yml` and `build.sh`. It turns on Swift
   Package Manager in that project's `pubspec.yaml` and adds `flutter_bloc` and `equatable`. In an
   existing project it shows an adoption plan first and merges rather than overwrites.
 - **Git.** It commits only if you allow it in the interview, and never pushes or deploys on its own.

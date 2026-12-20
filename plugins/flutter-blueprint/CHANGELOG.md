@@ -4,6 +4,28 @@
 
 No changes yet.
 
+## 0.6.6 — 2026-12-20
+
+- Add a Codex marketplace catalog and portable plugin manifest. Claude Code keeps its existing
+  commands and architect agent. Both runtimes use the same two skills and project templates.
+- In Codex, select `$flutter-blueprint:flutter-project-architecture` and request `plan`, `feature`,
+  `verify`, `review` or `upgrade`. The full plugin includes the five shared workflow documents.
+  Standalone skill copies still support bootstrap and architecture planning and review.
+- Offer a project-local Codex architect at `.codex/agents/flutter_blueprint_architect.toml` with
+  owner approval. Bootstrap skips duplicate skill copies for runtimes already loading the plugin.
+- Restore the Android/iOS `build.sh` and its 82-scenario suite to the bootstrap skill for Claude Code
+  and Codex. When release tooling is selected, bootstrap writes both files from bundled Markdown,
+  verifies their hashes, configures the script and runs the stubbed tests. No manual copy is needed.
+
+- Kit only: Keep both plugin manifests and both skill versions synchronized. Check the marketplace
+  paths, test installation and skill discovery in a temporary Codex profile, and verify that the
+  bundled scripts match their tested originals byte for byte.
+
+Migration is optional. Existing scripts are unchanged. Projects that skipped the scripts in 0.6.5
+can adopt them through the release guide after reviewing any existing build tooling. Existing
+Claude Code installations need no configuration changes. Install the plugin separately in Codex
+to use the five workflows there.
+
 ## 0.6.5 — 2026-12-14
 
 Plugin directory automated review (v0.6.4 was refused over the release script):

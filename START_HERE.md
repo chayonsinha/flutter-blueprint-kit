@@ -25,7 +25,7 @@ give exact user-only setup steps when needed. Do not clone the source machine's 
 Create project-specific AGENTS.md and CLAUDE.md, architecture docs, a project architect agent,
 Feature.md, shared local memory, and the selected build/deploy tooling. Install the two skills
 locally for Claude Code and Codex if absent, preserving existing instructions. Reuse already loaded
-Claude plugin skills instead of duplicating them; Codex skill setup remains separate. Make the architecture
+plugin skills in each runtime and ask before copying missing skills. Make the architecture
 plan and diff review mandatory for code changes and major architecture changes. If independent
 review is unavailable, preserve any stricter existing requirement and report that blocker. Use the
 documented self-review fallback only where the destination project's instructions permit it.

@@ -84,7 +84,7 @@ Claude can't verify Codex discovery. After bootstrap, the owner runs this from t
 1. If the Dart MCP server was selected for Codex, register it by following the
    [Dart MCP server instructions](https://dart.dev/tools/mcp-server) for Codex (this changes the owner's
    Codex configuration) and confirm it is listed.
-2. Start Codex in the project and send: "List the skills you can load from .agents/skills, then print
+2. Start Codex in the project and send: "List the skills you can load from the installed plugin or .agents/skills, then print
    the contents of each blueprint skill's VERSION file and say whether frontend-design is available."
 3. Expected: `flutter-project-bootstrap` and `flutter-project-architecture` listed with the same version
    as the kit record in docs/PROJECT_SETUP.md, and frontend-design available. A missing skill, a
