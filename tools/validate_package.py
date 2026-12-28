@@ -16,10 +16,10 @@ REFERENCE = 'reference/project-template/'
 REFERENCE_DOCS = PLUGIN + 'skills/flutter-project-bootstrap/assets/reference-code/'
 REQUIRED = [
     '.claude-plugin/marketplace.json', PLUGIN + '.claude-plugin/plugin.json', PLUGIN + 'LICENSE',
-    PLUGIN + 'CHANGELOG.md', PLUGIN + 'skills/flutter-project-bootstrap/SKILL.md',
+    PLUGIN + 'COMMANDS.md', PLUGIN + 'CHANGELOG.md', PLUGIN + 'skills/flutter-project-bootstrap/SKILL.md',
     PLUGIN + 'skills/flutter-project-architecture/SKILL.md',
     PLUGIN + 'agents/flutter-blueprint-architect.md', REFERENCE_DOCS + 'INDEX.md',
-    *[f'{PLUGIN}commands/{c}.md' for c in ('plan', 'review', 'verify', 'feature', 'upgrade')],
+    *[f'{PLUGIN}commands/{c}.md' for c in ('help', 'plan', 'review', 'verify', 'feature', 'upgrade')],
     *[TEMPLATE + p for p in ('AGENTS.template.md', 'CLAUDE.template.md', 'Feature.md',
       'architect-agent/project-architect.md', '.project/memory/CONTEXT.md',
       '.project/memory/INDEX.md', '.project/memory/sessions/TEMPLATE.md',

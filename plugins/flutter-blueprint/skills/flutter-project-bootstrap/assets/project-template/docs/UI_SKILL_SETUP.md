@@ -7,6 +7,9 @@ and non-UI preparation may proceed without it. If unavailable, complete installa
 UI work; do not silently substitute a generic design checklist. An explicit user waiver may change
 this requirement for a named task; record it and do not claim the skill was used.
 
+For UI work, including current app UI audits, use the optional design principles and audit
+instructions in [DESIGN.md](DESIGN.md). Users choose which principles fit their app.
+
 ## Check first
 
 Inspect the current runtime's available skills/plugins and local project installation. A settings

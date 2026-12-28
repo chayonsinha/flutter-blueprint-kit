@@ -11,6 +11,9 @@ rules/indexes/tests, release scripts, design/accessibility/locales, agent tools 
 records. Search for existing behavior before proposing replacements. Capture baseline Git status,
 build/test evidence and unavailable checks. Inspect credential presence/tracking without contents.
 
+If the user requests a UI audit, include the current app UI audit from [DESIGN.md](DESIGN.md)
+and keep optional styling suggestions separate from migration requirements.
+
 ## Adoption map
 
 | Template area | Existing equivalent | Keep / merge / proposed migration | Risks and evidence | Required decision |

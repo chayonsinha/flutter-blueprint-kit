@@ -4,6 +4,18 @@
 
 No changes yet.
 
+## 0.7.0 — 2026-12-28
+
+- Kit only: Add `help` and `help save` for Claude Code and Codex. The guide covers setup,
+  adoption, UI audits, fixes, checks and upgrades. The feature workflow now handles bug fixes
+  on existing features explicitly.
+
+- Add six optional design principles for Flutter UI work and a read-only audit of existing
+  screens, available through the architecture skill or an explicit UI audit request in review.
+  Existing projects can merge the optional principles and audit sections into docs/DESIGN.md
+  and the references in AGENTS.md, docs/UI_SKILL_SETUP.md and docs/ADOPTION_AUDIT.md.
+  Keep approved theme tokens and project decisions. No app redesign is required.
+
 ## 0.6.6 — 2026-12-20
 
 - Add a Codex marketplace catalog and portable plugin manifest. Claude Code keeps its existing

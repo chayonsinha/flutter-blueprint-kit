@@ -17,12 +17,12 @@ with a shared [Codex plugin](#install-codex) and portable skills. Install it fro
 For a shared project, pin it at project scope so collaborators get the same version:
 
 ```bash
-claude plugin marketplace add "https://github.com/chayonsinha/flutter-blueprint-kit.git#v0.6.0" --scope project
+claude plugin marketplace add "https://github.com/chayonsinha/flutter-blueprint-kit.git#v0.7.0" --scope project
 claude plugin install flutter-blueprint@flutter-blueprint-tools --scope project
 ```
 
 Then ask for a new Flutter app in plain words; the bootstrap skill loads on its own. It includes two
-skills, five everyday commands and the read-only `flutter-blueprint-architect` agent, with no servers,
+skills, six everyday commands and the read-only `flutter-blueprint-architect` agent, with no servers,
 hooks or automatic third-party installs. Upgrading an existing project: `/flutter-blueprint:upgrade`.
 For session-only testing, use `claude --plugin-dir /path/to/a/checkout/plugins/flutter-blueprint`; validation and Codex setup are
 in [INSTALL_AND_TEST.md](INSTALL_AND_TEST.md). The version is in
@@ -88,6 +88,17 @@ Both hosts read the same workflow files. Codex can also use an optional project-
 `flutter_blueprint_architect` agent. Bootstrap asks before writing its TOML file.
 See [installation checks](INSTALL_AND_TEST.md) for how to test discovery.
 
+## Command guide
+
+Print the [full command guide](plugins/flutter-blueprint/COMMANDS.md) before setup or from an
+existing app. Append `save` to also write `docs/FLUTTER_BLUEPRINT_COMMANDS.md` in the project.
+A differing copy requires confirmation before replacement.
+
+| Claude Code | Codex |
+| --- | --- |
+| `/flutter-blueprint:help` | `$flutter-blueprint:flutter-project-architecture help` |
+| `/flutter-blueprint:help save` | `$flutter-blueprint:flutter-project-architecture help save` |
+
 ## Day-to-day use (Claude Code)
 
 With the plugin loaded, run these from a project that adopted the blueprint:
@@ -106,7 +117,7 @@ project authorizes it.
 ## Install the skills
 
 Skip manual copies for any runtime already loading the plugin. Standalone copies support
-bootstrap and architecture planning/review. The five workflow documents require the full plugin.
+bootstrap and architecture planning/review. The six workflow documents require the full plugin.
 
 Both skill folders are self-contained; keep the complete bootstrap folder, including `assets/`.
 Install both `flutter-project-bootstrap` and `flutter-project-architecture`.
@@ -133,6 +144,9 @@ update both from the same kit version. Project-local instructions remain the sou
 
 - [Required UI skill setup](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/UI_SKILL_SETUP.md):
   check/install frontend-design for Claude Code and Codex before UI work.
+- [Optional UI design principles](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/DESIGN.md)
+  guide new screens and read-only audits. Try “Audit my current app UI against all six principles
+  and recommend which ones fit each screen.”
 - [Agent plugin selection](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/AGENT_TOOLING.md):
   optional Superpowers, Flutter/Dart, Firebase, browser, security and research tools.
 - [Bootstrap skill](plugins/flutter-blueprint/skills/flutter-project-bootstrap/SKILL.md): interview, adaptation, setup, handoff.

@@ -24,6 +24,22 @@ class CodexPluginTests(unittest.TestCase):
         for command in (PLUGIN / 'commands').glob('*.md'):
             self.assertIn('commands/' + command.name, skill)
 
+    def test_command_guide_covers_both_hosts(self):
+        guide = (PLUGIN / 'COMMANDS.md').read_text()
+        expected = {path.stem for path in (PLUGIN / 'commands').glob('*.md')}
+        for prefix in ('/flutter-blueprint:', '$flutter-blueprint:flutter-project-architecture '):
+            examples = [part.removeprefix(prefix) for part in guide.split('`')[1::2]
+                        if part.startswith(prefix)]
+            commands = {example.split()[0] for example in examples}
+            self.assertEqual(commands - {'flutter-project-bootstrap'}, expected)
+            self.assertIn('help', examples)
+            self.assertIn('help save', examples)
+        for prefix in ('/', '$'):
+            self.assertIn(prefix + 'flutter-blueprint:flutter-project-bootstrap ', guide)
+        workflow = (PLUGIN / 'commands/help.md').read_text()
+        for doc in (guide, workflow):
+            self.assertIn('docs/FLUTTER_BLUEPRINT_COMMANDS.md', doc)
+
     @unittest.skipUnless(shutil.which('codex'), 'Codex CLI unavailable')
     def test_local_install(self):
         with tempfile.TemporaryDirectory(prefix='codex kit ') as home:
@@ -44,6 +60,8 @@ class CodexPluginTests(unittest.TestCase):
                 skill = cached / 'skills' / name
                 self.assertEqual((skill / 'VERSION').read_text().strip(), installed['version'])
                 self.assertTrue((skill / 'SKILL.md').is_file())
+            self.assertEqual((cached / 'COMMANDS.md').read_bytes(),
+                             (PLUGIN / 'COMMANDS.md').read_bytes())
             for command in (PLUGIN / 'commands').glob('*.md'):
                 self.assertEqual((cached / 'commands' / command.name).read_bytes(), command.read_bytes())
             self.assertTrue((cached / 'skills/flutter-project-bootstrap/assets/codex-architect.md').is_file())

@@ -1,5 +1,5 @@
 ---
-description: Build a feature in this Flutter blueprint project end to end - plan, approval, implementation, tests, review and records.
+description: Build a feature or fix a bug in this Flutter blueprint project end to end - plan, approval, implementation, tests, review and records.
 disable-model-invocation: true
 argument-hint: <feature description>
 ---
@@ -12,8 +12,10 @@ If no feature was given, ask for one and stop. Confirm this is a blueprint proje
 `docs/PROJECT_SETUP.md`, `docs/FLUTTER_BLUEPRINT.md`); otherwise suggest the bootstrap skill and stop.
 AGENTS.md and the project's docs govern every step; this command only sequences them.
 
-1. **Check.** Read Feature.md, `.project/memory/CONTEXT.md` and search the code. If the feature
-   exists or overlaps work in progress, report it and ask how to proceed.
+1. **Check.** Read Feature.md, `.project/memory/CONTEXT.md` and search the code. For a bug fix,
+   identify the affected feature, reproduce the problem where possible and plan a regression
+   test. An existing feature is expected for a fix. If new functionality already exists or
+   the change overlaps work in progress, report it and ask how to proceed.
 2. **Plan.** Get an architect PLAN as `/flutter-blueprint:plan` does. For UI scope load frontend-design
    first per `docs/UI_SKILL_SETUP.md`. Present the plan with acceptance criteria and open questions.
 3. **Approval.** Stop until the user approves the plan and answers blocking product or security

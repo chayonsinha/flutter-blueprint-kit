@@ -1,9 +1,13 @@
 ---
 name: flutter-project-architecture
-description: Use when planning or reviewing code changes, new features, backend contracts, dependency upgrades, or major architecture changes in a Flutter project using this blueprint.
+description: Use for current app UI audits, change planning and code review in Flutter projects using this blueprint, including new features, backend contracts, dependency upgrades and major architecture changes.
 ---
 
 # Flutter architecture plan and review
+
+For an explicit `help` or `help save` request, go directly to the Codex workflow below
+before reading project files. It works even before bootstrap. Stop after showing or saving
+the guide.
 
 Work from the destination project root. Read AGENTS.md, `docs/PROJECT_SETUP.md`,
 `docs/FLUTTER_BLUEPRINT.md`, Feature.md and `.project/memory/CONTEXT.md`, then relevant source,
@@ -20,6 +24,7 @@ Markdown body as instructions. Ignore Claude frontmatter and use the user's rema
 for `$ARGUMENTS`. With standalone skill copies, report missing workflow files and offer
 the regular PLAN or REVIEW when applicable.
 
+- `help` → `../../commands/help.md` (print the guide, optionally `help save`)
 - `plan` → `../../commands/plan.md` (read-only)
 - `feature` → `../../commands/feature.md` (wait for approval before edits)
 - `verify` → `../../commands/verify.md` (checks and evidence only)
@@ -32,6 +37,19 @@ and use its root `plugin.json` for version checks. Skip Claude installation step
 Never modify the plugin cache. Use the Codex architect or portability fallback below in place
 of Claude agent names. An architect receiving a delegated PLAN or REVIEW performs it directly
 without delegating again.
+
+## UI design guidance
+
+For UI plans, implementation, reviews and audits, read the project's docs/DESIGN.md. If an
+older project lacks the six optional principles, consult the design guide at
+../flutter-project-bootstrap/assets/project-template/docs/DESIGN.md relative to this skill
+when available. Preserve project decisions and report any missing guidance.
+
+## Current app UI audit
+
+For a user-requested audit of existing screens, follow the UI skill loading rules below and
+the current app UI audit in docs/DESIGN.md. This is a read-only assessment independent of
+a diff, prior PLAN or approval verdict.
 
 ## PLAN — before code edits
 
@@ -48,6 +66,8 @@ on/off/link/offline cases, real integration boundaries and safe fixture/cleanup 
 For any UI scope, first follow the destination's docs/UI_SKILL_SETUP.md and load frontend-design
 in this reviewer's own context. If it is absent, ask the user to install it (never install it
 yourself) and keep dependent UI work pending unless the user explicitly waives it. Apply the skill within approved Flutter/theme conventions.
+Use docs/DESIGN.md for optional design principles in PLAN and REVIEW. Only treat user-adopted
+choices as project requirements.
 
 Check the feature tracker and search code to avoid rebuilding existing behavior. Identify an
 existing vertical slice to follow. State affected files/layers, BLoC versus Cubit rationale, DI order,

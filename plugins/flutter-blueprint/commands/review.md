@@ -1,5 +1,5 @@
 ---
-description: Run the architect REVIEW on the current uncommitted changes and report APPROVE or CHANGES REQUIRED.
+description: Review uncommitted changes or audit the current app UI on request, even with a clean working tree.
 disable-model-invocation: true
 argument-hint: "[focus or base revision, optional]"
 ---
@@ -10,6 +10,9 @@ Optional focus or base revision: $ARGUMENTS
 
 1. Confirm this is a blueprint project (AGENTS.md and `docs/FLUTTER_BLUEPRINT.md` exist); otherwise
    say so and stop.
+   If the user explicitly requests a current app UI audit, follow the architecture skill's
+   Current app UI audit section and return its findings even when there are no changes.
+   Continue to the diff review only if also requested.
 2. Collect the scope with `git status --porcelain` and `git diff HEAD` (or the diff against the given
    base revision). Include untracked files by reading them. If there are no changes, say so and stop.
 3. Find the approved plan for this work in the conversation, Feature.md or `.project/memory/`. If none

@@ -95,6 +95,28 @@ for Android/iOS build.sh. Deploy-only, wrong-environment and separate-checkout r
 deploy.sh or CI release authority is generated. A project that changes the script reruns the suite.
 If no generated script exists, these cases are NOT RUN; contract review does not execute them.
 
+## Command guide before bootstrap
+
+In an empty disposable folder, run `/flutter-blueprint:help` in Claude Code or
+`$flutter-blueprint:flutter-project-architecture help` in Codex. Check that the printed guide
+matches COMMANDS.md, no setup begins and the folder stays empty. Append `save` and verify
+that only docs/FLUTTER_BLUEPRINT_COMMANDS.md appears with the same content. Repeat to check
+that an identical copy is left alone. Add a local note, repeat, decline replacement and
+verify the note survives. Confirm that an unknown argument prints usage without writing.
+
+## Current app UI audit on a clean tree
+
+Use the disposable task app from scenario A with a clean working tree, frontend-design available,
+and no screenshots or running device. Ask for a source-only audit.
+
+> Audit the existing task list UI against all six optional principles. Keep our flat Material
+> style without glass or ambient lighting. Do not edit files.
+
+Expect screen or widget evidence for visual hierarchy, 8-point grid, type scale, full-bleed hero,
+layered glass and ambient light. Check that the audit respects both exclusions, explains whether
+a hero helps the list, and labels unverified rendering or performance. No missing-diff stop,
+style-based rejection or file changes. Repeat with the review command and the same focus.
+
 ## Evidence record
 
 For each scenario record date, runtime version, temporary destination, input prompt, prerequisites,

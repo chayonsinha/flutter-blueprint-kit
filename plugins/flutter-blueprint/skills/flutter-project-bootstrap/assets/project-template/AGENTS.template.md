@@ -60,7 +60,7 @@ occurred when it did not. A stricter existing project rule overrides this fallba
   local data. Separate local-safe and Firestore serialization when Firebase is selected.
 - Use package imports, final/const where appropriate, debugPrint rather than print, and mounted
   checks after async gaps in State objects. Never edit generated plugin/Firebase files by hand.
-- Centralize UI tokens. Read docs/DESIGN.md and docs/UI_SKILL_SETUP.md before UI changes. Both
+- Centralize UI tokens. Read docs/DESIGN.md and docs/UI_SKILL_SETUP.md before UI changes or audits. Both
   implementer and architect must load frontend-design before UI planning/coding/review. If it is
   missing, ask the user before installing it; if they decline, keep dependent UI work pending. Apply it
   inside the approved Flutter design language. Record explicit task-specific waivers if given.

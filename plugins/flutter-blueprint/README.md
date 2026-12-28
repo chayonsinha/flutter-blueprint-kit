@@ -4,17 +4,26 @@ Bootstrap a new Flutter app, or adopt the blueprint into an existing one, with a
 that scales the docs to the project; then plan, build and review changes against BLoC/Cubit layer
 rules with a read-only architect.
 
+## Command guide
+
+Run `/flutter-blueprint:help` in Claude Code or `$flutter-blueprint:flutter-project-architecture help`
+in Codex to print the [guide](COMMANDS.md). Append `save` to keep it in
+`docs/FLUTTER_BLUEPRINT_COMMANDS.md` in your project.
+
 ## What you get
 
 - **`flutter-project-bootstrap` skill:** setup interview, project docs and memory, tested reference
   code (Result, Failure, BaseRepository, provider setup, a layer-rules test), optional GitHub Actions
   CI and an Android/iOS release script, each written out and checked against its SHA-256.
-- **`flutter-project-architecture` skill:** architecture plans and diff reviews for a blueprint project.
+- **`flutter-project-architecture` skill:** architecture plans, diff reviews and current app UI audits.
+  Ask “Audit my existing screens against the six optional design principles.” The audit checks
+  visual hierarchy, an 8-point grid, type scale, full-bleed heroes, layered glass and ambient
+  light without editing the app.
 - **`flutter-blueprint-architect` agent:** read-only planning and review.
 - **Codex:** Select `$flutter-blueprint:flutter-project-architecture` and request `plan`, `feature`,
   `verify`, `review` or `upgrade`. With approval bootstrap can add a read-only architect prompt
   at `.codex/agents/flutter_blueprint_architect.toml`.
-- **Claude Code commands:** `/flutter-blueprint:plan`, `:feature`, `:verify`, `:review` and `:upgrade`.
+- **Claude Code commands:** `/flutter-blueprint:help`, `:plan`, `:feature`, `:verify`, `:review` and `:upgrade`.
 
 No MCP servers, hooks or background downloads. iOS and macOS targets use Swift Package Manager only.
 
