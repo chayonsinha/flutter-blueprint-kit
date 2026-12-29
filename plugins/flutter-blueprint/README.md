@@ -25,11 +25,14 @@ in Codex to print the [guide](COMMANDS.md). Append `save` to keep it in
   at `.codex/agents/flutter_blueprint_architect.toml`.
 - **Claude Code commands:** `/flutter-blueprint:help`, `:plan`, `:feature`, `:verify`, `:review` and `:upgrade`.
 
-No MCP servers, hooks or background downloads. iOS and macOS targets use Swift Package Manager only.
+Both hosts also support `doctor`, `run`, `inspect`, `debug` and `ui-check`. See the
+[command examples](COMMANDS.md) and [optional Dart MCP setup](skills/flutter-project-bootstrap/assets/project-template/docs/DART_MCP.md).
+The plugin bundles no server or hooks. Starting Dart MCP may download the official package.
+iOS and macOS targets use Swift Package Manager only.
 
 ## What it changes on your machine
 
-Everything happens in the project folder you run it in, and only after the setup interview:
+Bootstrap asks about these changes during setup:
 
 - **Your project files.** It runs `flutter create` for the platforms you choose and writes `AGENTS.md`,
   `CLAUDE.md`, `.claude/agents/project-architect.md`, `docs/`, `Feature.md`, `.project/memory/` and the

@@ -138,6 +138,10 @@ per runtime. Before installing a selected missing tool, ask the user again by na
 yes, otherwise record the blocked/user-only step. Do not install
 every available plugin or import another machine's settings.
 
+Offer [Dart MCP](DART_MCP.md) for diagnostics and live inspection independently of the full
+Flutter plugin. Record per host whether to reuse, configure or skip it and any approved extras.
+
+Dart MCP choice and probe result by host: UNRESOLVED.
 Tool choices and status: UNRESOLVED.
 
 ## 7. Confirm before implementation

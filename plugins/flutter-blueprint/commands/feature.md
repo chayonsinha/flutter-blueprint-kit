@@ -12,6 +12,13 @@ If no feature was given, ask for one and stop. Confirm this is a blueprint proje
 `docs/PROJECT_SETUP.md`, `docs/FLUTTER_BLUEPRINT.md`); otherwise suggest the bootstrap skill and stop.
 AGENTS.md and the project's docs govern every step; this command only sequences them.
 
+After confirming project and task scope, follow **Discovery and use** in
+`${CLAUDE_PLUGIN_ROOT}/skills/flutter-project-bootstrap/assets/project-template/docs/DART_MCP.md`.
+Respect project settings. Use CLI or source evidence when MCP is unavailable.
+For approved UI work, capture the symptom before edits. After edits use `hot_reload` only
+on the authorized debug target, repeat approved test steps and compare fresh runtime errors
+and widget evidence. Report unobserved outcomes as NOT RUN. Keep all verification steps.
+
 1. **Check.** Read Feature.md, `.project/memory/CONTEXT.md` and search the code. For a bug fix,
    identify the affected feature, reproduce the problem where possible and plan a regression
    test. An existing feature is expected for a fix. If new functionality already exists or

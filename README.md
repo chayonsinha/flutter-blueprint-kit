@@ -22,7 +22,7 @@ claude plugin install flutter-blueprint@flutter-blueprint-tools --scope project
 ```
 
 Then ask for a new Flutter app in plain words; the bootstrap skill loads on its own. It includes two
-skills, six everyday commands and the read-only `flutter-blueprint-architect` agent, with no servers,
+skills, eleven commands and the read-only `flutter-blueprint-architect` agent, with no servers,
 hooks or automatic third-party installs. Upgrading an existing project: `/flutter-blueprint:upgrade`.
 For session-only testing, use `claude --plugin-dir /path/to/a/checkout/plugins/flutter-blueprint`; validation and Codex setup are
 in [INSTALL_AND_TEST.md](INSTALL_AND_TEST.md). The version is in
@@ -32,12 +32,12 @@ Dart 3.14.0 on a new iOS/Android app with GitHub Actions CI, 2026-12-13
 
 ## Repository layout
 
-| Path | Holds |
-| --- | --- |
-| `plugins/flutter-blueprint/` | The plugin as installed and submitted: skills, commands, agent, evals, changelog. Documents only. |
-| `reference/project-template/` | The real, tested reference code and scripts (Dart, `build.sh`, `ci.yml`) |
-| `tools/`, `tests/` | Kit tooling: validator, release prep, the generator for the plugin's reference-code copies, and the tests |
-| `.claude-plugin/marketplace.json` | The `flutter-blueprint-tools` marketplace, pointing at the plugin folder |
+| Path                              | Holds                                                                                                     |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `plugins/flutter-blueprint/`      | The plugin as installed and submitted: skills, commands, agent, evals, changelog. Documents only.         |
+| `reference/project-template/`     | The real, tested reference code and scripts (Dart, `build.sh`, `ci.yml`)                                  |
+| `tools/`, `tests/`                | Kit tooling: validator, release prep, the generator for the plugin's reference-code copies, and the tests |
+| `.claude-plugin/marketplace.json` | The `flutter-blueprint-tools` marketplace, pointing at the plugin folder                                  |
 
 The plugin directory accepts only documents from publishers it hasn't verified, so the plugin carries
 the reference code as Markdown, each file in a fenced block with its SHA-256. After editing anything
@@ -76,17 +76,30 @@ Start a new Codex session in the destination app. Choose the installed skill fro
 `$flutter-blueprint:flutter-project-bootstrap Set up this Flutter app`.
 In an adopted app, use the architecture skill with one of these requests.
 
-| Codex request | Purpose |
-| --- | --- |
-| `$flutter-blueprint:flutter-project-architecture plan add offline search` | Read-only plan |
+| Codex request                                                                | Purpose                                          |
+| ---------------------------------------------------------------------------- | ------------------------------------------------ |
+| `$flutter-blueprint:flutter-project-architecture plan add offline search`    | Read-only plan                                   |
 | `$flutter-blueprint:flutter-project-architecture feature add offline search` | Plan, get approval, implement, verify and review |
-| `$flutter-blueprint:flutter-project-architecture verify` | Check the project and record results |
-| `$flutter-blueprint:flutter-project-architecture review` | Read-only diff review |
-| `$flutter-blueprint:flutter-project-architecture upgrade` | Propose a kit migration and wait for approval |
+| `$flutter-blueprint:flutter-project-architecture verify`                     | Check the project and record results             |
+| `$flutter-blueprint:flutter-project-architecture review`                     | Read-only diff review                            |
+| `$flutter-blueprint:flutter-project-architecture upgrade`                    | Propose a kit migration and wait for approval    |
 
 Both hosts read the same workflow files. Codex can also use an optional project-local
 `flutter_blueprint_architect` agent. Bootstrap asks before writing its TOML file.
 See [installation checks](INSTALL_AND_TEST.md) for how to test discovery.
+
+## Optional Dart MCP
+
+In this checkout, run `/flutter-blueprint:doctor` in Claude Code or
+`$flutter-blueprint:flutter-project-architecture doctor` in Codex to check SDKs, devices
+and available tools. Use `run` to launch a debug app, `inspect` to examine widgets,
+`debug` to diagnose errors and `ui-check` to check a screen against acceptance criteria.
+See the [command examples](plugins/flutter-blueprint/COMMANDS.md).
+
+Bootstrap offers [the official Dart MCP server](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/DART_MCP.md)
+separately from the full Flutter plugin. Registration requires approval. The plugin ships
+no server and uses CLI or source evidence when tools are unavailable. Existing projects can
+use the commands before merging the optional setup guide. The v0.7.0 pin above predates them.
 
 ## Command guide
 
@@ -94,22 +107,22 @@ Print the [full command guide](plugins/flutter-blueprint/COMMANDS.md) before set
 existing app. Append `save` to also write `docs/FLUTTER_BLUEPRINT_COMMANDS.md` in the project.
 A differing copy requires confirmation before replacement.
 
-| Claude Code | Codex |
-| --- | --- |
-| `/flutter-blueprint:help` | `$flutter-blueprint:flutter-project-architecture help` |
+| Claude Code                    | Codex                                                       |
+| ------------------------------ | ----------------------------------------------------------- |
+| `/flutter-blueprint:help`      | `$flutter-blueprint:flutter-project-architecture help`      |
 | `/flutter-blueprint:help save` | `$flutter-blueprint:flutter-project-architecture help save` |
 
 ## Day-to-day use (Claude Code)
 
 With the plugin loaded, run these from a project that adopted the blueprint:
 
-| Command | Does |
-| --- | --- |
-| `/flutter-blueprint:plan <change>` | Architect PLAN only; edits nothing |
-| `/flutter-blueprint:feature <description>` | Plan, wait for your approval, implement with tests, verify, review until APPROVE, update Feature.md and memory |
-| `/flutter-blueprint:verify` | Format check, analyze, tests (including layer rules) and scope-specific checks; records evidence |
-| `/flutter-blueprint:review` | Architect REVIEW of uncommitted changes; read-only |
-| `/flutter-blueprint:upgrade [version]` | Plan a reviewed migration from the project's adopted kit version to the installed one; edits nothing until you approve |
+| Command                                    | Does                                                                                                                   |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `/flutter-blueprint:plan <change>`         | Architect PLAN only; edits nothing                                                                                     |
+| `/flutter-blueprint:feature <description>` | Plan, wait for your approval, implement with tests, verify, review until APPROVE, update Feature.md and memory         |
+| `/flutter-blueprint:verify`                | Format check, analyze, tests (including layer rules) and scope-specific checks; records evidence                       |
+| `/flutter-blueprint:review`                | Architect REVIEW of uncommitted changes; read-only                                                                     |
+| `/flutter-blueprint:upgrade [version]`     | Plan a reviewed migration from the project's adopted kit version to the installed one; edits nothing until you approve |
 
 They only sequence the project's own AGENTS.md rules and the two skills, and never commit unless the
 project authorizes it.
@@ -117,15 +130,15 @@ project authorizes it.
 ## Install the skills
 
 Skip manual copies for any runtime already loading the plugin. Standalone copies support
-bootstrap and architecture planning/review. The six workflow documents require the full plugin.
+bootstrap and architecture planning/review. The eleven workflow documents require the full plugin.
 
 Both skill folders are self-contained; keep the complete bootstrap folder, including `assets/`.
 Install both `flutter-project-bootstrap` and `flutter-project-architecture`.
 
-| Agent | Project-local location | Optional user-wide location |
-| --- | --- | --- |
+| Agent       | Project-local location         | Optional user-wide location      |
+| ----------- | ------------------------------ | -------------------------------- |
 | Claude Code | `.claude/skills/<skill-name>/` | `~/.claude/skills/<skill-name>/` |
-| Codex | `.agents/skills/<skill-name>/` | `~/.agents/skills/<skill-name>/` |
+| Codex       | `.agents/skills/<skill-name>/` | `~/.agents/skills/<skill-name>/` |
 
 For example, copy `plugins/flutter-blueprint/skills/flutter-project-bootstrap/` into
 `.claude/skills/flutter-project-bootstrap/` and `.agents/skills/flutter-project-bootstrap/`,
@@ -167,21 +180,21 @@ data or release version numbers belong in a new project generated from this kit.
 
 The template also includes these operational guides:
 
-| Guide | Purpose |
-| --- | --- |
-| [Project health](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/PROJECT_HEALTH.md) | Toolchain, configuration and selected-platform readiness |
-| [Dependency upgrades](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/DEPENDENCY_UPGRADES.md) | Compatible upgrades, tests and recovery |
-| [Release recovery](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/RELEASE_RECOVERY.md) | Failed builds, partial deploys, store rejection and rollback |
-| [Security/privacy](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/SECURITY_PRIVACY.md) | Real data, authorization, permissions and lifecycle checks |
+| Guide                                                                                                                                   | Purpose                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [Project health](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/PROJECT_HEALTH.md)             | Toolchain, configuration and selected-platform readiness                            |
+| [Dependency upgrades](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/DEPENDENCY_UPGRADES.md)   | Compatible upgrades, tests and recovery                                             |
+| [Release recovery](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/RELEASE_RECOVERY.md)         | Failed builds, partial deploys, store rejection and rollback                        |
+| [Security/privacy](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/SECURITY_PRIVACY.md)         | Real data, authorization, permissions and lifecycle checks                          |
 | [Firebase cost design](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/FIREBASE_COST_DESIGN.md) | Schema/query planning, listener/read/write budgets and backend amplification checks |
-| [Localization](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/LOCALIZATION.md) | Interview-selected locales, RTL and regional formatting |
-| [Accessibility](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/ACCESSIBILITY.md) | UI acceptance and assistive-technology verification |
-| [Performance/cost](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/PERFORMANCE_COST.md) | Measured baselines and project-specific budgets |
-| [Adoption audit](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/ADOPTION_AUDIT.md) | Safe phased adoption into an existing project |
-| [Change workflow](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/CHANGE_WORKFLOW.md) | Short routine plans and fuller major-change plans |
-| [Feature flags](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/FEATURE_FLAGS.md) | Optional flags, cohorts, staged exposure, safe disable and retirement |
-| [Acceptance testing](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/ACCEPTANCE_TESTS.md) | Critical real user journeys, safe environments and honest coverage |
-| [Repository hygiene](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/REPOSITORY_HYGIENE.md) | Secrets, generated files, locks, artifacts and preserved Git state |
+| [Localization](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/LOCALIZATION.md)                 | Interview-selected locales, RTL and regional formatting                             |
+| [Accessibility](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/ACCESSIBILITY.md)               | UI acceptance and assistive-technology verification                                 |
+| [Performance/cost](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/PERFORMANCE_COST.md)         | Measured baselines and project-specific budgets                                     |
+| [Adoption audit](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/ADOPTION_AUDIT.md)             | Safe phased adoption into an existing project                                       |
+| [Change workflow](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/CHANGE_WORKFLOW.md)           | Short routine plans and fuller major-change plans                                   |
+| [Feature flags](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/FEATURE_FLAGS.md)               | Optional flags, cohorts, staged exposure, safe disable and retirement               |
+| [Acceptance testing](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/ACCEPTANCE_TESTS.md)       | Critical real user journeys, safe environments and honest coverage                  |
+| [Repository hygiene](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/REPOSITORY_HYGIENE.md)     | Secrets, generated files, locks, artifacts and preserved Git state                  |
 
 After bootstrapping, update the destination project's own docs and architect prompt when its
 architecture changes. Promote a lesson back into this kit only if it applies to other Flutter apps.

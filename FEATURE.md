@@ -15,17 +15,17 @@
 
 ## Shipped
 
-| # | Item | Release | Notes |
-| --- | --- | --- | --- |
-| 1 | Reference Dart code (Result, Failures, BaseRepository, AppProviderSetup, tests) | 0.3.0 | Copied by bootstrap instead of regenerated |
-| 2 | Architecture enforcement (analysis_options.yaml, layer rules test) | 0.3.0 | Mutation-checked in the kit tests |
-| 3 | Everyday commands: plan, feature, verify, review | 0.3.0 | User-invoked only |
-| 4 | Kit upgrades | 0.4.0 | Shipped as `/flutter-blueprint:upgrade`, a command rather than a skill; tested against a real 0.3.0 project |
-| 5 | Optional GitHub Actions CI template | 0.4.0 | Verified on a GitHub-hosted Ubuntu runner, which found and fixed the release suite's Linux bugs |
-| 6 | Skill trigger evals (`evals/`) | 0.4.0 | Manual, paid; 6/6 cases passed on one run |
-| — | Kit CI for this repository; `Kit only:` changelog labels | 0.4.1 | Follow-ups from the 0.4.0 probes |
-| — | Field test 2: new app with GitHub Actions CI | 0.5.0 | [Record](research/FIELD_TEST_2026-12-13_NEW_APP_CI.md); five findings fixed; SPM made mandatory |
-| — | Public release and plugin directory readiness | 0.5.1–0.6.2 | MIT, icon; plugin in `plugins/flutter-blueprint/` holding documents only, reference code as hash-checked Markdown (`reference/` holds the tested originals) |
+| #   | Item                                                                            | Release     | Notes                                                                                                                                                       |
+| --- | ------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Reference Dart code (Result, Failures, BaseRepository, AppProviderSetup, tests) | 0.3.0       | Copied by bootstrap instead of regenerated                                                                                                                  |
+| 2   | Architecture enforcement (analysis_options.yaml, layer rules test)              | 0.3.0       | Mutation-checked in the kit tests                                                                                                                           |
+| 3   | Everyday commands: plan, feature, verify, review                                | 0.3.0       | User-invoked only                                                                                                                                           |
+| 4   | Kit upgrades                                                                    | 0.4.0       | Shipped as `/flutter-blueprint:upgrade`, a command rather than a skill; tested against a real 0.3.0 project                                                 |
+| 5   | Optional GitHub Actions CI template                                             | 0.4.0       | Verified on a GitHub-hosted Ubuntu runner, which found and fixed the release suite's Linux bugs                                                             |
+| 6   | Skill trigger evals (`evals/`)                                                  | 0.4.0       | Manual, paid; 6/6 cases passed on one run                                                                                                                   |
+| —   | Kit CI for this repository; `Kit only:` changelog labels                        | 0.4.1       | Follow-ups from the 0.4.0 probes                                                                                                                            |
+| —   | Field test 2: new app with GitHub Actions CI                                    | 0.5.0       | [Record](research/FIELD_TEST_2026-12-13_NEW_APP_CI.md); five findings fixed; SPM made mandatory                                                             |
+| —   | Public release and plugin directory readiness                                   | 0.5.1–0.6.2 | MIT, icon; plugin in `plugins/flutter-blueprint/` holding documents only, reference code as hash-checked Markdown (`reference/` holds the tested originals) |
 
 ## Original notes (0.3.0 planning)
 

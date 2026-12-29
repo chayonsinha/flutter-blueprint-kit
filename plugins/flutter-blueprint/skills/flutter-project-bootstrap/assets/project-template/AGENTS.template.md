@@ -18,6 +18,8 @@ Read `docs/PROJECT_SETUP.md`, `docs/FLUTTER_BLUEPRINT.md`, Feature.md and
 integrations. Unknown answers stay unresolved; ask before dependent work. The current user's
 instructions and runtime security constraints take precedence over this template.
 Follow docs/AGENT_TOOLING.md for required/selected developer integrations and their installation.
+When Dart MCP is selected, follow docs/DART_MCP.md for scoped diagnostics, live widget
+inspection and fallback checks. Keep CLI verification and architect review mandatory.
 Do not enable unselected plugins or let third-party state/architecture skills override this project.
 
 Security and correctness contracts enforced by backend rules/tests must be preserved. If a proposed

@@ -62,6 +62,8 @@ class CodexPluginTests(unittest.TestCase):
                 self.assertTrue((skill / 'SKILL.md').is_file())
             self.assertEqual((cached / 'COMMANDS.md').read_bytes(),
                              (PLUGIN / 'COMMANDS.md').read_bytes())
+            guide = 'skills/flutter-project-bootstrap/assets/project-template/docs/DART_MCP.md'
+            self.assertEqual((cached / guide).read_bytes(), (PLUGIN / guide).read_bytes())
             for command in (PLUGIN / 'commands').glob('*.md'):
                 self.assertEqual((cached / 'commands' / command.name).read_bytes(), command.read_bytes())
             self.assertTrue((cached / 'skills/flutter-project-bootstrap/assets/codex-architect.md').is_file())

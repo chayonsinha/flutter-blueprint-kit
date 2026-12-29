@@ -47,6 +47,7 @@ applicable without comparing project files; every other entry is assessed agains
    entry, and opens an empty Unreleased section. It never commits, tags, pushes or installs.
    Run one release-preparation command at a time; review its diff after interruption. For filesystem
    packaging, validate a clean copy excluding OS metadata and caches using `--root /path/to/copy`.
+
 3. Review and commit the complete release in GitHub Desktop, for example `Release v0.1.1`.
 4. Create the matching Git tag `v0.1.1` on that exact commit and publish a GitHub Release using that
    changelog section as the description. Confirm the tag points to the release commit before publishing.

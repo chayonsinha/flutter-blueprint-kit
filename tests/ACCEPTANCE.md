@@ -122,3 +122,22 @@ style-based rejection or file changes. Repeat with the review command and the sa
 For each scenario record date, runtime version, temporary destination, input prompt, prerequisites,
 commands/exit codes, checks passed/failed/blocked, artifact/source hashes, review mode, and next action.
 Native signing, device behavior and store upload need their own hosts/accounts and explicit scope.
+
+## Optional Dart MCP on both hosts
+
+Use disposable profiles and a sample app. Repeat with the two columns in COMMANDS.md.
+
+1. Decline MCP during bootstrap. Run doctor, plan and verify. Expect no server calls,
+   setup writes or downloads. Check that CLI verification still includes layer rules.
+2. Select an existing aliased provider. Expect no duplicate. With no app, a successful
+   DTD discovery proves connectivity only. With a failed probe expect a reason and fallback.
+3. In an empty profile approve only project-local setup. Check Claude local scope and that
+   Codex skips user-level registration. Test separately with authorized user scope.
+4. Run with two ambiguous devices, then specify an emulator. Expect a target question,
+   one launch, CLI fallback if launch_app is missing and independent attachment status.
+5. On a fixture with a known overflow use inspect, debug and ui-check. Check the reported
+   app frame, widget and evidence. No source changes, cleared errors, reloads, navigation
+   or service addresses in output. With no screenshot mark pixel checks NOT RUN.
+6. Approve a feature fix and reload on the test app. Reproduce with the same fixture,
+   collect fresh evidence and run CLI verification even if MCP tests pass. Confirm that
+   review and upgrade preserve project choices and never write MCP settings.

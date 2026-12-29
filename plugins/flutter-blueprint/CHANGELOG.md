@@ -4,6 +4,15 @@
 
 No changes yet.
 
+## 0.8.0 — 2026-12-29
+
+- Optional Dart MCP setup for Claude Code and Codex. Merge the Dart MCP choice in
+  PROJECT_SETUP.md and the AGENTS.md and AGENT_TOOLING.md guidance with docs/DART_MCP.md if desired.
+  Reuse existing connections. No automatic registration or new app dependencies.
+- Kit only: Add doctor, run, inspect, debug and ui-check. Plan, feature, review, verify and
+  upgrade can use available Dart tools. CLI checks remain required. Refresh saved command
+  guides with help save.
+
 ## 0.7.0 — 2026-12-28
 
 - Kit only: Add `help` and `help save` for Claude Code and Codex. The guide covers setup,

@@ -56,7 +56,9 @@ Continue independent work during user-only setup.
 - Superpowers: resolve its marketplace entry or follow the
   [publisher repository](https://github.com/obra/superpowers) for the active agent. Project rules
   and user choices prevail. Do not install a Claude session hook into Codex as if it were portable.
-- Flutter/Dart: follow the [Flutter team's setup](https://docs.flutter.dev/ai/get-started). Generic
+- For Dart MCP alone, follow [direct SDK setup and discovery](DART_MCP.md). Prefer this
+  when only SDK tools are needed. Reuse an existing server from the official plugin.
+- For the optional full Flutter/Dart plugin, follow the [Flutter team's setup](https://docs.flutter.dev/ai/get-started). Generic
   architecture/state skills must not replace BLoC/Cubit, repositories or the approved folder convention.
   Dart MCP is development tooling, not a production dependency.
 - Firebase: follow [Firebase MCP documentation](https://firebase.google.com/docs/ai-assistance/mcp-server).
@@ -81,9 +83,8 @@ guidance selectively. Altering this kit's fixed architecture requires a user dec
 
 Claude can't verify Codex discovery. After bootstrap, the owner runs this from the project root:
 
-1. If the Dart MCP server was selected for Codex, register it by following the
-   [Dart MCP server instructions](https://dart.dev/tools/mcp-server) for Codex (this changes the owner's
-   Codex configuration) and confirm it is listed.
+1. If the Dart MCP server was selected for Codex, follow [discovery](DART_MCP.md) in Codex.
+   Register only if missing and separately approved.
 2. Start Codex in the project and send: "List the skills you can load from the installed plugin or .agents/skills, then print
    the contents of each blueprint skill's VERSION file and say whether frontend-design is available."
 3. Expected: `flutter-project-bootstrap` and `flutter-project-architecture` listed with the same version

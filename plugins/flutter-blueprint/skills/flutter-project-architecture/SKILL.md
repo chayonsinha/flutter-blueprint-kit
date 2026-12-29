@@ -9,6 +9,9 @@ For an explicit `help` or `help save` request, go directly to the Codex workflow
 before reading project files. It works even before bootstrap. Stop after showing or saving
 the guide.
 
+For explicit `doctor`, `run`, `inspect`, `debug` or `ui-check` requests, dispatch below before
+requiring adoption files. Respect existing project instructions even in an unadopted app.
+
 Work from the destination project root. Read AGENTS.md, `docs/PROJECT_SETUP.md`,
 `docs/FLUTTER_BLUEPRINT.md`, Feature.md and `.project/memory/CONTEXT.md`, then relevant source,
 tests, contracts and decisions. Read `.claude/agents/project-architect.md` for project-specific
@@ -30,6 +33,11 @@ the regular PLAN or REVIEW when applicable.
 - `verify` → `../../commands/verify.md` (checks and evidence only)
 - `review` → `../../commands/review.md` (read-only)
 - `upgrade` → `../../commands/upgrade.md` (plan first, preserve project customizations)
+- `doctor` → `../../commands/doctor.md` (check development tools)
+- `run` → `../../commands/run.md` (launch a debug app)
+- `inspect` → `../../commands/inspect.md` (inspect widgets)
+- `debug` → `../../commands/debug.md` (diagnose a failure)
+- `ui-check` → `../../commands/ui-check.md` (check a screen)
 
 For Codex, follow nested workflow references by reading the corresponding files, never by
 executing Claude slash commands. Resolve `${CLAUDE_PLUGIN_ROOT}` to the installed plugin root

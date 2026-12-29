@@ -8,6 +8,13 @@ argument-hint: "[focus or base revision, optional]"
 
 Optional focus or base revision: $ARGUMENTS
 
+After confirming project and task scope, follow **Discovery and use** in
+`${CLAUDE_PLUGIN_ROOT}/skills/flutter-project-bootstrap/assets/project-template/docs/DART_MCP.md`.
+Respect project settings. Use CLI or source evidence when MCP is unavailable.
+Use read-only `analyze_files` diagnostics on changed Dart files and relevant runtime errors
+from an already running target. Pass findings to the reviewer. For UI audits include available
+widget evidence. Never treat missing live evidence as a pass.
+
 1. Confirm this is a blueprint project (AGENTS.md and `docs/FLUTTER_BLUEPRINT.md` exist); otherwise
    say so and stop.
    If the user explicitly requests a current app UI audit, follow the architecture skill's

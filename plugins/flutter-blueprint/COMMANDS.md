@@ -25,6 +25,19 @@ blueprint. You can open or save this guide at any time.
 The feature workflow waits for plan approval, implements the change, runs checks, reviews the
 diff and updates project records. For a fix, describe what happened and what you expected.
 
+## Check development tools and a running app
+
+Start with doctor. Dart MCP is optional. Run launches a debug app. The other four commands
+are read-only and report gaps when live evidence is unavailable.
+
+| Goal | Claude Code | Codex |
+| --- | --- | --- |
+| Check development tools | `/flutter-blueprint:doctor` | `$flutter-blueprint:flutter-project-architecture doctor` |
+| Launch a debug app | `/flutter-blueprint:run on the Android emulator` | `$flutter-blueprint:flutter-project-architecture run on the Android emulator` |
+| Inspect widgets | `/flutter-blueprint:inspect TaskList` | `$flutter-blueprint:flutter-project-architecture inspect TaskList` |
+| Diagnose a failure | `/flutter-blueprint:debug Task list overflows in landscape` | `$flutter-blueprint:flutter-project-architecture debug Task list overflows in landscape` |
+| Check a screen | `/flutter-blueprint:ui-check Task list at large text size` | `$flutter-blueprint:flutter-project-architecture ui-check Task list at large text size` |
+
 ## Audit, verify and maintain
 
 | Goal | Claude Code | Codex |

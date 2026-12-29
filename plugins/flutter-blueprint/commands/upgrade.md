@@ -11,6 +11,12 @@ Optional target version: $ARGUMENTS (default: the installed kit version).
 Kit updates are reviewed migrations (the kit's VERSIONING.md, "Existing projects"). This command plans
 one; it never copies kit files over tailored project files.
 
+After confirming project and task scope, follow **Discovery and use** in
+`${CLAUDE_PLUGIN_ROOT}/skills/flutter-project-bootstrap/assets/project-template/docs/DART_MCP.md`.
+Respect project settings. Use CLI or source evidence when MCP is unavailable.
+For applicable SDK or dependency changes use read-only `read_package_uris` or `lsp` to
+compare installed APIs with migration requirements. Preserve existing MCP choices.
+
 1. Confirm the current directory is a project that adopted the blueprint: AGENTS.md,
    `docs/PROJECT_SETUP.md` and `docs/FLUTTER_BLUEPRINT.md` exist. If not, say so and suggest the
    `flutter-project-bootstrap` skill instead.

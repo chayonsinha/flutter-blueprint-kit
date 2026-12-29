@@ -22,16 +22,16 @@ platforms, Firebase, auth, offline scope, environments and CI. No inherited prod
 - [x] Document portable/global installation and retain a concise source-study report.
 - [x] Validate frontmatter and links; exercise independent skill scenarios; fix findings and record evidence.
 - [x] Add the eight approved operational procedures and change-size rule; route them from setup,
-  contributor/architect skills and relevant platform, release, design and testing guides.
+      contributor/architect skills and relevant platform, release, design and testing guides.
 - [x] Complete independent operational-scenario review and refresh the portable ZIP.
 - [x] Expand security/privacy into an actionable secure-coding/exposure checklist; add Firebase
-  per-workflow database/read/write/listener/fan-out cost design and architect enforcement.
+      per-workflow database/read/write/listener/fan-out cost design and architect enforcement.
 - [x] Verify the security/cost follow-up and refresh its portable archive/evidence.
 - [x] Add feature flags/staged exposure, end-to-end acceptance tests and repository hygiene to
-  setup, architect PLAN/REVIEW, release/test guidance and feature tracking.
+      setup, architect PLAN/REVIEW, release/test guidance and feature tracking.
 - [x] Verify these additions and refresh the portable archive.
 - [x] Add Claude plugin/marketplace metadata, architect adapter, repository hygiene files and local
-  copy/install/test instructions without publishing or selecting a redistribution license.
+      copy/install/test instructions without publishing or selecting a redistribution license.
 - [x] Validate the copied repository/skill components, obtain packaging review and refresh the ZIP.
 
 ## Review focus

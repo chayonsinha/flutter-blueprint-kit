@@ -45,8 +45,8 @@ claude plugin validate ./ --strict
 
 Inspect each report. Validate plugin and marketplace manifests explicitly so validation is not
 ambiguous when both live in the same directory. This checks packaging, not generated-app behavior.
-Check the report's provided components for both namespaced skills, the six commands (help, plan, review,
-verify, feature, upgrade) and the architect agent. Do not
+Check the report's provided components for both namespaced skills, the eleven commands (help, plan, review,
+verify, feature, upgrade, doctor, run, inspect, debug, ui-check) and the architect agent. Do not
 pass individual Markdown files to plugin validate: some CLI versions treat them as JSON manifests.
 The validation results for the delivered kit are in [research/VALIDATION.md](research/VALIDATION.md).
 
@@ -118,7 +118,7 @@ real repository URL/revision. Do not copy the whole repository into a single ski
 Follow the runtime's discovery/reload guidance, verify both skill names, then request
 `$flutter-project-bootstrap` in the destination project. Use an available independent
 subagent with the project prompt or the explicitly permitted self-review fallback.
-Standalone copies omit the six plugin workflow documents.
+Standalone copies omit the eleven plugin workflow documents.
 
 ## 6. Acceptance checklist
 
@@ -130,7 +130,7 @@ Standalone copies omit the six plugin workflow documents.
 - [ ] Architect PLAN/REVIEW reads destination facts; UI reviewer loads frontend-design itself.
 - [ ] Codex skill-only installation works separately; no Claude config portability is assumed.
 - [ ] No source credentials, global setup, production write, release commit or deploy occurs outside
-  the test's explicit authorization. Required checks/limitations are reported honestly.
+      the test's explicit authorization. Required checks/limitations are reported honestly.
 
 Run a second adoption test in a disposable dirty project to verify preservation of existing
 instructions/files. Never test destructive cleanup on your actual app. Record actual runtime results

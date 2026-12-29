@@ -8,6 +8,12 @@ argument-hint: "[extra scope, optional]"
 
 Optional extra scope: $ARGUMENTS
 
+After confirming project and task scope, follow **Discovery and use** in
+`${CLAUDE_PLUGIN_ROOT}/skills/flutter-project-bootstrap/assets/project-template/docs/DART_MCP.md`.
+Respect project settings. Use CLI or source evidence when MCP is unavailable.
+Use available `analyze_files` and focused `run_tests` for supplemental diagnostics when useful.
+Record these separately. Always run the required CLI checks below even if MCP reports success.
+
 1. Confirm this is a blueprint project (`docs/TESTING.md` exists); otherwise say so and stop.
 2. Run from the project root with the project's pinned toolchain, and capture each exit status:
    - `dart format --output=none --set-exit-if-changed` on the changed Dart files

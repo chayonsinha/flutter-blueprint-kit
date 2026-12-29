@@ -38,6 +38,10 @@ Release scripts automatically bump and commit versions.
 
 ## B. Interview
 
+Offer [Dart MCP](assets/project-template/docs/DART_MCP.md) as an optional SDK integration.
+Check for existing providers first. Follow its setup and discovery steps only for selected
+hosts after the interview, with separate approval for configuration or downloads.
+
 4. Ask the [setup interview](assets/project-template/docs/PROJECT_SETUP.md) in small related groups,
    skipping answered questions. Ask the **project tier** first
    ([tiers](assets/project-template/docs/PROJECT_TIERS.md)); it sets how deep docs and checklists go,
