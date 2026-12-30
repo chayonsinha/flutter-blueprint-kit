@@ -32,8 +32,10 @@ jobs:
           channel: stable
           flutter-version: 3.50.0
           cache: true
+      - name: Codex CLI (local install test only; no login or model call)
+        run: npm install --global @openai/codex@0.180.0
       - name: Tool versions
-        run: python3 --version && ruby --version && flutter --version
+        run: python3 --version && ruby --version && flutter --version && codex --version
       - name: Unit tests
         run: python3 -B -m unittest discover -s tests -v
       - name: Package validation

@@ -7,7 +7,7 @@ product details removed and known implementation gaps turned into explicit engin
 ## Install (Claude Code)
 
 The kit is a Claude Code plugin (`flutter-blueprint`) in its own marketplace (`flutter-blueprint-tools`),
-with a shared [Codex plugin](#install-codex) and portable skills. Install it from GitHub, pinned to a release tag:
+with a shared [Codex plugin](#install-codex) and portable skills. Install the latest version from GitHub:
 
 ```text
 /plugin marketplace add chayonsinha/flutter-blueprint-kit
@@ -17,7 +17,7 @@ with a shared [Codex plugin](#install-codex) and portable skills. Install it fro
 For a shared project, pin it at project scope so collaborators get the same version:
 
 ```bash
-claude plugin marketplace add "https://github.com/chayonsinha/flutter-blueprint-kit.git#v0.7.0" --scope project
+claude plugin marketplace add "https://github.com/chayonsinha/flutter-blueprint-kit.git#v0.8.1" --scope project
 claude plugin install flutter-blueprint@flutter-blueprint-tools --scope project
 ```
 
@@ -62,14 +62,16 @@ application.
 
 ## Install (Codex)
 
-From the repository root, run the following with the Codex CLI. Keep the checkout available
-because the marketplace points to this folder.
+Install from GitHub with the Codex CLI. Add `--ref v0.8.1` to the first command to pin a release.
 
 ```bash
-codex plugin marketplace add "$PWD"
+codex plugin marketplace add chayonsinha/flutter-blueprint-kit
 codex plugin add flutter-blueprint@flutter-blueprint-tools
 codex plugin list
 ```
+
+To test a checkout instead, run `codex plugin marketplace add "$PWD"` from its root and keep the
+folder available, because the marketplace points to it.
 
 Start a new Codex session in the destination app. Choose the installed skill from the
 `$` picker. For example, start with
@@ -90,7 +92,7 @@ See [installation checks](INSTALL_AND_TEST.md) for how to test discovery.
 
 ## Optional Dart MCP
 
-In this checkout, run `/flutter-blueprint:doctor` in Claude Code or
+Run `/flutter-blueprint:doctor` in Claude Code or
 `$flutter-blueprint:flutter-project-architecture doctor` in Codex to check SDKs, devices
 and available tools. Use `run` to launch a debug app, `inspect` to examine widgets,
 `debug` to diagnose errors and `ui-check` to check a screen against acceptance criteria.
@@ -99,7 +101,7 @@ See the [command examples](plugins/flutter-blueprint/COMMANDS.md).
 Bootstrap offers [the official Dart MCP server](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/DART_MCP.md)
 separately from the full Flutter plugin. Registration requires approval. The plugin ships
 no server and uses CLI or source evidence when tools are unavailable. Existing projects can
-use the commands before merging the optional setup guide. The v0.7.0 pin above predates them.
+use the commands before merging the optional setup guide.
 
 ## Command guide
 

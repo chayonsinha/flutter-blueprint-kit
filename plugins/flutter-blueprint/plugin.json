@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "flutter-blueprint",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Bootstrap and review Flutter BLoC/Cubit projects: a setup interview, then project docs, memory and tested reference code written into your project folder. Asks before installing any other plugin or skill, and before any commit."
 }

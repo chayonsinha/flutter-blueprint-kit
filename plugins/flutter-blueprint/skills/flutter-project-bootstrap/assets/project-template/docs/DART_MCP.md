@@ -47,8 +47,10 @@ SDK. Keep the project's BLoC/Cubit, verification and approval rules. No app depe
   authorized launch or `listDtdUris`, then `dtd` commands `connect` and `listConnectedApps`.
   Ask when ambiguous. Pass the matching appUri when needed. Never guess or switch another
   session's active target. If no match, offer the run workflow and continue static checks.
-- For read-only work use only observational operations. Set `clearRuntimeErrors` to false
-  for `get_runtime_errors`. Use `widget_inspector` with `get_widget_tree` and summaryOnly true
+- For read-only work use only observational operations. Set `applyFixes` to false for
+  `analyze_files` and `clearRuntimeErrors` to false for `get_runtime_errors`. The server can miss
+  errors raised before it connected, so an empty result is never proof of a clean app. Check
+  the `flutter run` output or ask the user to reproduce the problem while connected. Use `widget_inspector` with `get_widget_tree` and summaryOnly true
   or `get_selected_widget`. Leave selection mode, logs and app state intact. Never launch,
   reload, restart, drive the UI, run fixes or mutate dependencies in read-only workflows.
 - For approved interactive tests use only the agreed test device, safe fixture and actions.

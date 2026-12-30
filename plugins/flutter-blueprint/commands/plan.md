@@ -13,7 +13,8 @@ If no change was given, ask what to plan and stop.
 After confirming project and task scope, follow **Discovery and use** in
 `${CLAUDE_PLUGIN_ROOT}/skills/flutter-project-bootstrap/assets/project-template/docs/DART_MCP.md`.
 Respect project settings. Use CLI or source evidence when MCP is unavailable.
-Use read-only `lsp` symbol lookups to identify affected callers and layer boundaries.
+Use read-only `lsp` symbol lookups to locate declarations. The tool cannot list references, so
+search the source for affected callers and layer boundaries.
 
 1. Confirm the current directory is a project that adopted the blueprint: AGENTS.md,
    `docs/PROJECT_SETUP.md` and `docs/FLUTTER_BLUEPRINT.md` exist. If not, say so and suggest the
