@@ -21,6 +21,12 @@ class DartMcpTests(unittest.TestCase):
         for doc in ['PROJECT_SETUP.md', 'AGENT_TOOLING.md']:
             self.assertIn('](DART_MCP.md)', (PLUGIN / GUIDE.parent / doc).read_text())
 
+    def test_read_only_limits(self):
+        guide = ' '.join((PLUGIN / GUIDE).read_text().split())
+        self.assertIn('Set `applyFixes` to false for `analyze_files`', guide)
+        self.assertIn('`clearRuntimeErrors` to false', guide)
+        self.assertIn('an empty result is never proof of a clean app', guide)
+
     def test_workflows_share_discovery_and_keep_cli_checks(self):
         for name in ('doctor', 'run', 'debug', 'inspect', 'ui-check', 'plan', 'feature',
                      'verify', 'review', 'upgrade'):

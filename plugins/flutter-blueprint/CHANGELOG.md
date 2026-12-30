@@ -4,6 +4,14 @@
 
 No changes yet.
 
+## 0.8.1 — 2026-12-30
+
+- Dart MCP guidance: read-only work keeps `applyFixes` off in `analyze_files`, and an empty
+  `get_runtime_errors` result no longer counts as a clean app, because the server can miss errors
+  raised before it connected. Projects that adopted docs/DART_MCP.md can merge its read-only rule.
+- Kit only: The plan command searches the source for callers, since the MCP `lsp` tool cannot list
+  references. The README installs both hosts from GitHub, and kit CI runs the Codex install test.
+
 ## 0.8.0 — 2026-12-29
 
 - Optional Dart MCP setup for Claude Code and Codex. Merge the Dart MCP choice in

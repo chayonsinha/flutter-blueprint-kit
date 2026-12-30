@@ -24,6 +24,12 @@ class CodexPluginTests(unittest.TestCase):
         for command in (PLUGIN / 'commands').glob('*.md'):
             self.assertIn('commands/' + command.name, skill)
 
+    def test_readme_pins_current_release(self):
+        version = json.loads((PLUGIN / 'plugin.json').read_text())['version']
+        readme = (ROOT / 'README.md').read_text()
+        self.assertIn(f'flutter-blueprint-kit.git#v{version}"', readme)
+        self.assertIn(f'--ref v{version}`', readme)
+
     def test_command_guide_covers_both_hosts(self):
         guide = (PLUGIN / 'COMMANDS.md').read_text()
         expected = {path.stem for path in (PLUGIN / 'commands').glob('*.md')}
@@ -40,8 +46,11 @@ class CodexPluginTests(unittest.TestCase):
         for doc in (guide, workflow):
             self.assertIn('docs/FLUTTER_BLUEPRINT_COMMANDS.md', doc)
 
-    @unittest.skipUnless(shutil.which('codex'), 'Codex CLI unavailable')
     def test_local_install(self):
+        if not shutil.which('codex'):
+            if os.environ.get('KIT_CI'):
+                self.fail('KIT_CI is set but codex is not on PATH')
+            self.skipTest('Codex CLI unavailable')
         with tempfile.TemporaryDirectory(prefix='codex kit ') as home:
             def plugin(*args):
                 result = subprocess.run(['codex', 'plugin', *args, '--json'], cwd=home,
