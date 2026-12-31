@@ -17,8 +17,8 @@ documents. The kit's own tests analyze and run the originals; each file below ca
 | [dart-test-app-provider-setup.md](dart-test-app-provider-setup.md) | `test/logic/app_provider_test.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `2dd5a858c41df604…` |
 | [dart-test-base-repository.md](dart-test-base-repository.md) | `test/logic/base_repository_test.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `65b0ce71065bbe7b…` |
 | [dart-test-result.md](dart-test-result.md) | `test/utils/result_test.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `4a173cf690c74ee1…` |
-| [work-tracker.md](work-tracker.md) | `tool/work.dart` | always: tracked work and its dashboard (docs/WORKFLOW.md) | `dd3958e529d02462…` |
-| [work-dashboard-page.md](work-dashboard-page.md) | `tool/work_board.dart` | always: tracked work and its dashboard (docs/WORKFLOW.md) | `f3c0c7c5f8a8e33a…` |
+| [work-tracker.md](work-tracker.md) | `tool/work.dart` | always: tracked work and its dashboard (docs/WORKFLOW.md) | `b51cdaa1890ea803…` |
+| [work-dashboard-page.md](work-dashboard-page.md) | `tool/work_board.dart` | always: tracked work and its dashboard (docs/WORKFLOW.md) | `431454174e1ed164…` |
 
 ## Writing a reference file
 

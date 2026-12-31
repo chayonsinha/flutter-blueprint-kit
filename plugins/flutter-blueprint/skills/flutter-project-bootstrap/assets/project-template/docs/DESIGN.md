@@ -62,7 +62,7 @@ styled, so they fit any visual identity. A rule that doesn't apply to a screen n
 ## Optional styling
 
 These are style choices. Offer one only when it helps the screen's task, show the user where, and ask
-whether to adopt, adapt or skip it. Skipping is never a review finding. Record app-wide choices above.
+whether to adopt, adapt or skip it. The work dashboard (`dart tool/work.dart board`) shows all five in use. Skipping is never a review finding. Record app-wide choices above.
 
 | Option | When it helps | Flutter approach |
 | --- | --- | --- |

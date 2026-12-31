@@ -3,6 +3,8 @@
 //
 // Design: the stage track is a route line with a station wherever a person signs. The project's logo and
 // color belong to the header, tabs and buttons only; states keep their own colors in every project.
+// Effects are optional and each has a job: the light rests over the stage that needs a person, and glass
+// keeps the content behind the top bar in view. Without them every surface is solid.
 
 const boardPage = r'''
 <!DOCTYPE html>
@@ -18,7 +20,9 @@ const boardPage = r'''
   --ground: #f1f4f8; --sheet: #ffffff; --ink: #14213d; --quiet: #54617a; --rule: #d5dce8;
   --passed: #1c7556; --you: #9a5200; --you-soft: #ffecd1; --agent: #2a56c6; --agent-soft: #e0e9ff;
   --bad: #b3261e; --bad-soft: #fde4e1; --add: #e3f4ec; --del: #fdebe9;
-  --brand: #24405f; --on-brand: #ffffff; --accent: var(--accent-light, #24405f); --on-accent: #ffffff;
+  --brand: #24405f; --on-brand: #ffffff; --deep: #152639; --glow: #34608f; --side: #3f3f8c; --glass: #152639; --glass-part: 80%; --orb: #34608f; --frost: .1; --accent: var(--accent-light, #24405f); --on-accent: #ffffff;
+  --lift: 0 1px 2px rgb(20 33 61 / .06), 0 16px 40px -24px rgb(20 33 61 / .35);
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314213d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 48px;
   --sign: "DIN Alternate", Bahnschrift, "Roboto Condensed", "Ubuntu Condensed", "Avenir Next", "Segoe UI", sans-serif;
   --text: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Ubuntu, system-ui, sans-serif;
@@ -29,14 +33,18 @@ const boardPage = r'''
     --ground: #131c30; --sheet: #1b2640; --ink: #e8edf7; --quiet: #a9b5cc; --rule: #33415f;
     --passed: #6fd0aa; --you: #ffc069; --you-soft: #4d3512; --agent: #9db8ff; --agent-soft: #263a70;
     --bad: #ff9d94; --bad-soft: #542723; --add: #17402f; --del: #4a2524;
+    --lift: 0 16px 40px -24px rgb(0 0 0 / .8);
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8edf7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     --accent: var(--accent-dark, #a8c4e4); --on-accent: #14213d;
   }
 }
+@property --at { syntax: '<number>'; inherits: true; initial-value: 0; }
 *, ::before, ::after { box-sizing: border-box; }
+html { scroll-padding-top: 96px; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 var(--text); }
 .in, main { max-width: 1200px; margin: 0 auto; padding: 0 var(--s4); }
 h1, h2, h3, .axis, .stage-names strong { font-family: var(--sign); }
-h1 { font-size: 40px; line-height: 1.1; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+h1 { font-size: clamp(34px, 5.2vw, 60px); line-height: 1.04; letter-spacing: -.01em; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
 h2 { font-size: 22px; line-height: 1.25; margin: var(--s5) 0 var(--s3); }
 h3 { font-size: 18px; line-height: 1.3; margin: var(--s4) 0 var(--s2); }
 p { margin: 0 0 var(--s2); }
@@ -49,35 +57,73 @@ code, pre, .mono { font-family: var(--code); font-size: .875em; }
 .you { color: var(--you); } .bad { color: var(--bad); } .passed { color: var(--passed); }
 
 /* The header carries the project's own look; nothing below it depends on the brand color. */
-header { background: var(--brand); color: var(--on-brand); padding: var(--s3) 0 var(--s5); }
-header :focus-visible { outline-color: var(--on-brand); }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--brand); color: var(--on-brand); }
+.bar .in { display: flex; align-items: center; gap: var(--s3); min-height: 80px; }
+.bar button { margin-left: auto; flex: none; }
+#home { display: flex; align-items: center; gap: var(--s3); min-height: 48px; font: 700 22px/1.2 var(--sign); text-decoration: none; overflow-wrap: anywhere; min-width: 0; }
+header { background: var(--brand); color: var(--on-brand); padding: var(--s5) 0 var(--s6); transition: --at .8s cubic-bezier(.2, .7, .2, 1); }
+.bar :focus-visible, header :focus-visible { outline-color: var(--on-brand); }
 header a { text-decoration-color: currentColor; }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); min-height: 48px; margin-bottom: var(--s5); }
-#home { display: flex; align-items: center; gap: var(--s3); min-height: 48px; font: 700 20px/1.2 var(--sign); text-decoration: none; overflow-wrap: anywhere; min-width: 0; }
+
+/* How many items are at each stage. Each stage is also a filter. */
+.stages { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: var(--s5); padding: var(--s2); border-radius: 20px; border: 1px solid color-mix(in srgb, var(--on-brand) 28%, transparent); }
+.stages button { position: relative; display: grid; align-content: start; justify-items: start; text-align: left; gap: 2px; min-width: 0; padding: var(--s3) var(--s3) 28px; border: 0; border-radius: 14px; background: none; color: inherit; font: 14px/1.3 var(--text); }
+.stages button:hover, .stages button[aria-pressed=true] { background: color-mix(in srgb, var(--on-brand) 14%, transparent); }
+.stages button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--on-brand); }
+.stages b { font: 700 44px/1 var(--sign); }
+.stages .none { opacity: .75; }
+.stages .label { font: 700 17px/1.2 var(--sign); }
+.stages i { position: absolute; left: 0; right: 0; bottom: 12px; height: 4px; background: color-mix(in srgb, var(--on-brand) 32%, transparent); }
+.stages button:first-child i { left: var(--s3); border-radius: 2px 0 0 2px; } .stages button:last-child i { right: var(--s3); border-radius: 0 2px 2px 0; }
+.stages .lit i { background: var(--on-brand); height: 6px; bottom: 11px; }
+.stages .gate i::after { content: ""; position: absolute; right: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; border: 3px solid var(--on-brand); background: var(--brand); z-index: 1; }
+
+[data-effects=on] header {
+  --x: calc(50% + var(--at) * (min(1200px, 100vw) - 48px));
+  background:
+    radial-gradient(circle 130px at var(--x) calc(100% - 190px), var(--orb) 99%, transparent),
+    radial-gradient(620px 380px at var(--x) calc(100% - 170px), var(--glow), transparent 75%),
+    radial-gradient(900px 420px at 8% -10%, var(--side), transparent 70%),
+    var(--deep);
+  margin-top: -80px; padding-top: calc(80px + var(--s5));
+}
+[data-effects=on] .bar { background: color-mix(in srgb, var(--glass) var(--glass-part), transparent); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); border-bottom: 1px solid color-mix(in srgb, var(--on-brand) 18%, transparent); }
+[data-effects=on] .stages { background: rgb(255 255 255 / var(--frost)); border-color: rgb(255 255 255 / .32); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), inset 1px 0 0 rgb(255 255 255 / .2), 0 28px 56px -28px rgb(0 0 0 / .55); }
+[data-effects=on] .route { background: color-mix(in srgb, var(--sheet) 90%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); }
+[data-effects=on] dialog::backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@keyframes arrive { from { transform: scaleX(0); } }
+[data-effects=on] .arriving i { transform-origin: left; animation: arrive .22s linear backwards; animation-delay: calc(var(--n) * .12s + .1s); }
+@media (prefers-reduced-motion: reduce) { header { transition: none; } [data-effects=on] .arriving i { animation: none; } }
+@media (prefers-reduced-transparency: reduce) {
+  [data-effects=on] .bar, [data-effects=on] .stages { background: var(--glass); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  [data-effects=on] .route { background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 .logo { display: grid; place-items: center; flex: none; height: 48px; min-width: 48px; border-radius: 10px; overflow: hidden; background: var(--logo-ground, #ffffff); color: #14213d; font: 700 26px/1 var(--sign); box-shadow: 0 0 0 2px var(--logo-ground, #ffffff); }
 .logo img { display: block; height: 48px; max-width: 200px; object-fit: contain; }
 .logo:has(.wide) + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .logo img.wide { height: 32px; margin: 8px 10px; }
-#stamp { margin: 0 0 0 auto; font-size: 14px; }
+#stamp { margin: var(--s1) 0 0; font-size: 14px; }
 .lead { margin: var(--s2) 0 0; font-size: 18px; }
 .crumb { margin: 0 0 var(--s2); }
 .crumb a { display: inline-block; padding: var(--s2) 0; }
 
-button { font: 600 16px/1.2 var(--text); min-height: 44px; padding: 0 var(--s3); border-radius: 8px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
+button { font: 600 16px/1.2 var(--text); min-height: 44px; padding: 0 20px; border-radius: 10px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
 button.plain { background: none; color: inherit; border-color: currentColor; }
-input, select { font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--quiet); border-radius: 8px; padding: 0 var(--s3); height: 44px; width: 100%; }
+input, select { font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--quiet); border-radius: 10px; padding: 0 var(--s3); height: 48px; width: 100%; }
+select { appearance: none; -webkit-appearance: none; padding-right: 48px; min-width: 150px; background-image: var(--arrow); background-repeat: no-repeat; background-position: right 14px center; background-size: 22px; cursor: pointer; }
+input:hover, select:hover { border-color: var(--ink); }
 .filters { display: flex; flex-wrap: wrap; gap: var(--s3); margin: var(--s4) 0 0; align-items: end; }
 .filters label, dialog label { display: grid; gap: var(--s1); font-size: 14px; color: var(--quiet); }
 .filters label:first-child { flex: 1 1 280px; }
 kbd { font: 600 13px var(--text); border: 1px solid var(--quiet); border-radius: 4px; padding: 0 6px; }
 
 /* The route: every item runs on one shared axis, with a station wherever a person signs. */
-.tracks { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; overflow: clip; }
+.tracks { background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; overflow: clip; box-shadow: var(--lift); }
 .row, .axis { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(400px, 1fr); gap: var(--s5); padding: var(--s3) var(--s4); align-items: center; }
 .axis { font-size: 15px; color: var(--quiet); padding-bottom: var(--s2); }
 .axis span { padding-right: var(--s1); }
 .axis div:last-child, .track { display: grid; grid-template-columns: repeat(6, 1fr); }
-.row { text-decoration: none; min-height: 72px; border-top: 1px solid var(--rule); }
+.row { text-decoration: none; min-height: 88px; border-top: 1px solid var(--rule); }
 .row:first-child { border-top: 0; }
 .row:hover { background: var(--ground); } .row:focus-visible { outline-offset: -3px; }
 .row:hover .name { text-decoration: underline; text-decoration-color: var(--accent); }
@@ -98,7 +144,8 @@ kbd { font: 600 13px var(--text); border: 1px solid var(--quiet); border-radius:
 .stage-names { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: var(--s2); font-size: 14px; }
 .stage-names strong { font-size: 17px; } .stage-names span { padding-right: var(--s2); }
 .stage-names .here { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
-.route { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: var(--s4); margin-top: calc(-1 * var(--s4)); }
+.route { position: relative; background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; padding: var(--s4); margin-top: -40px; box-shadow: var(--lift); }
+header.item { padding-bottom: 72px; }
 
 .next { padding: var(--s3) var(--s4); border-radius: 12px; margin: var(--s4) 0 0; background: var(--agent-soft); overflow-wrap: anywhere; }
 .next.you { background: var(--you-soft); color: inherit; } .next.bad { background: var(--bad-soft); color: inherit; }
@@ -133,17 +180,22 @@ ol.log div { min-width: 0; overflow-wrap: anywhere; }
 .empty { padding: var(--s5) var(--s4); margin-top: var(--s4); }
 footer { height: var(--s6); }
 
-dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 0; border-radius: 12px; padding: var(--s4); background: var(--sheet); color: var(--ink); }
+dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 0; border-radius: 20px; padding: var(--s4); background: var(--sheet); color: var(--ink); }
+dialog label.switch { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px; color: var(--ink); cursor: pointer; }
+.switch input { width: 24px; height: 24px; padding: 0; flex: none; accent-color: var(--accent); }
 dialog::backdrop { background: rgb(10 18 36 / .5); }
 dialog h2 { margin-top: 0; }
 dialog form { display: grid; gap: var(--s3); }
-dialog input[type=color] { padding: 4px; width: 88px; } dialog input[type=file] { padding: 8px; }
+dialog input[type=color] { padding: 4px; width: 88px; } dialog input[type=file] { padding: 5px; height: 48px; }
+::file-selector-button { font: 600 14px var(--text); height: 36px; margin-right: 12px; padding: 0 14px; border: 0; border-radius: 7px; background: var(--ground); color: var(--ink); cursor: pointer; }
 dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--ground); border-radius: 8px; padding: var(--s3); margin: 0; }
 dialog .ends { display: flex; flex-wrap: wrap; gap: var(--s2); }
 @media (max-width: 860px) {
   .in, main { padding-left: var(--s3); padding-right: var(--s3); }
-  h1 { font-size: 30px; }
-  .bar { margin-bottom: var(--s4); } #stamp { margin: 0; order: 3; flex-basis: 100%; } #customize { margin-left: auto; }
+  .stages { padding: var(--s1); } .stages button { padding: 12px 6px 28px; justify-items: center; text-align: center; font-size: 12px; }
+  .stages .waits { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stages b { font-size: 30px; } .stages .label { font-size: 13px; }
+  .stages button:first-child i { left: 8px; } .stages button:last-child i { right: 8px; }
   .axis { display: none; }
   .row { grid-template-columns: minmax(0, 1fr); gap: var(--s2); padding: var(--s3); }
   .where { display: block; } .key { display: none; }
@@ -153,10 +205,8 @@ dialog .ends { display: flex; flex-wrap: wrap; gap: var(--s2); }
 </style>
 </head>
 <body>
-<header><div class="in">
-  <div class="bar"><a href="#" id="home"></a><p id="stamp"></p><button type="button" class="plain" id="customize">Customize</button></div>
-  <div id="title"></div>
-</div></header>
+<div class="bar"><div class="in"><a href="#" id="home"></a><button type="button" class="plain" id="customize">Customize</button></div></div>
+<header><div class="in" id="title"></div></header>
 <main id="main" tabindex="-1"></main>
 <footer></footer>
 <dialog id="look" aria-labelledby="look-title"></dialog>
@@ -174,7 +224,7 @@ const eventNames = {
   created: 'Created', 'approved-intent': 'Intent approved', 'approved-plan': 'Plan approved', 'approved-result': 'Result approved',
   stage: 'Stage changed', set: 'Details updated', task: 'Task', fix: 'Fix', change: 'Change requested', test: 'Test run',
   proof: 'Proof', review: 'Architect review', question: 'Question', ticket: 'Ticket', note: 'Note'};
-const filters = {text: '', owner: '', lane: ''};
+const filters = {text: '', owner: '', lane: '', stage: ''};
 
 function el(tag, attrs, ...children) {
   const node = document.createElement(tag);
@@ -221,21 +271,43 @@ function row(item) {
 const rows = (items, axis) => el('div', {class: 'tracks'}, axis && el('div', {class: 'axis', 'aria-hidden': 'true'}, el('div', {}),
   el('div', {}, stages.map(s => el('span', {}, stageNames[s])))), items.map(row));
 
+let arrived = false;
+/** Rests the header's light over a stage. */
+const aim = n => title.parentNode.style.setProperty('--at', (n + .5) / 6 - .5);
+const stamp = () => el('p', {id: 'stamp'}, 'Updated ' + when(data.generated) + (data.branch ? ' on ' + data.branch : '') + '.');
+
 function home() {
   document.title = 'Tracked work: ' + look.name;
   const all = data.items;
   const over = i => ['done', 'released', 'cancelled'].includes(i.stage) && !waiting(i);
   const count = {you: all.filter(waiting).length, done: all.filter(over).length};
+  const waits = stages.map(s => all.filter(i => i.stage === s && waiting(i)).length);
+  // On a tie the light rests on the stage closest to done.
+  aim(count.you ? waits.lastIndexOf(Math.max(...waits)) : 2);
+  const route = el('div', {class: 'stages' + (arrived ? '' : ' arriving'), role: 'group', 'aria-label': 'Filter by stage'}, stages.map((s, n) => {
+    const here = all.filter(i => i.stage === s).length;
+    const button = el('button', {type: 'button', style: '--n: ' + n, 'aria-pressed': String(filters.stage === s), class: (waits[n] ? 'lit ' : '') + (gateOf[s] ? 'gate' : '')},
+      el('b', {class: here ? null : 'none'}, String(here)), el('span', {class: 'label'}, stageNames[s]), el('span', {class: 'waits'}, waits[n] ? waits[n] + ' waiting' : ''), el('i', {}));
+    button.addEventListener('click', () => {
+      filters.stage = filters.stage === s ? '' : s;
+      [...route.children].forEach((b, k) => b.setAttribute('aria-pressed', String(filters.stage === stages[k])));
+      draw();
+    });
+    return button;
+  }));
+  arrived = true;
+  title.parentNode.classList.remove('item');
   title.replaceChildren(
     el('h1', {}, !all.length ? 'No work items yet' : count.you ? needs(count.you) : 'Nothing needs ' + (alone ? 'you' : 'attention') + ' right now'),
-    all.length ? el('p', {class: 'lead'}, (all.length - count.you - count.done) + ' in progress, ' + count.done + ' finished') : '');
+    all.length ? el('p', {class: 'lead'}, (all.length - count.you - count.done) + ' in progress, ' + count.done + ' finished') : '', stamp(), all.length ? route : '');
   const list = el('div', {});
   const said = el('p', {class: 'small quiet', role: 'status'});
   let open = false;
   const draw = () => {
     const words = filters.text.toLowerCase().split(/\s+/).filter(Boolean);
-    const filtered = words.length || filters.owner || filters.lane;
+    const filtered = words.length || filters.owner || filters.lane || filters.stage;
     const shown = all.filter(item => (!filters.owner || item.owner === filters.owner) && (!filters.lane || item.lane === filters.lane) &&
+      (!filters.stage || item.stage === filters.stage) &&
       words.every(w => [item.id, item.title, item.ticket, item.owner, item.branch, item.intent, item.plan].join(' ').toLowerCase().includes(w)));
     const you = shown.filter(waiting), closed = shown.filter(over);
     const moving = shown.filter(i => !you.includes(i) && !closed.includes(i));
@@ -253,7 +325,7 @@ function home() {
     said.textContent = filtered ? 'Showing ' + shown.length + ' of ' + plural(all.length, 'item') : '';
     if (all.length && !shown.length) {
       const clear = el('button', {type: 'button'}, 'Clear filters');
-      clear.addEventListener('click', () => { filters.text = filters.owner = filters.lane = ''; home(); document.getElementById('search').focus(); });
+      clear.addEventListener('click', () => { filters.text = filters.owner = filters.lane = filters.stage = ''; home(); document.getElementById('search').focus(); });
       list.append(el('div', {class: 'tracks empty'}, el('p', {}, 'No work items match.'), clear));
     }
   };
@@ -413,6 +485,9 @@ function copier(label, source) {
 
 function detail(item, view) {
   document.title = item.title + ': ' + look.name;
+  arrived = true;
+  aim(Math.max(0, stages.indexOf(item.stage)));
+  title.parentNode.classList.add('item');
   title.replaceChildren(el('p', {class: 'crumb'}, el('a', {href: '#'}, 'All work items')), el('h1', {}, item.title), el('p', {class: 'lead mono'}, item.id));
   const names = el('div', {class: 'stage-names'}, stages.map(s => {
     const gate = gateOf[s] && item.events.filter(e => e.type === gateOf[s]).pop();
@@ -438,16 +513,40 @@ const hex = parts => '#' + parts.map(p => Math.round(p).toString(16).padStart(2,
 const light = color => rgb(color).map(p => (p /= 255) <= .04045 ? p / 12.92 : ((p + .055) / 1.055) ** 2.4).reduce((sum, p, i) => sum + p * [.2126, .7152, .0722][i], 0);
 const contrast = (a, b) => { const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x); return (hi + .05) / (lo + .05); };
 /** The nearest shade of a color, moving toward another, that is readable against a ground. */
-function readable(color, ground, toward) {
+function readable(color, ground, toward, least = 4.5) {
   let out = color;
-  for (let step = 1; step <= 20 && contrast(out, ground) < 4.5; step++) out = hex(rgb(color).map((p, i) => p + (rgb(toward)[i] - p) * step / 20));
+  for (let step = 1; step <= 20 && contrast(out, ground) < least; step++) out = hex(rgb(color).map((p, i) => p + (rgb(toward)[i] - p) * step / 20));
   return out;
+}
+const blend = (from, to, part) => hex(rgb(from).map((p, i) => p + (rgb(to)[i] - p) * part));
+/** The same color with its hue turned by some degrees, for a second, related light. */
+function turn(color, degrees) {
+  const [r, g, b] = rgb(color), a = degrees * Math.PI / 180, c = Math.cos(a), k = (1 - c) / 3, w = Math.sqrt(1 / 3) * Math.sin(a);
+  return hex([r * (c + k) + g * (k - w) + b * (k + w), r * (k + w) + g * (c + k) + b * (k - w), r * (k - w) + g * (k + w) + b * (c + k)].map(p => Math.min(255, Math.max(0, p))));
 }
 function paint(color) {
   const root = document.documentElement.style;
   const dark = contrast(color, '#ffffff') < 4.5 && contrast(color, '#14213d') >= 4.5;
   root.setProperty('--brand', dark ? color : readable(color, '#ffffff', '#000000'));
-  root.setProperty('--on-brand', dark ? '#14213d' : '#ffffff');
+  const on = dark ? '#14213d' : '#ffffff', away = dark ? '#ffffff' : '#000000';
+  root.setProperty('--on-brand', on);
+  const base = dark ? color : readable(color, '#ffffff', '#000000');
+  // Every light behind header text is a shade the text is readable on.
+  root.setProperty('--deep', dark ? base : blend(base, '#000000', .5));
+  const orb = readable(dark ? blend(base, '#ffffff', .62) : blend(base, '#ffffff', .1), on, away, 5.8);
+  root.setProperty('--orb', orb);
+  root.setProperty('--glow', dark ? blend(base, '#ffffff', .3) : blend(orb, base, .45));
+  root.setProperty('--side', readable(turn(base, -30), on, away, 5.8));
+  // Frost is white over the brightest light, so it is only as strong as the text on it allows.
+  let frost = dark ? .34 : .16;
+  while (frost > 0 && contrast(on, blend(orb, '#ffffff', frost)) < 4.5) frost -= .01;
+  root.setProperty('--frost', Math.max(0, frost).toFixed(2));
+  // The glass is as clear as the text allows when the worst color, white or ink, scrolls behind it.
+  const glass = dark ? blend(base, '#ffffff', .35) : blend(base, '#000000', .45), worst = dark ? '#14213d' : '#ffffff';
+  let part = .7;
+  while (part < 1 && contrast(on, blend(worst, glass, part)) < 4.5) part += .02;
+  root.setProperty('--glass', glass);
+  root.setProperty('--glass-part', Math.min(100, Math.round(part * 100)) + '%');
   root.setProperty('--accent-light', readable(color, '#ffffff', '#000000'));
   root.setProperty('--accent-dark', readable(color, '#1b2640', '#ffffff'));
 }
@@ -472,8 +571,9 @@ function mainColor(image) {
 }
 function wear() {
   const root = document.documentElement.style;
-  for (const name of ['--brand', '--on-brand', '--accent-light', '--accent-dark', '--logo-ground']) root.removeProperty(name);
-  if (look.color) paint(look.color);
+  for (const name of ['--brand', '--on-brand', '--deep', '--glow', '--orb', '--frost', '--side', '--glass', '--glass-part', '--accent-light', '--accent-dark', '--logo-ground']) root.removeProperty(name);
+  document.documentElement.dataset.effects = look.effects ? 'on' : 'off';
+  paint(look.color || '#24405f');
   if (look.logoBackground) root.setProperty('--logo-ground', look.logoBackground);
   const box = el('span', {class: 'logo'});
   if (look.logo) {
@@ -514,6 +614,8 @@ function customize() {
     reader.addEventListener('load', () => { look.logo = reader.result; change.logo = 'assets/' + file.files[0].name; show(); });
     reader.readAsDataURL(file.files[0]);
   });
+  const effects = el('input', {type: 'checkbox', checked: look.effects ? '' : null});
+  effects.addEventListener('change', () => { look.effects = effects.checked; change.effects = effects.checked ? 'on' : 'off'; show(); });
   const save = el('div', {hidden: ''}, el('p', {}, 'This is a preview. To keep it for everyone on the project, run this in the project folder or give it to your coding agent:'),
     el('pre', {}, command), el('p', {class: 'small quiet'}, 'For a new logo, first put the image in the project and correct its path if it isn\'t in assets. To go back to your app icon, use --logo app.'), copier('Copy command', command));
   const reset = el('button', {type: 'button', class: 'plain'}, 'Undo preview');
@@ -522,7 +624,8 @@ function customize() {
   close.addEventListener('click', () => dialog.close());
   dialog.replaceChildren(el('h2', {id: 'look-title'}, 'Customize this dashboard'), el('form', {method: 'dialog'},
     el('label', {}, 'Name', name), el('label', {}, 'Logo (PNG, SVG, JPEG, WebP or GIF, up to 1 MB)', file),
-    el('div', {class: 'ends', style: 'align-items: end'}, el('label', {}, 'Header color', color), auto), save, el('div', {class: 'ends'}, close, reset)));
+    el('div', {class: 'ends', style: 'align-items: end'}, el('label', {}, 'Header color', color), auto),
+    el('label', {class: 'switch'}, effects, 'Glass, ambient light and motion'), save, el('div', {class: 'ends'}, close, reset)));
   dialog.showModal();
 }
 document.getElementById('customize').addEventListener('click', customize);
@@ -542,7 +645,6 @@ function route() {
   shownItem = now;
 }
 wear();
-document.getElementById('stamp').textContent = 'Updated ' + when(data.generated) + (data.branch ? ' on ' + data.branch : '') + '.';
 addEventListener('hashchange', route);
 route();
 </script>

@@ -457,7 +457,7 @@ class WorkToolTests(unittest.TestCase):
 
     def test_dashboard_uses_the_app_icon_and_name(self):
         self.new()
-        self.assertEqual(self.board()[1]['brand'], {'name': 'App', 'logo': '', 'color': '', 'logoBackground': ''})
+        self.assertEqual(self.board()[1]['brand'], {'name': 'App', 'logo': '', 'color': '', 'logoBackground': '', 'effects': True})
         icons = self.repo / 'ios/Runner/Assets.xcassets/AppIcon.appiconset'
         icons.mkdir(parents=True)
         for size in (40, 180, 1024):
@@ -493,7 +493,16 @@ class WorkToolTests(unittest.TestCase):
         self.assertTrue(brand['logo'].startswith('data:image/svg+xml;base64,'))
         self.assertEqual((brand['name'], brand['color'], brand['logoBackground']), ('Acme <b>', '#00aa77', '#222222'))
         self.work('customize', '--logo', 'none', '--color', 'auto', '--name', '')
-        self.assertEqual(self.board()[1]['brand'], {'name': 'App', 'logo': '', 'color': '', 'logoBackground': '#222222'})
+        self.assertEqual(self.board()[1]['brand'], {'name': 'App', 'logo': '', 'color': '', 'logoBackground': '#222222', 'effects': True})
+
+    def test_effects_can_be_turned_off_and_on(self):
+        self.new()
+        self.work('customize', '--effects', 'off')
+        self.assertIs(self.board()[1]['brand']['effects'], False)
+        self.work('customize', '--name', 'Acme')
+        self.assertIs(self.board()[1]['brand']['effects'], False)
+        self.work('customize', '--effects', 'on')
+        self.assertIs(self.board()[1]['brand']['effects'], True)
 
     def test_customize_refuses_values_it_cannot_use(self):
         self.new()
@@ -504,7 +513,7 @@ class WorkToolTests(unittest.TestCase):
         (self.repo / 'notes.txt').write_text('no')
         (self.repo / 'huge.png').write_bytes(b'0' * 1_100_000)
         for args in (['--logo', '../outside.png'], ['--logo', 'link.png'], ['--logo', 'notes.txt'], ['--logo', 'huge.png'],
-                     ['--logo', 'missing.png'], ['--color', 'red'], ['--color', '#12'], []):
+                     ['--logo', 'missing.png'], ['--color', 'red'], ['--color', '#12'], ['--effects', 'maybe'], []):
             with self.subTest(args=args):
                 self.work('customize', *args, ok=False)
         self.assertEqual(settings.read_text(), before)
@@ -538,7 +547,7 @@ class WorkToolTests(unittest.TestCase):
         self.work('customize', '--logo', 'logo.png', '--name', 'Acme')
         self.board()
         page = (self.repo / '.project/work/board.html').as_uri()
-        views = {'': ['2 items need you', 'Task search', 'Test the result', 'Acme', 'alt="Acme logo"', '--brand: #c81e1e'],
+        views = {'': ['2 items need you', 'Task search', 'Test the result', 'Acme', 'alt="Acme logo"', '--brand: #c81e1e', 'data-effects="on"', '1 waiting'],
                  f'#{item}': ['Requirements and proof', 'Passed: search_cubit_test.dart', 'No, active tasks only.'],
                  f'#{item}/intent': ['Search finds tasks by title.'],
                  f'#{item}/plan': ['T2: Search screen', 'Done'],
