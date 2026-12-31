@@ -4,13 +4,16 @@ Write the fenced block below to `tool/work_board.dart` in the destination projec
 reformatting, the same line endings (LF) and one final newline. Before any edit, its SHA-256
 must be:
 
-`c3a9a0e21485b25a4ef3c24cd82974e972473985d704c6c47795c73632cbb976`
+`f3c0c7c5f8a8e33a06bc09d00c4e902af5e40efafbb6052759c308e3977b86b7`
 
 When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 
 ````dart
 // The dashboard page that tool/work.dart fills with data. One self-contained, read-only HTML file: it
 // loads nothing from the network, and all project text is rendered as text, never as markup.
+//
+// Design: the stage track is a route line with a station wherever a person signs. The project's logo and
+// color belong to the header, tabs and buttons only; states keep their own colors in every project.
 
 const boardPage = r'''
 <!DOCTYPE html>
@@ -19,117 +22,162 @@ const boardPage = r'''
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Tracked work</title>
 <style>
 :root {
-  --ground: #f3f6fa; --sheet: #ffffff; --ink: #14213d; --quiet: #54617a; --rule: #d5dce8;
-  --passed: #1c7556; --passed-soft: #d9efe6; --you: #9a5200; --you-soft: #ffecd1; --agent: #2a56c6;
-  --agent-soft: #e0e9ff; --bad: #b3261e; --bad-soft: #fde4e1; --add: #e3f4ec; --del: #fdebe9;
-  --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 40px;
+  --ground: #f1f4f8; --sheet: #ffffff; --ink: #14213d; --quiet: #54617a; --rule: #d5dce8;
+  --passed: #1c7556; --you: #9a5200; --you-soft: #ffecd1; --agent: #2a56c6; --agent-soft: #e0e9ff;
+  --bad: #b3261e; --bad-soft: #fde4e1; --add: #e3f4ec; --del: #fdebe9;
+  --brand: #24405f; --on-brand: #ffffff; --accent: var(--accent-light, #24405f); --on-accent: #ffffff;
+  --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 48px;
+  --sign: "DIN Alternate", Bahnschrift, "Roboto Condensed", "Ubuntu Condensed", "Avenir Next", "Segoe UI", sans-serif;
   --text: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Ubuntu, system-ui, sans-serif;
   --code: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --ground: #131c30; --sheet: #1b2640; --ink: #e8edf7; --quiet: #a9b5cc; --rule: #33415f;
-    --passed: #6fd0aa; --passed-soft: #1d4a3d; --you: #ffc069; --you-soft: #4d3512; --agent: #9db8ff;
-    --agent-soft: #263a70; --bad: #ff9d94; --bad-soft: #542723; --add: #17402f; --del: #4a2524;
+    --passed: #6fd0aa; --you: #ffc069; --you-soft: #4d3512; --agent: #9db8ff; --agent-soft: #263a70;
+    --bad: #ff9d94; --bad-soft: #542723; --add: #17402f; --del: #4a2524;
+    --accent: var(--accent-dark, #a8c4e4); --on-accent: #14213d;
   }
 }
-* { box-sizing: border-box; }
+*, ::before, ::after { box-sizing: border-box; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 var(--text); }
-main, header { max-width: 1200px; margin: 0 auto; padding: 0 var(--s4); }
-header { padding-top: var(--s4); padding-bottom: var(--s3); display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); align-items: baseline; }
-header a { color: inherit; text-decoration: none; font-weight: 700; font-size: 20px; }
-header p { margin: 0; color: var(--quiet); font-size: 14px; }
-h1 { font-size: 30px; line-height: 1.2; margin: 0 0 var(--s2); text-wrap: balance; overflow-wrap: anywhere; }
-h2 { font-size: 20px; line-height: 1.3; margin: var(--s5) 0 var(--s3); }
-h3 { font-size: 16px; margin: var(--s4) 0 var(--s2); }
+.in, main { max-width: 1200px; margin: 0 auto; padding: 0 var(--s4); }
+h1, h2, h3, .axis, .stage-names strong { font-family: var(--sign); }
+h1 { font-size: 40px; line-height: 1.1; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+h2 { font-size: 22px; line-height: 1.25; margin: var(--s5) 0 var(--s3); }
+h3 { font-size: 18px; line-height: 1.3; margin: var(--s4) 0 var(--s2); }
 p { margin: 0 0 var(--s2); }
-a { color: var(--agent); }
-:focus-visible { outline: 3px solid var(--agent); outline-offset: 2px; border-radius: 4px; }
+a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+#main:focus { outline: none; }
 code, pre, .mono { font-family: var(--code); font-size: .875em; }
 .quiet { color: var(--quiet); }
 .small { font-size: 14px; }
-.you { color: var(--you); } .agent { color: var(--agent); } .bad { color: var(--bad); } .passed { color: var(--passed); }
+.you { color: var(--you); } .bad { color: var(--bad); } .passed { color: var(--passed); }
 
-.filters { display: flex; flex-wrap: wrap; gap: var(--s3); margin: 0 0 var(--s3); align-items: end; }
-.filters label { display: grid; gap: var(--s1); font-size: 14px; color: var(--quiet); }
-.filters label:first-child { flex: 1 1 240px; }
-input, select { font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--quiet); border-radius: 6px; padding: 0 var(--s2); height: 44px; width: 100%; }
+/* The header carries the project's own look; nothing below it depends on the brand color. */
+header { background: var(--brand); color: var(--on-brand); padding: var(--s3) 0 var(--s5); }
+header :focus-visible { outline-color: var(--on-brand); }
+header a { text-decoration-color: currentColor; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); min-height: 48px; margin-bottom: var(--s5); }
+#home { display: flex; align-items: center; gap: var(--s3); min-height: 48px; font: 700 20px/1.2 var(--sign); text-decoration: none; overflow-wrap: anywhere; min-width: 0; }
+.logo { display: grid; place-items: center; flex: none; height: 48px; min-width: 48px; border-radius: 10px; overflow: hidden; background: var(--logo-ground, #ffffff); color: #14213d; font: 700 26px/1 var(--sign); box-shadow: 0 0 0 2px var(--logo-ground, #ffffff); }
+.logo img { display: block; height: 48px; max-width: 200px; object-fit: contain; }
+.logo:has(.wide) + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.logo img.wide { height: 32px; margin: 8px 10px; }
+#stamp { margin: 0 0 0 auto; font-size: 14px; }
+.lead { margin: var(--s2) 0 0; font-size: 18px; }
+.crumb { margin: 0 0 var(--s2); }
+.crumb a { display: inline-block; padding: var(--s2) 0; }
 
-/* The track: every item on one shared axis of stages, with a gate wherever a person signs. */
-.tracks { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; }
-.row, .axis { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(420px, 3fr); gap: var(--s4); padding: var(--s3); align-items: center; }
-.axis { font-size: 14px; color: var(--quiet); padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); }
+button { font: 600 16px/1.2 var(--text); min-height: 44px; padding: 0 var(--s3); border-radius: 8px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
+button.plain { background: none; color: inherit; border-color: currentColor; }
+input, select { font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--quiet); border-radius: 8px; padding: 0 var(--s3); height: 44px; width: 100%; }
+.filters { display: flex; flex-wrap: wrap; gap: var(--s3); margin: var(--s4) 0 0; align-items: end; }
+.filters label, dialog label { display: grid; gap: var(--s1); font-size: 14px; color: var(--quiet); }
+.filters label:first-child { flex: 1 1 280px; }
+kbd { font: 600 13px var(--text); border: 1px solid var(--quiet); border-radius: 4px; padding: 0 6px; }
+
+/* The route: every item runs on one shared axis, with a station wherever a person signs. */
+.tracks { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; overflow: clip; }
+.row, .axis { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(400px, 1fr); gap: var(--s5); padding: var(--s3) var(--s4); align-items: center; }
+.axis { font-size: 15px; color: var(--quiet); padding-bottom: var(--s2); }
+.axis span { padding-right: var(--s1); }
 .axis div:last-child, .track { display: grid; grid-template-columns: repeat(6, 1fr); }
-.row { color: inherit; text-decoration: none; }
-.row + .row { border-top: 1px solid var(--rule); }
-.row:hover .name { text-decoration: underline; }
+.row { text-decoration: none; min-height: 72px; border-top: 1px solid var(--rule); }
+.row:first-child { border-top: 0; }
+.row:hover { background: var(--ground); } .row:focus-visible { outline-offset: -3px; }
+.row:hover .name { text-decoration: underline; text-decoration-color: var(--accent); }
 .row > * { min-width: 0; }
-.name { font-weight: 600; overflow-wrap: anywhere; }
-.track { position: relative; margin: 0; padding: 0; list-style: none; }
-.track li { position: relative; height: 14px; background: var(--ground); border-block: 1px solid var(--rule); }
-.track li:first-child { border-left: 1px solid var(--rule); border-radius: 7px 0 0 7px; }
-.track li:last-child { border-right: 1px solid var(--rule); border-radius: 0 7px 7px 0; }
-.track .past { background: var(--passed); border-color: var(--passed); }
-.track .now-you { background: var(--you); border-color: var(--you); }
-.track .now-agent { background: var(--agent); border-color: var(--agent); }
-.track .stopped { background: var(--bad); border-color: var(--bad); }
-.track .gate::after { content: ""; position: absolute; right: -2px; top: -6px; width: 4px; height: 24px; border-radius: 2px; background: var(--quiet); z-index: 1; }
-.track .signed::after { background: var(--passed); }
-.after-track { display: flex; justify-content: space-between; gap: var(--s3); margin-top: var(--s2); font-size: 14px; }
-.wide .track li { height: 18px; }
-.wide .stage-names { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: var(--s3); font-size: 14px; }
-.stage-names span { padding-right: var(--s2); }
+.name { font-weight: 600; font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
+.action { font-weight: 600; overflow-wrap: anywhere; }
+.track { margin: 0; padding: 0; list-style: none; height: 24px; align-items: center; }
+.track li { position: relative; height: 6px; background: var(--rule); }
+.track li:first-child { border-radius: 3px 0 0 3px; } .track li:last-child { border-radius: 0 3px 3px 0; }
+.track .past { background: var(--passed); }
+.track .now-you { background: var(--you); } .track .now-agent { background: var(--agent); } .track .stopped { background: var(--bad); }
+.track .skip { background: repeating-linear-gradient(90deg, var(--rule) 0 6px, transparent 6px 12px); }
+.track .gate::after { content: ""; position: absolute; right: -10px; top: -7px; width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--quiet); background: var(--sheet); z-index: 1; }
+.track .now-you.gate::after { border-color: var(--you); }
+.track .signed::after { border-color: var(--passed); background: var(--passed); }
+.track .signed::before { content: ""; position: absolute; right: -3px; top: -3px; width: 5px; height: 9px; border: solid var(--sheet); border-width: 0 2px 2px 0; transform: rotate(45deg); z-index: 2; }
+.where { display: none; }
+.stage-names { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: var(--s2); font-size: 14px; }
+.stage-names strong { font-size: 17px; } .stage-names span { padding-right: var(--s2); }
+.stage-names .here { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.route { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: var(--s4); margin-top: calc(-1 * var(--s4)); }
 
-.next { padding: var(--s3); border-radius: 10px; margin: var(--s4) 0; font-weight: 600; }
-.next.you { background: var(--you-soft); } .next.agent { background: var(--agent-soft); } .next.bad { background: var(--bad-soft); }
-.next ul { margin: var(--s2) 0 0; padding-left: 20px; font-weight: 400; }
-section > :first-child { margin-top: var(--s4); }
+.next { padding: var(--s3) var(--s4); border-radius: 12px; margin: var(--s4) 0 0; background: var(--agent-soft); overflow-wrap: anywhere; }
+.next.you { background: var(--you-soft); color: inherit; } .next.bad { background: var(--bad-soft); color: inherit; }
+.next strong { font-size: 18px; }
+.next ul { margin: var(--s2) 0 0; padding-left: 20px; }
+.reply { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s2); }
+.reply code { background: var(--sheet); border-radius: 6px; padding: 6px 10px; }
 nav.tabs { display: flex; flex-wrap: wrap; gap: 0 var(--s4); border-bottom: 1px solid var(--rule); margin-top: var(--s4); }
-nav.tabs a { color: var(--quiet); text-decoration: none; padding: 10px 0; min-height: 44px; border-bottom: 3px solid transparent; }
-nav.tabs a[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--ink); }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--s2) var(--s4); margin: 0; }
-dt { color: var(--quiet); } dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; background: var(--sheet); }
-th, td { text-align: left; vertical-align: top; padding: var(--s2) var(--s3); border: 1px solid var(--rule); }
-th { font-weight: 600; font-size: 14px; }
-.doc { max-width: 76ch; margin-top: var(--s4); overflow-wrap: anywhere; }
+nav.tabs a { color: var(--quiet); text-decoration: none; padding: 10px 0; min-height: 48px; border-bottom: 4px solid transparent; }
+nav.tabs a[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--accent); }
+nav.tabs a:hover { color: var(--ink); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0 var(--s6); align-items: start; }
+dl { margin: 0; } dt { color: var(--quiet); font-size: 14px; } dd { margin: 0 0 var(--s3); overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 12px var(--s3); border-top: 1px solid var(--rule); overflow-wrap: break-word; }
+tr:first-child th, tbody:first-child tr:first-child td { border-top: 0; }
+th { font-weight: 600; font-size: 14px; color: var(--quiet); }
+.doc { max-width: 76ch; overflow-wrap: anywhere; }
 .doc li { margin-bottom: var(--s1); }
-.doc pre, details pre { overflow-x: auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: var(--s3); margin: var(--s2) 0; }
-details { border-top: 1px solid var(--rule); }
+.doc pre, details pre { overflow-x: auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: var(--s3); margin: 0 0 var(--s3); }
+details.file { border-top: 1px solid var(--rule); }
 summary { padding: 10px 0; min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
+.fold { margin-top: var(--s5); } .fold summary h2 { display: inline; margin: 0; }
+.fold .tracks { margin-top: var(--s2); }
 .diff span { display: block; min-height: 1.4em; white-space: pre; }
 .diff .a { background: var(--add); } .diff .d { background: var(--del); } .diff .h { color: var(--quiet); }
 ol.log { list-style: none; padding: 0; margin: var(--s4) 0 0; }
-ol.log li { display: grid; grid-template-columns: 170px 1fr; gap: var(--s1) var(--s4); padding: var(--s2) 0; border-top: 1px solid var(--rule); }
+ol.log li { display: grid; grid-template-columns: 200px minmax(0, 76ch); gap: var(--s1) var(--s4); padding: 12px 0; border-top: 1px solid var(--rule); }
+ol.log li:first-child { border-top: 0; }
 ol.log div { min-width: 0; overflow-wrap: anywhere; }
-.empty { padding: var(--s5) var(--s3); text-align: center; }
-footer { height: var(--s5); }
-@media (max-width: 760px) {
-  main, header { padding-left: var(--s3); padding-right: var(--s3); }
+.empty { padding: var(--s5) var(--s4); margin-top: var(--s4); }
+footer { height: var(--s6); }
+
+dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 0; border-radius: 12px; padding: var(--s4); background: var(--sheet); color: var(--ink); }
+dialog::backdrop { background: rgb(10 18 36 / .5); }
+dialog h2 { margin-top: 0; }
+dialog form { display: grid; gap: var(--s3); }
+dialog input[type=color] { padding: 4px; width: 88px; } dialog input[type=file] { padding: 8px; }
+dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--ground); border-radius: 8px; padding: var(--s3); margin: 0; }
+dialog .ends { display: flex; flex-wrap: wrap; gap: var(--s2); }
+@media (max-width: 860px) {
+  .in, main { padding-left: var(--s3); padding-right: var(--s3); }
+  h1 { font-size: 30px; }
+  .bar { margin-bottom: var(--s4); } #stamp { margin: 0; order: 3; flex-basis: 100%; } #customize { margin-left: auto; }
   .axis { display: none; }
-  .row { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
-  h1 { font-size: 25px; }
-  .wide .stage-names { display: none; }
-  dl { grid-template-columns: minmax(0, 1fr); gap: 0; } dd { margin-bottom: var(--s3); }
-  ol.log li { grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); gap: var(--s2); padding: var(--s3); }
+  .where { display: block; } .key { display: none; }
+  .route { padding: var(--s3); } .stage-names { display: none; }
+  .split, ol.log li { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 </head>
 <body>
-<header><a href="#" id="home"></a><p id="stamp"></p></header>
+<header><div class="in">
+  <div class="bar"><a href="#" id="home"></a><p id="stamp"></p><button type="button" class="plain" id="customize">Customize</button></div>
+  <div id="title"></div>
+</div></header>
 <main id="main" tabindex="-1"></main>
 <footer></footer>
+<dialog id="look" aria-labelledby="look-title"></dialog>
 <noscript>This page needs JavaScript to show the work items.</noscript>
 <script type="application/json" id="data">{}</script>
 <script>
 'use strict';
 const data = JSON.parse(document.getElementById('data').textContent);
 const main = document.getElementById('main');
+const title = document.getElementById('title');
 const stages = ['intent', 'plan', 'build', 'review', 'done', 'released'];
 const stageNames = {intent: 'Intent', plan: 'Plan', build: 'Build', review: 'Your review', done: 'Done', released: 'Released', cancelled: 'Cancelled'};
 const gateOf = {intent: 'approved-intent', plan: 'approved-plan', review: 'approved-result'};
@@ -142,7 +190,7 @@ const filters = {text: '', owner: '', lane: ''};
 function el(tag, attrs, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs || {})) if (value !== null && value !== undefined && value !== false) node.setAttribute(key, value);
-  node.append(...children.flat(Infinity).filter(c => c !== null && c !== undefined && c !== ''));
+  node.append(...children.flat(Infinity).filter(c => c !== null && c !== undefined && c !== '' && c !== false));
   return node;
 }
 const when = iso => {
@@ -162,63 +210,87 @@ function track(item) {
     if (cancelled) state = '';
     else if (i < at || item.stage === 'released') state = 'past';
     else if (i === at) state = item.blocked ? 'stopped' : item.next.user ? 'now-you' : 'now-agent';
-    if (item.lane === 'quick' && stage === 'intent') return el('li', {});
+    if (item.lane === 'quick' && stage === 'intent') return el('li', {class: 'skip'});
     const signed = gateOf[stage] && i < at;
     return el('li', {class: state + (gateOf[stage] ? ' gate' : '') + (signed ? ' signed' : '')});
   });
-  return el('ol', {class: 'track', role: 'img', 'aria-label': label}, cells);
+  return [el('ol', {class: 'track', role: 'img', 'aria-label': label}, cells), el('div', {class: 'where small quiet', 'aria-hidden': 'true'}, label)];
 }
+
+const alone = new Set(data.items.map(i => i.owner)).size < 2;
+const needs = n => plural(n, 'item') + (n === 1 ? ' needs ' : ' need ') + (alone ? 'you' : 'attention');
 
 function row(item) {
-  const who = waiting(item) ? el('span', {class: item.blocked ? 'bad' : 'you'}, item.next.text)
-    : el('span', {class: 'quiet'}, item.stage === 'cancelled' ? 'Cancelled' : item.next.text);
+  const action = item.stage === 'cancelled' ? 'Cancelled' : item.next.text;
   return el('a', {class: 'row', href: '#' + encodeURIComponent(item.id)},
     el('div', {}, el('div', {class: 'name'}, item.title),
+      el('div', {class: waiting(item) ? 'action ' + (item.blocked ? 'bad' : 'you') : ''}, action),
       el('div', {class: 'quiet small'}, (item.ticket ? item.ticket + ', ' : '') + item.owner + (item.lane === 'quick' ? ', quick lane' : '') + (item.source ? ', on ' + item.source : ''))),
-    el('div', {}, track(item), el('div', {class: 'after-track'}, who, el('span', {class: 'quiet'}, stageNames[item.stage]))));
+    el('div', {}, track(item)));
 }
 
-function group(title, items, axis) {
-  if (!items.length) return null;
-  return el('section', {}, el('h2', {}, title + ' (' + items.length + ')'),
-    el('div', {class: 'tracks'}, axis ? el('div', {class: 'axis', 'aria-hidden': 'true'}, el('div', {}, 'Work item'),
-      el('div', {}, stages.map(s => el('span', {}, stageNames[s])))) : null, items.map(row)));
-}
+const rows = (items, axis) => el('div', {class: 'tracks'}, axis && el('div', {class: 'axis', 'aria-hidden': 'true'}, el('div', {}),
+  el('div', {}, stages.map(s => el('span', {}, stageNames[s])))), items.map(row));
 
 function home() {
-  document.title = 'Tracked work: ' + data.project;
-  const list = el('div', {'aria-live': 'polite'});
-  const owners = [...new Set(data.items.map(i => i.owner))].sort();
+  document.title = 'Tracked work: ' + look.name;
+  const all = data.items;
+  const over = i => ['done', 'released', 'cancelled'].includes(i.stage) && !waiting(i);
+  const count = {you: all.filter(waiting).length, done: all.filter(over).length};
+  title.replaceChildren(
+    el('h1', {}, !all.length ? 'No work items yet' : count.you ? needs(count.you) : 'Nothing needs ' + (alone ? 'you' : 'attention') + ' right now'),
+    all.length ? el('p', {class: 'lead'}, (all.length - count.you - count.done) + ' in progress, ' + count.done + ' finished') : '');
+  const list = el('div', {});
+  const said = el('p', {class: 'small quiet', role: 'status'});
+  let open = false;
   const draw = () => {
     const words = filters.text.toLowerCase().split(/\s+/).filter(Boolean);
-    const shown = data.items.filter(item => (!filters.owner || item.owner === filters.owner) && (!filters.lane || item.lane === filters.lane) &&
+    const filtered = words.length || filters.owner || filters.lane;
+    const shown = all.filter(item => (!filters.owner || item.owner === filters.owner) && (!filters.lane || item.lane === filters.lane) &&
       words.every(w => [item.id, item.title, item.ticket, item.owner, item.branch, item.intent, item.plan].join(' ').toLowerCase().includes(w)));
-    const you = shown.filter(waiting);
-    const closed = shown.filter(i => ['done', 'released', 'cancelled'].includes(i.stage) && !you.includes(i));
+    const you = shown.filter(waiting), closed = shown.filter(over);
     const moving = shown.filter(i => !you.includes(i) && !closed.includes(i));
-    list.replaceChildren(...[group(owners.length > 1 ? 'Waiting on someone' : 'Waiting on you', you, true), group('In progress', moving, true), group('Finished', closed, true)].filter(Boolean));
-    if (!shown.length) list.append(el('div', {class: 'tracks empty'}, data.items.length
-      ? el('p', {}, 'No work items match these filters. Clear the search to see all ' + data.items.length + '.')
-      : el('p', {}, 'No work items yet. Ask your coding agent to start one, for example "work: add task search", then run ', el('code', {}, 'dart tool/work.dart board'), ' again.')));
+    const part = (name, items) => items.length ? el('section', {}, el('h2', {}, name), rows(items, !list.children.length)) : '';
+    list.replaceChildren();
+    list.append(part(alone ? 'Needs you' : 'Needs attention', you));
+    list.append(part('In progress', moving));
+    if (closed.length) {
+      // Finished work stays folded until it is what the reader is looking for.
+      const fold = el('details', {class: 'fold', open: open || filtered || shown.length === closed.length ? '' : null},
+        el('summary', {}, el('h2', {}, 'Finished (' + closed.length + ')')), rows(closed, shown.length === closed.length));
+      fold.firstChild.addEventListener('click', () => { open = !fold.open; });
+      list.append(fold);
+    }
+    said.textContent = filtered ? 'Showing ' + shown.length + ' of ' + plural(all.length, 'item') : '';
+    if (all.length && !shown.length) {
+      const clear = el('button', {type: 'button'}, 'Clear filters');
+      clear.addEventListener('click', () => { filters.text = filters.owner = filters.lane = ''; home(); document.getElementById('search').focus(); });
+      list.append(el('div', {class: 'tracks empty'}, el('p', {}, 'No work items match.'), clear));
+    }
   };
-  const field = (label, control) => el('label', {}, label, control);
-  const pick = (key, all, options) => {
-    const select = el('select', {}, el('option', {value: ''}, all), options.map(([v, t]) => el('option', {value: v}, t)));
+  const field = (label, control) => el('label', {}, el('span', {}, label), control);
+  const pick = (key, every, options) => {
+    const select = el('select', {}, el('option', {value: ''}, every), options.map(([v, t]) => el('option', {value: v}, t)));
     select.value = filters[key];
     select.addEventListener('change', () => { filters[key] = select.value; draw(); });
     return select;
   };
-  const search = el('input', {type: 'search', value: filters.text});
+  const search = el('input', {type: 'search', id: 'search', value: filters.text, 'aria-keyshortcuts': '/'});
   search.addEventListener('input', () => { filters.text = search.value; draw(); });
-  main.replaceChildren(el('h1', {}, 'Work items'), problems(), data.items.length ? el('div', {class: 'filters'},
-    field('Search titles, tickets and documents', search), field('Owner', pick('owner', 'Everyone', owners.map(o => [o, o]))),
-    field('Lane', pick('lane', 'Both lanes', [['full', 'Full'], ['quick', 'Quick']]))) : '', list);
+  const find = field('', search);
+  find.firstChild.append('Search titles, tickets and documents', el('span', {class: 'key'}, ' (press ', el('kbd', {}, '/'), ')'));
+  const owners = [...new Set(all.map(i => i.owner))].sort();
+  main.replaceChildren(problems(), all.length ? el('div', {class: 'filters'}, find,
+    alone ? '' : field('Owner', pick('owner', 'Everyone', owners.map(o => [o, o]))),
+    field('Lane', pick('lane', 'Both lanes', [['full', 'Full'], ['quick', 'Quick']])))
+    : el('div', {class: 'tracks empty'}, el('p', {}, 'Ask your coding agent to start one, for example "work: add task search".'),
+      el('p', {}, 'Then run ', el('code', {}, 'dart tool/work.dart board'), ' and refresh this page.')), said, list);
   draw();
 }
 
 function problems() {
   if (!data.problems.length) return '';
-  return el('div', {class: 'next bad'}, 'Some work files could not be read. Fix them, then rebuild this page.',
+  return el('div', {class: 'next bad'}, el('strong', {}, 'Some project files need fixing. Fix them, then rebuild this page.'),
     el('ul', {}, data.problems.map(p => el('li', {}, p))));
 }
 
@@ -276,7 +348,7 @@ function markdown(text) {
 }
 
 function table(heads, rows) {
-  return el('div', {class: 'scroll'}, el('table', {}, el('thead', {}, el('tr', {}, heads.map(h => el('th', {scope: 'col'}, h)))),
+  return el('div', {class: 'scroll', tabindex: '0', role: 'region', 'aria-label': heads[0] + ' table'}, el('table', {}, el('thead', {}, el('tr', {}, heads.map(h => el('th', {scope: 'col'}, h)))),
     el('tbody', {}, rows.map(r => el('tr', {}, r.map(c => el('td', {}, c)))))));
 }
 const states = {waiting: 'Not started', started: 'In progress', done: 'Done', failed: 'Failed', reopened: 'Reopened'};
@@ -302,11 +374,11 @@ const views = {
     const proof = r => r.result === 'pass' ? el('span', {class: 'passed'}, 'Passed: ' + r.evidence)
       : r.result === 'fail' ? el('span', {class: 'bad'}, 'Failed: ' + r.evidence) : el('span', {class: 'quiet'}, 'Not proven yet. Planned: ' + r.proof);
     const answer = q => q.answer ? q.answer : q.blocking ? el('span', {class: 'you'}, 'Needs your answer') : el('span', {class: 'quiet'}, (item.events.some(e => e.type === (item.lane === 'quick' ? 'approved-plan' : 'approved-intent')) ? 'Accepted default: ' : 'Suggested: ') + q.default);
-    return [
+    return el('div', {class: 'split'}, el('div', {},
       item.requirements.length ? [el('h2', {}, 'Requirements and proof'), table(['Requirement', 'Built by', 'Proof'],
         item.requirements.map(r => [r.id + ': ' + r.text, r.tasks.join(', ') || 'No task yet', proof(r)]))] : '',
-      item.questions.length ? [el('h2', {}, 'Questions and answers'), table(['Question', 'Answer'], item.questions.map(q => [q.id + ': ' + q.text, answer(q)]))] : '',
-      el('h2', {}, 'Details'), facts];
+      item.questions.length ? [el('h2', {}, 'Questions and answers'), table(['Question', 'Answer'], item.questions.map(q => [q.id + ': ' + q.text, answer(q)]))] : ''),
+      el('div', {}, el('h2', {}, 'Details'), facts));
   }],
   intent: ['Intent', item => item.intent ? markdown(item.intent) : el('p', {class: 'empty'}, 'The quick lane keeps its requirements in the plan.')],
   plan: ['Plan', item => [
@@ -324,7 +396,7 @@ const views = {
       table(['Commit', 'What changed', 'Author', 'When'], item.commits.map(c => [el('span', {class: 'mono'}, c.sha.slice(0, 10)), c.subject, c.author, when(c.at)])),
       el('h2', {}, plural(item.files.length, 'file') + ' changed'),
       item.files.map(f => {
-        const box = el('details', {}, el('summary', {}, el('span', {class: 'mono'}, f.path), ' ', f.added === '-' ? el('span', {class: 'quiet'}, 'binary')
+        const box = el('details', {class: 'file'}, el('summary', {}, el('span', {class: 'mono'}, f.path), ' ', f.added === '-' ? el('span', {class: 'quiet'}, 'binary')
           : [el('span', {class: 'passed'}, '+' + f.added), ' ', el('span', {class: 'bad'}, '-' + f.removed)]));
         box.addEventListener('toggle', () => { if (box.open && box.children.length === 1) box.append(lines(f.diff)); });
         return box;
@@ -334,23 +406,142 @@ const views = {
     el('div', {class: 'quiet small'}, when(e.at), el('br'), e.by), el('div', {}, el('strong', {}, eventNames[e.type] || e.type), el('br'), e.text.replace(/^version=.*?; /, '')))))],
 };
 
+/** Copies text and says so on the button; without clipboard access it selects the text instead. */
+function copier(label, source) {
+  const button = el('button', {type: 'button', 'aria-live': 'polite'}, label);
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(source.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      getSelection().selectAllChildren(source);
+      button.textContent = 'Selected. Press Ctrl+C or Command+C';
+    }
+    setTimeout(() => { button.textContent = label; }, 2500);
+  });
+  return button;
+}
+
 function detail(item, view) {
-  document.title = item.title + ': tracked work';
-  const names = el('div', {class: 'stage-names', 'aria-hidden': 'true'}, stages.map(s => {
+  document.title = item.title + ': ' + look.name;
+  title.replaceChildren(el('p', {class: 'crumb'}, el('a', {href: '#'}, 'All work items')), el('h1', {}, item.title), el('p', {class: 'lead mono'}, item.id));
+  const names = el('div', {class: 'stage-names'}, stages.map(s => {
     const gate = gateOf[s] && item.events.filter(e => e.type === gateOf[s]).pop();
-    return el('span', {}, el('strong', {}, stageNames[s]), gate ? [el('br'), el('span', {class: 'quiet'}, gate.by + (item.approvals[gateOf[s].replace('approved-', '')] ? ' approved an earlier version' : ' approved'))] : '');
+    return el('span', {}, el('strong', {class: s === item.stage ? 'here' : null}, stageNames[s]), gate ? [el('br'), el('span', {class: 'quiet'}, gate.by + (item.approvals[gateOf[s].replace('approved-', '')] ? ' approved an earlier version' : ' approved'))] : '');
   }));
   const tone = item.blocked || (item.problems.length && item.stage !== 'cancelled') ? 'bad' : waiting(item) ? 'you' : 'agent';
+  const start = el('code', {}, 'work ' + item.id + ': ');
+  const counts = {changes: item.files.length, history: item.events.length};
   main.replaceChildren(...[
-    el('p', {class: 'small'}, el('a', {href: '#'}, 'All work items')),
-    el('h1', {}, item.title), el('p', {class: 'quiet mono'}, item.id),
-    el('div', {class: 'wide'}, track(item), names),
-    el('div', {class: 'next ' + tone}, (waiting(item) ? 'Waiting on ' + (data.items.some(i => i.owner !== item.owner) ? 'a person: ' : 'you: ') : item.stage === 'cancelled' ? 'Cancelled. ' : 'Next: ') + (item.stage === 'cancelled' ? '' : item.next.text),
-      item.problems.length ? el('ul', {}, item.problems.map(p => el('li', {}, p))) : ''),
+    el('div', {class: 'route'}, track(item), names),
+    el('div', {class: 'next ' + tone}, el('strong', {}, (waiting(item) ? (alone ? 'Needs you: ' : 'Needs attention: ') : item.stage === 'cancelled' ? 'Cancelled' : 'Next: ') + (item.stage === 'cancelled' ? '' : item.next.text)),
+      item.problems.length ? el('ul', {}, item.problems.map(p => el('li', {}, p))) : '',
+      waiting(item) ? el('div', {class: 'reply'}, el('span', {}, 'Answer your coding agent, starting with'), start, copier('Copy', start)) : ''),
     el('nav', {class: 'tabs', 'aria-label': 'Item sections'}, Object.entries(views).map(([key, [name]]) =>
-      el('a', {href: '#' + encodeURIComponent(item.id) + '/' + key, 'aria-current': key === view ? 'page' : null}, name))),
+      el('a', {href: '#' + encodeURIComponent(item.id) + '/' + key, 'aria-current': key === view ? 'page' : null}, name + (counts[key] ? ' (' + counts[key] + ')' : '')))),
     el('section', {'aria-label': views[view][0]}, views[view][1](item))]);
 }
+
+/* ---- The project's look ---- */
+const look = {...data.brand};
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const hex = parts => '#' + parts.map(p => Math.round(p).toString(16).padStart(2, '0')).join('');
+const light = color => rgb(color).map(p => (p /= 255) <= .04045 ? p / 12.92 : ((p + .055) / 1.055) ** 2.4).reduce((sum, p, i) => sum + p * [.2126, .7152, .0722][i], 0);
+const contrast = (a, b) => { const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x); return (hi + .05) / (lo + .05); };
+/** The nearest shade of a color, moving toward another, that is readable against a ground. */
+function readable(color, ground, toward) {
+  let out = color;
+  for (let step = 1; step <= 20 && contrast(out, ground) < 4.5; step++) out = hex(rgb(color).map((p, i) => p + (rgb(toward)[i] - p) * step / 20));
+  return out;
+}
+function paint(color) {
+  const root = document.documentElement.style;
+  const dark = contrast(color, '#ffffff') < 4.5 && contrast(color, '#14213d') >= 4.5;
+  root.setProperty('--brand', dark ? color : readable(color, '#ffffff', '#000000'));
+  root.setProperty('--on-brand', dark ? '#14213d' : '#ffffff');
+  root.setProperty('--accent-light', readable(color, '#ffffff', '#000000'));
+  root.setProperty('--accent-dark', readable(color, '#1b2640', '#ffffff'));
+}
+/** The strongest color in a logo, or nothing for a black, white or gray one. */
+function mainColor(image) {
+  const canvas = el('canvas', {width: 48, height: 48});
+  const context = canvas.getContext('2d', {willReadFrequently: true});
+  context.drawImage(image, 0, 0, 48, 48);
+  const pixels = context.getImageData(0, 0, 48, 48).data;
+  const hues = Array.from({length: 24}, () => [0, 0, 0, 0]);
+  for (let i = 0; i < pixels.length; i += 4) {
+    const [r, g, b, a] = pixels.slice(i, i + 4);
+    const max = Math.max(r, g, b), range = max - Math.min(r, g, b);
+    if (a < 128 || range < 48) continue;
+    const hue = max === r ? ((g - b) / range + 6) % 6 : max === g ? (b - r) / range + 2 : (r - g) / range + 4;
+    const slot = hues[Math.floor(hue * 4) % 24], weight = range / 255;
+    [r, g, b].forEach((p, k) => { slot[k] += p * weight; });
+    slot[3] += weight;
+  }
+  const best = hues.reduce((a, b) => b[3] > a[3] ? b : a);
+  return best[3] > 20 ? hex(best.slice(0, 3).map(p => p / best[3])) : '';
+}
+function wear() {
+  const root = document.documentElement.style;
+  for (const name of ['--brand', '--on-brand', '--accent-light', '--accent-dark', '--logo-ground']) root.removeProperty(name);
+  if (look.color) paint(look.color);
+  if (look.logoBackground) root.setProperty('--logo-ground', look.logoBackground);
+  const box = el('span', {class: 'logo'});
+  if (look.logo) {
+    const image = el('img', {alt: look.name + ' logo'});
+    image.addEventListener('load', () => {
+      image.classList.toggle('wide', image.naturalWidth > image.naturalHeight * 1.2);
+      const found = look.color ? '' : mainColor(image);
+      if (found) paint(found);
+    });
+    image.addEventListener('error', () => box.replaceChildren(look.name.slice(0, 1).toUpperCase()));
+    image.src = look.logo;
+    box.append(image);
+  } else box.append(look.name.slice(0, 1).toUpperCase());
+  document.getElementById('home').replaceChildren(box, el('span', {}, look.name));
+}
+
+/* Previews a look on this page and writes the command that saves it; the page itself saves nothing. */
+function customize() {
+  const dialog = document.getElementById('look');
+  const command = el('code', {});
+  const change = {};
+  const quote = text => '"' + text.replace(/["$`\\]/g, '') + '"';
+  const show = () => {
+    command.textContent = 'dart tool/work.dart customize' + Object.entries(change).map(([k, v]) => ' --' + k + ' ' + quote(v)).join('');
+    save.hidden = !Object.keys(change).length;
+    wear();
+  };
+  const name = el('input', {value: look.name});
+  name.addEventListener('input', () => { look.name = name.value.trim() || data.brand.name; change.name = name.value.trim(); show(); });
+  const color = el('input', {type: 'color', value: getComputedStyle(document.documentElement).getPropertyValue('--brand').trim()});
+  color.addEventListener('input', () => { look.color = change.color = color.value; show(); });
+  const auto = el('button', {type: 'button', class: 'plain'}, 'Take the color from the logo');
+  auto.addEventListener('click', () => { look.color = ''; change.color = 'auto'; show(); });
+  const file = el('input', {type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml'});
+  file.addEventListener('change', () => {
+    if (!file.files.length) return;
+    const reader = new FileReader();
+    reader.addEventListener('load', () => { look.logo = reader.result; change.logo = 'assets/' + file.files[0].name; show(); });
+    reader.readAsDataURL(file.files[0]);
+  });
+  const save = el('div', {hidden: ''}, el('p', {}, 'This is a preview. To keep it for everyone on the project, run this in the project folder or give it to your coding agent:'),
+    el('pre', {}, command), el('p', {class: 'small quiet'}, 'For a new logo, first put the image in the project and correct its path if it isn\'t in assets. To go back to your app icon, use --logo app.'), copier('Copy command', command));
+  const reset = el('button', {type: 'button', class: 'plain'}, 'Undo preview');
+  reset.addEventListener('click', () => { Object.assign(look, data.brand); wear(); dialog.close(); });
+  const close = el('button', {type: 'button', class: 'plain'}, 'Close');
+  close.addEventListener('click', () => dialog.close());
+  dialog.replaceChildren(el('h2', {id: 'look-title'}, 'Customize this dashboard'), el('form', {method: 'dialog'},
+    el('label', {}, 'Name', name), el('label', {}, 'Logo (PNG, SVG, JPEG, WebP or GIF, up to 1 MB)', file),
+    el('div', {class: 'ends', style: 'align-items: end'}, el('label', {}, 'Header color', color), auto), save, el('div', {class: 'ends'}, close, reset)));
+  dialog.showModal();
+}
+document.getElementById('customize').addEventListener('click', customize);
+addEventListener('keydown', e => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || document.querySelector('dialog[open]')) return;
+  const search = document.getElementById('search');
+  if (search) { e.preventDefault(); search.focus(); }
+});
 
 let shownItem = null;
 function route() {
@@ -361,8 +552,8 @@ function route() {
   if (shownItem !== null && shownItem !== now) { scrollTo(0, 0); main.focus({preventScroll: true}); }
   shownItem = now;
 }
-document.getElementById('home').textContent = data.project;
-document.getElementById('stamp').textContent = 'Read-only. Updated ' + when(data.generated) + (data.branch ? ' on ' + data.branch : '') + '.';
+wear();
+document.getElementById('stamp').textContent = 'Updated ' + when(data.generated) + (data.branch ? ' on ' + data.branch : '') + '.';
 addEventListener('hashchange', route);
 route();
 </script>

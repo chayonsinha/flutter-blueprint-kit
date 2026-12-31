@@ -135,7 +135,8 @@ Acceptance coverage and repository practices: UNRESOLVED.
 [WORKFLOW.md](WORKFLOW.md) governs how changes are requested, approved and recorded. Ask whether one person
 or a team works on the app, who may approve, and whether full-lane work needs a second approver. Ask which
 ticket system is used and whether it is connected here, and which models to use for low, mid and high
-work. Save the choices in `.project/work/settings.json`.
+work. Save the choices in `.project/work/settings.json`. Offer to give the dashboard the owner's logo and
+color; otherwise it uses the app icon.
 
 Owners/approvers, ticket system and model levels: UNRESOLVED.
 

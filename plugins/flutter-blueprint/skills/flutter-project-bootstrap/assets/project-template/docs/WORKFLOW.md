@@ -173,5 +173,10 @@ assistant reports them; never estimate them. Keep long logs and file contents ou
 - `dart tool/work.dart board --open` writes and opens the dashboard: who needs to act, every item by stage, and
   its documents, questions, proof, branch, commits, file changes and history. Run it after each stage change.
   It also shows items on other branches; run `git fetch` first to include teammates' latest work.
+- The dashboard uses the app's own icon and takes its header color from it. To change that for everyone:
+  `dart tool/work.dart customize --logo assets/logo.svg --color "#0a7d6b" --name "Acme"`. Use `--logo app` for the
+  app icon, `--logo none` for an initial, `--color auto` to follow the logo and `--logo-background` when a pale logo
+  disappears on white. The page's Customize button previews a look and writes this command. Only the header, tabs and
+  buttons take the color; stage and warning colors stay the same in every project.
 - The page contains code and plans, so treat the file like the repository itself.
 - Use `dart tool/work.dart set APP-12 blocked "<reason>"` when work can't continue, and an empty value to resume.

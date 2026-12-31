@@ -4,7 +4,7 @@ Write the fenced block below to `tool/work.dart` in the destination project, exa
 reformatting, the same line endings (LF) and one final newline. Before any edit, its SHA-256
 must be:
 
-`e9c1141315490ab82856b26798bfbc37391baae63971538518748fa312794d47`
+`dd3958e529d02462fe5489b25be550fb8f15649cac510ea167ce5ccb6a7aad29`
 
 When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 
@@ -16,6 +16,7 @@ When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 // the approved text has not changed since; it cannot prove who typed the command.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'work_board.dart';
 
@@ -31,6 +32,8 @@ Tracked work (docs/WORKFLOW.md)
   check [ID]                          fail when an item skipped an approval or a required record
   check ID --ready                    problems to fix before asking for approval
   board [--open]                      write .project/work/board.html
+  customize [--name TEXT] [--logo app|none|IMAGE] [--color auto|#RRGGBB] [--logo-background #RRGGBB]
+                                      how the dashboard looks, for everyone on the project
   help                                show this text
 
 Records the gates read:
@@ -112,6 +115,8 @@ void _run(List<String> args) {
       _set(_load(word(1, 'ID')), word(2, 'field'), word(3, 'value'), options);
     case 'check':
       options.containsKey('ready') ? _checkReady(_load(word(1, 'ID'))) : _check(words.length > 1 ? words[1] : null);
+    case 'customize':
+      _customize(options);
     case 'board':
       _board(open: options.containsKey('open'));
     default:
@@ -846,8 +851,9 @@ void _board({required bool open}) {
   _localItems(problems.add).forEach(offer);
   _branchItems().forEach(offer);
   final items = newest.values.toList()..sort((a, b) => b.updated.compareTo(a.updated));
+  _writeDefaults();
   final data = {
-    'project': _root.path.split(Platform.pathSeparator).last,
+    'brand': _brand(problems),
     'generated': _now(),
     'branch': _git(['branch', '--show-current']) ?? '',
     'items': [for (final item in items) item.toJson()],
@@ -855,7 +861,6 @@ void _board({required bool open}) {
   };
   // "<" is the only character that could end the script element; the page renders data as text only.
   final json = jsonEncode(data).replaceAll('<', r'\u003c');
-  _writeDefaults();
   final file = File('${_root.path}/$_workDir/board.html');
   file.writeAsStringSync(boardPage.replaceFirst('{}</script>', '$json</script>'));
   stdout.writeln('Wrote ${file.path} (${items.length} items)');
@@ -870,6 +875,147 @@ void _board({required bool open}) {
   } on ProcessException {
     stdout.writeln('Open the file in a browser.');
   }
+}
+
+// ---- Dashboard look ---------------------------------------------------------------------------
+
+const _maxLogo = 1000000;
+const _imageTypes = {
+  'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'webp': 'image/webp', //
+  'gif': 'image/gif', 'svg': 'image/svg+xml',
+};
+
+/// Flutter's own icons from `flutter create`: an app that still has them has no icon to show yet.
+const _stockIcons = {
+  '1cc28fb4ff389af8',
+  '25b98cf0ac669cff',
+  '31e6ae51786d7700',
+  '400a13aa612b751f',
+  '4853adaf7f5cb89c',
+  '6384c95103bb8634',
+  '68c772d4d3c240b7',
+  '840a17178429bbc7',
+  '8968fa8a28d92051',
+  '915b2fc280821f44',
+  '91defd01fe5f1ed9',
+  'a8370db32a1276a5',
+  'b5f69b2adbe5c123',
+  'bc538e3168e8b44d',
+  'be76cc467b4c6bf5',
+  'c5029d00d372771f',
+  'c66ae6241c1a8257',
+  'cdf892969adbe97f',
+  'efac8aedb0073461',
+  'f161bb28ecd4a328',
+  'f18d5a2d0757b377',
+  'f37a8700e3aaba48',
+  'ffd79c701992bc1f', //
+};
+
+void _customize(Map<String, String> options) {
+  final look = {
+    for (final (option, key) in const [
+      ('name', 'name'),
+      ('logo', 'logo'),
+      ('color', 'color'),
+      ('logo-background', 'logoBackground'),
+    ])
+      if (options[option] case final value?) key: _oneLine(value),
+  };
+  if (look.isEmpty) throw const _Problem('choose what to change: --name, --logo, --color or --logo-background');
+  if (look['logo'] case final logo? when !const {'app', 'none', ''}.contains(logo)) _image(logo);
+  for (final key in ['color', 'logoBackground']) {
+    if (look[key] case final color? when !const {'auto', ''}.contains(color)) look[key] = _color(color);
+  }
+  _writeDefaults();
+  final settings = _settings();
+  settings['dashboard'] = {..._look(settings), ...look};
+  File('${_root.path}/$_workDir/settings.json')
+      .writeAsStringSync('${const JsonEncoder.withIndent('  ').convert(settings)}\n');
+  _board(open: options.containsKey('open'));
+}
+
+Map<String, Object?> _look(Map<String, Object?> settings) => switch (settings['dashboard']) {
+  final Map<String, Object?> look => look,
+  _ => {},
+};
+
+/// The name, logo and color to show. A value that can't be used is reported and left out, so the
+/// dashboard still opens.
+Map<String, String> _brand(List<String> problems) {
+  final look = _look(_settings());
+  String text(String key) => switch (look[key]) {
+    final String value => _oneLine(value),
+    _ => '',
+  };
+  String usable(String Function() read) {
+    try {
+      return read();
+    } on _Problem catch (e) {
+      problems.add('$_workDir/settings.json, dashboard: ${e.message}');
+      return '';
+    }
+  }
+
+  final logo = text('logo'), color = text('color'), background = text('logoBackground');
+  return {
+    'name': text('name').isEmpty ? _appName() : text('name'),
+    'logo': usable(() => logo == 'none' ? '' : (logo.isEmpty || logo == 'app' ? _appIcon() : _image(logo))),
+    'color': usable(() => color.isEmpty || color == 'auto' ? '' : _color(color)),
+    'logoBackground': usable(() => background.isEmpty || background == 'auto' ? '' : _color(background)),
+  };
+}
+
+String _appName() {
+  final name = RegExp(r'^name:\s*(\w+)', multiLine: true).firstMatch(_read('${_root.path}/pubspec.yaml'))?.group(1);
+  final words = (name ?? _root.path.split(Platform.pathSeparator).last).replaceAll('_', ' ').trim();
+  return words.isEmpty ? 'Project' : words[0].toUpperCase() + words.substring(1);
+}
+
+String _color(String text) {
+  final digits = RegExp(r'^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$').firstMatch(text)?.group(1)!.toLowerCase();
+  if (digits == null) throw _Problem('"$text" is not a color such as #0a7d6b');
+  return '#${digits.length == 6 ? digits : digits.split('').map((d) => '$d$d').join()}';
+}
+
+/// An image inside the project as a data URL, so the page stays one file.
+String _image(String path) {
+  final type = _imageTypes[path.split('.').last.toLowerCase()];
+  if (type == null) throw _Problem('the logo must be one of ${_imageTypes.keys.join(', ')}: $path');
+  final file = File(File(path).isAbsolute ? path : '${_root.path}/$path');
+  if (!file.existsSync()) throw _Problem('the logo was not found: $path');
+  // Settings are shared through Git; they must not be able to copy a file from elsewhere into the page.
+  final root = _root.resolveSymbolicLinksSync() + Platform.pathSeparator;
+  if (!file.resolveSymbolicLinksSync().startsWith(root)) throw _Problem('keep the logo inside the project: $path');
+  if (file.lengthSync() > _maxLogo) throw _Problem('the logo is over 1 MB; use a smaller image: $path');
+  return 'data:$type;base64,${base64Encode(file.readAsBytesSync())}';
+}
+
+/// The app's launcher icon, or empty while the app still has Flutter's.
+String _appIcon() {
+  for (final folder in const [
+    'ios/Runner/Assets.xcassets/AppIcon.appiconset',
+    'web/icons',
+    'macos/Runner/Assets.xcassets/AppIcon.appiconset',
+    'android/app/src/main/res/mipmap-xxxhdpi',
+  ]) {
+    final dir = Directory('${_root.path}/$folder');
+    if (!dir.existsSync()) continue;
+    final sizes = <(int, String)>[];
+    for (final file in dir.listSync(followLinks: false).whereType<File>()) {
+      final name = file.uri.pathSegments.last;
+      final maskable = name.contains('maskable') || name.contains('foreground') || name.contains('background');
+      if (maskable || !name.endsWith('.png') || file.lengthSync() > _maxLogo) continue;
+      final bytes = file.readAsBytesSync();
+      if (bytes.length < 24 || _stockIcons.contains(_hashBytes(bytes))) continue;
+      sizes.add((ByteData.sublistView(bytes).getUint32(16), '$folder/$name'));
+    }
+    if (sizes.isEmpty) continue;
+    // Sharp at the size it is shown, without carrying the 1024-pixel store image.
+    sizes.sort((a, b) => a.$1.compareTo(b.$1));
+    return _image(sizes.firstWhere((s) => s.$1 >= 180, orElse: () => sizes.last).$2);
+  }
+  return '';
 }
 
 List<_Item> _localItems(void Function(String) problem) {
@@ -955,7 +1101,8 @@ const _defaultSettings = '''
   "models": {
     "claude-code": {"low": "haiku", "mid": "sonnet", "high": "opus"},
     "codex": {"low": "effort:low", "mid": "effort:medium", "high": "effort:high"}
-  }
+  },
+  "dashboard": {"name": "", "logo": "app", "color": "auto", "logoBackground": ""}
 }
 ''';
 
@@ -1008,9 +1155,11 @@ String? _mainBranch() {
 }
 
 /// FNV-1a over UTF-8: detects an edited document. It guards against drift, not a determined forger.
-String _hash(String text) {
+String _hash(String text) => _hashBytes(utf8.encode(text));
+
+String _hashBytes(List<int> bytes) {
   var high = 0xcbf29ce4, low = 0x84222325;
-  for (final byte in utf8.encode(text)) {
+  for (final byte in bytes) {
     low ^= byte;
     // 64-bit multiply by 0x100000001b3 in 32-bit halves, exact on every platform.
     final product = low * 0x1b3;
