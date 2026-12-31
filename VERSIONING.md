@@ -57,6 +57,10 @@ applicable without comparing project files; every other entry is assessed agains
    updated. Update both Codex skill folders together and verify their VERSION files match. A project
    pinned to a tag moves with `claude plugin marketplace add <git-url>#vX.Y.Z --scope project`, then
    `claude plugin update`; editing the pinned `ref` by hand does not update the install.
+6. Update the website when the release changes its content. `docs/index.html`, `docs/images/work-dashboard.png` and
+   `docs/images/work-item.png` are the master copies of https://chayonsinha.com/flutter-blueprint/. Edit them here only,
+   copy them unchanged into `flutter-blueprint/` in the portfolio repository, push, and run
+   `./scripts/ops/publish-system.sh` in its checkout on the web server. Then confirm the three live files match these.
 
 ## Existing projects
 
