@@ -14,6 +14,7 @@ No changes yet.
   Approvals are tied to the exact document text, so later edits need a new approval.
 - The dashboard leads with what needs you and carries your brand: the app icon by default, or your own logo, color
   and name through its Customize button or `dart tool/work.dart customize`. Text stays readable on any brand color.
+  Glass, ambient light and motion can be turned off.
 - The log names who acted, for example "Claude Code for Dana"; approvals keep the person's name and words. An
   owner may approve their own work unless a second approver is required.
 - Tried by agents in a throwaway app before release; seven findings fixed

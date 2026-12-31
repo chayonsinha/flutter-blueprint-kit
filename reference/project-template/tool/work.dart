@@ -21,7 +21,7 @@ Tracked work (docs/WORKFLOW.md)
   check [ID]                          fail when an item skipped an approval or a required record
   check ID --ready                    problems to fix before asking for approval
   board [--open]                      write .project/work/board.html
-  customize [--name TEXT] [--logo app|none|IMAGE] [--color auto|#RRGGBB] [--logo-background #RRGGBB]
+  customize [--name TEXT] [--logo app|none|IMAGE] [--color auto|#RRGGBB] [--logo-background #RRGGBB] [--effects on|off]
                                       how the dashboard looks, for everyone on the project
   help                                show this text
 
@@ -911,14 +911,18 @@ void _customize(Map<String, String> options) {
     ])
       if (options[option] case final value?) key: _oneLine(value),
   };
-  if (look.isEmpty) throw const _Problem('choose what to change: --name, --logo, --color or --logo-background');
+  final effects = options['effects'];
+  if (!const {null, 'on', 'off'}.contains(effects)) throw const _Problem('--effects must be on or off');
+  if (look.isEmpty && effects == null) {
+    throw const _Problem('choose what to change: --name, --logo, --color, --logo-background or --effects');
+  }
   if (look['logo'] case final logo? when !const {'app', 'none', ''}.contains(logo)) _image(logo);
   for (final key in ['color', 'logoBackground']) {
     if (look[key] case final color? when !const {'auto', ''}.contains(color)) look[key] = _color(color);
   }
   _writeDefaults();
   final settings = _settings();
-  settings['dashboard'] = {..._look(settings), ...look};
+  settings['dashboard'] = {..._look(settings), ...look, if (effects != null) 'effects': effects == 'on'};
   File('${_root.path}/$_workDir/settings.json')
       .writeAsStringSync('${const JsonEncoder.withIndent('  ').convert(settings)}\n');
   _board(open: options.containsKey('open'));
@@ -931,7 +935,7 @@ Map<String, Object?> _look(Map<String, Object?> settings) => switch (settings['d
 
 /// The name, logo and color to show. A value that can't be used is reported and left out, so the
 /// dashboard still opens.
-Map<String, String> _brand(List<String> problems) {
+Map<String, Object> _brand(List<String> problems) {
   final look = _look(_settings());
   String text(String key) => switch (look[key]) {
     final String value => _oneLine(value),
@@ -952,6 +956,7 @@ Map<String, String> _brand(List<String> problems) {
     'logo': usable(() => logo == 'none' ? '' : (logo.isEmpty || logo == 'app' ? _appIcon() : _image(logo))),
     'color': usable(() => color.isEmpty || color == 'auto' ? '' : _color(color)),
     'logoBackground': usable(() => background.isEmpty || background == 'auto' ? '' : _color(background)),
+    'effects': look['effects'] != false,
   };
 }
 
@@ -1091,7 +1096,7 @@ const _defaultSettings = '''
     "claude-code": {"low": "haiku", "mid": "sonnet", "high": "opus"},
     "codex": {"low": "effort:low", "mid": "effort:medium", "high": "effort:high"}
   },
-  "dashboard": {"name": "", "logo": "app", "color": "auto", "logoBackground": ""}
+  "dashboard": {"name": "", "logo": "app", "color": "auto", "logoBackground": "", "effects": true}
 }
 ''';
 
