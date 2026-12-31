@@ -16,8 +16,9 @@ Tracked work (docs/WORKFLOW.md)
   approve ID intent|plan|result --by NAME --quote "<their words>"
   move ID intent|plan|build|review|done|released|cancelled [--from BASE_BRANCH]
   log ID task|fix|change|test|proof|review|question|ticket|note "<text>" [--by NAME]
-  set ID owner|lane|title|ticket|ticket-url|branch|base|pr|merge|release|blocked "<value>"
+  set ID owner|lane|title|ticket|ticket-url|branch|base|pr|merge|delivery|release|blocked "<value>"
   check [ID]                          fail when an item skipped an approval or a required record
+  check ID --ready                    problems to fix before asking for approval
   board [--open]                      write .project/work/board.html
   help                                show this text
 
@@ -30,7 +31,18 @@ Records the gates read:
 const _stages = ['intent', 'plan', 'build', 'review', 'done', 'released'];
 const _logTypes = {'task', 'fix', 'change', 'test', 'proof', 'review', 'question', 'ticket', 'note'};
 const _settable = {
-  'owner', 'lane', 'title', 'ticket', 'ticket-url', 'branch', 'base', 'pr', 'merge', 'release', 'blocked', //
+  'owner',
+  'lane',
+  'title',
+  'ticket',
+  'ticket-url',
+  'branch',
+  'base',
+  'pr',
+  'merge',
+  'delivery',
+  'release',
+  'blocked', //
 };
 const _workDir = '.project/work';
 const _placeholder = 'TODO(work)';
@@ -58,8 +70,8 @@ void _run(List<String> args) {
   final options = <String, String>{};
   final words = <String>[];
   for (var i = 0; i < args.length; i++) {
-    if (args[i] == '--open') {
-      options['open'] = 'yes';
+    if (args[i] == '--open' || args[i] == '--ready') {
+      options[args[i].substring(2)] = 'yes';
     } else if (args[i].startsWith('--')) {
       if (i + 1 >= args.length) throw _Problem('${args[i]} needs a value');
       options[args[i].substring(2)] = args[++i];
@@ -88,7 +100,7 @@ void _run(List<String> args) {
     case 'set':
       _set(_load(word(1, 'ID')), word(2, 'field'), word(3, 'value'), options);
     case 'check':
-      _check(words.length > 1 ? words[1] : null);
+      options.containsKey('ready') ? _checkReady(_load(word(1, 'ID'))) : _check(words.length > 1 ? words[1] : null);
     case 'board':
       _board(open: options.containsKey('open'));
     default:
@@ -128,7 +140,7 @@ void _new(String title, Map<String, String> options) {
     for (final key in ['branch', 'base', 'head', 'pr', 'merge', 'release', 'blocked']) key: '',
   }, []);
   item.createDocs();
-  item.record('created', '$lane lane', by);
+  item.record('created', '$lane lane', null);
   item.save();
   stdout.writeln('Created $_workDir/$id (${item.lane} lane). Next: ${item.next.text}');
 }
@@ -223,6 +235,13 @@ void _status(String? id) {
       stdout.writeln(event.line);
     }
   }
+}
+
+/// Problems to fix before asking a person to approve, so the file they read is the one approved.
+void _checkReady(_Item item) {
+  final what = item.stage == 'intent' ? 'intent' : 'plan';
+  _stop('$what is not ready for approval', item.docProblems(what));
+  stdout.writeln('${item.id}: $what is ready to be approved');
 }
 
 void _check(String? id) {
@@ -343,7 +362,7 @@ class _Item {
   }
 
   void record(String type, String text, String? by) =>
-      events.add(_Event(_now(), type, _name(by ?? _gitUser()), _oneLine(text)));
+      events.add(_Event(_now(), type, _name(by ?? _actor()), _oneLine(text)));
 
   void save() {
     final header = [for (final MapEntry(:key, :value) in fields.entries) '$key: $value'.trimRight()];
@@ -511,7 +530,9 @@ class _Item {
         if (approvalProblem('result') != null) return (user: true, text: 'Test the result and confirm it');
         return (user: false, text: 'Close the item');
       case 'done':
+        final delivery = fields['delivery'] ?? '';
         if ((fields['pr'] ?? '').isEmpty && (fields['merge'] ?? '').isEmpty) {
+          if (delivery.isNotEmpty) return (user: false, text: 'Merge when wanted: $delivery');
           return (user: true, text: 'Choose: open a PR, merge, branch from this one, or leave it');
         }
         return (user: false, text: 'Record the release version when it ships');
@@ -539,6 +560,9 @@ class _Item {
     'intent': intent,
     'plan': plan,
     'next': {'user': next.user, 'text': next.text},
+    'approvals': {
+      for (final what in ['intent', 'plan', 'result']) what: approvalProblem(what),
+    },
     'problems': stage == 'cancelled' ? <String>[] : gates(stage),
     'requirements': [
       for (final r in requirements)
@@ -623,62 +647,84 @@ List<Map<String, Object?>> _changedFiles(String range, List<String> scope) {
 
 // ---- Documents --------------------------------------------------------------------------------
 
-List<_Requirement> _parseRequirements(String text) {
-  final found = <_Requirement>[];
-  for (final (line, inItem) in _listLines(text, RegExp(r'^- R\d+:'))) {
-    if (RegExp(r'^- (R\d+): *(.*)$').firstMatch(line) case final m?) {
-      found.add(_Requirement(m.group(1)!, m.group(2)!));
-    } else if (inItem && line.trim().startsWith('Proof:')) {
-      found.last.proof = _after(line);
-    }
-  }
-  return found;
-}
+List<_Requirement> _parseRequirements(String text) => [
+  for (final (head, parts) in _listItems(text, RegExp(r'^- (R\d+): *(.*)$'), const {'Proof'}))
+    _Requirement(head.group(1)!, parts['']!)..proof = parts['Proof'] ?? '',
+];
 
-List<_Question> _parseQuestions(String text) {
-  final found = <_Question>[];
-  for (final (line, inItem) in _listLines(text, RegExp(r'^- Q\d+\b'))) {
-    if (RegExp(r'^- (Q\d+)(?: \[(\w+)\])?: *(.*)$').firstMatch(line) case final m?) {
-      // An unlabeled question blocks: silence must not turn into a guess.
-      found.add(_Question(m.group(1)!, m.group(3)!, blocking: m.group(2) != 'default'));
-    } else if (inItem && found.isNotEmpty) {
-      if (line.trim().startsWith('Answer:')) found.last.answer = _after(line);
-      if (line.trim().startsWith('Default:')) found.last.fallback = _after(line);
-    }
-  }
-  return found;
-}
+List<_Question> _parseQuestions(String text) => [
+  for (final (head, parts) in _listItems(text, RegExp(r'^- (Q\d+)(?: \[(\w+)\])?: *(.*)$'), const {
+    'Answer',
+    'Default',
+  }))
+    // An unlabeled question blocks: silence must not turn into a guess.
+    _Question(head.group(1)!, parts['']!, blocking: head.group(2) != 'default')
+      ..answer = parts['Answer'] ?? ''
+      ..fallback = parts['Default'] ?? '',
+];
 
 List<_Task> _parseTasks(String text) {
   final found = <_Task>[];
-  var inTask = false;
+  var inTask = false, nested = false;
+  String? field;
   for (final line in const LineSplitter().convert(text)) {
     if (RegExp(r'^### (T\d+): *(.*)$').firstMatch(line) case final m?) {
       found.add(_Task(m.group(1)!, m.group(2)!));
       inTask = true;
+      field = null;
     } else if (line.startsWith('#')) {
       inTask = false;
     } else if (inTask) {
+      final text = line.trim();
       if (RegExp(r'^- (\w+): *(.*)$').firstMatch(line) case final m?) {
-        found.last.fields[m.group(1)!] = m.group(2)!.trim();
+        found.last.fields[field = m.group(1)!] = m.group(2)!.trim();
+        nested = m.group(2)!.trim().isEmpty;
+      } else if (text.isEmpty || !line.startsWith(' ')) {
+        field = null;
+      } else if (field != null) {
+        // Wrapped text belongs to the field. Nested points do only when the field itself is empty;
+        // otherwise they are details under a complete value.
+        final point = text.startsWith('- ');
+        if (point && !nested) {
+          field = null;
+        } else {
+          found.last.fields[field] = _join(found.last.fields[field]!, point ? text.substring(2) : text);
+        }
       }
     }
   }
   return found;
 }
 
-/// Lines with whether each belongs to the current list item started by [start].
-Iterable<(String, bool)> _listLines(String text, RegExp start) sync* {
-  var inItem = false;
+/// List items whose first line matches [start], with their text under '' and under each of [keys].
+/// Wrapped lines are joined. The last group of [start] is the item's own text.
+Iterable<(RegExpMatch, Map<String, String>)> _listItems(String text, RegExp start, Set<String> keys) sync* {
+  RegExpMatch? head;
+  var parts = <String, String>{};
+  String? key;
   for (final line in const LineSplitter().convert(text)) {
-    if (start.hasMatch(line)) {
-      inItem = true;
-    } else if (line.isNotEmpty && !line.startsWith(' ')) {
-      inItem = false;
+    if (start.firstMatch(line) case final m?) {
+      if (head != null) yield (head, parts);
+      head = m;
+      parts = {key = '': m.group(m.groupCount)!.trim()};
+    } else if (line.trim().isEmpty) {
+      key = null;
+    } else if (!line.startsWith(' ')) {
+      if (head != null) yield (head, parts);
+      head = null;
+    } else if (head != null) {
+      final found = keys.where((k) => line.trim().startsWith('$k:')).firstOrNull;
+      if (found != null) {
+        parts[key = found] = _after(line);
+      } else if (key != null) {
+        parts[key] = _join(parts[key]!, line.trim());
+      }
     }
-    yield (line, inItem);
   }
+  if (head != null) yield (head, parts);
 }
+
+String _join(String a, String b) => a.isEmpty ? b : '$a $b';
 
 String _after(String line) => line.substring(line.indexOf(':') + 1).trim();
 
@@ -967,6 +1013,15 @@ String _lf(String text) => text.replaceAll('\r\n', '\n');
 String _oneLine(String text) => text.replaceAll(RegExp(r'\s+'), ' ').trim();
 String _name(String text) => _oneLine(text.replaceAll('|', ' '));
 String _now() => '${DateTime.now().toUtc().toIso8601String().split('.').first}Z';
+
+/// Who is running the tool. An assistant working for a person is named as such, so the history shows
+/// what the person did and what was done for them. Other assistants set WORK_ACTOR.
+String _actor() {
+  final set = Platform.environment['WORK_ACTOR'] ?? '';
+  final assistant = set.isNotEmpty ? set : (Platform.environment['CLAUDECODE'] == '1' ? 'Claude Code' : '');
+  return assistant.isEmpty ? _gitUser() : '$assistant for ${_gitUser()}';
+}
+
 String _gitUser() => _git(['config', 'user.name']) ?? 'unknown';
 
 void _requireLane(String lane) {

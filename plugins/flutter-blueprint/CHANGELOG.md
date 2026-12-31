@@ -12,6 +12,10 @@ No changes yet.
 - `tool/work.dart` creates and checks work items and writes a read-only dashboard with documents, approvals,
   branch, commits and file changes, including items on other branches. It needs only Dart and Git.
   Approvals are tied to the exact document text, so later edits need a new approval.
+- The log names who acted, for example "Claude Code for Dana"; approvals keep the person's name and words. An
+  owner may approve their own work unless a second approver is required.
+- Tried by agents in a throwaway app before release; seven findings fixed
+  ([record](https://github.com/chayonsinha/flutter-blueprint-kit/blob/main/research/FIELD_TEST_2026-12-31_TRACKED_WORK.md)).
 - Low, mid and high model levels per assistant in `.project/work/settings.json`, and an optional second approver.
 - The optional GitHub Actions workflow runs `dart tool/work.dart check`. Merge it only together with `tool/`.
 - Reference code can be extracted with one command instead of being retyped.

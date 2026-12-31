@@ -280,6 +280,7 @@ const views = {
     fact('Branch', item.branch && el('span', {class: 'mono'}, item.branch));
     fact('Started from', item.base && el('span', {class: 'mono'}, item.base.slice(0, 12)));
     fact('Pull request', item.pr && web(item.pr));
+    fact('Branch decision', item.delivery);
     fact('Merged as', item.merge && el('span', {class: 'mono'}, item.merge));
     fact('Release', item.release);
     fact('Work files read from', item.source || 'this folder');
@@ -326,7 +327,7 @@ function detail(item, view) {
   document.title = item.title + ': tracked work';
   const names = el('div', {class: 'stage-names', 'aria-hidden': 'true'}, stages.map(s => {
     const gate = gateOf[s] && item.events.filter(e => e.type === gateOf[s]).pop();
-    return el('span', {}, el('strong', {}, stageNames[s]), gate ? [el('br'), el('span', {class: 'quiet'}, gate.by + ' approved')] : '');
+    return el('span', {}, el('strong', {}, stageNames[s]), gate ? [el('br'), el('span', {class: 'quiet'}, gate.by + (item.approvals[gateOf[s].replace('approved-', '')] ? ' approved an earlier version' : ' approved'))] : '');
   }));
   const tone = item.blocked || (item.problems.length && item.stage !== 'cancelled') ? 'bad' : waiting(item) ? 'you' : 'agent';
   main.replaceChildren(...[

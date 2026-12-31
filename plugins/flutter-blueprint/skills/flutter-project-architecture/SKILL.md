@@ -67,7 +67,9 @@ a diff, prior PLAN or approval verdict.
 
 When the project has docs/WORKFLOW.md, an item in `.project/work/` holds its approved intent and plan. A PLAN
 request fills that item's plan.md through the caller; a REVIEW compares the diff with its approved intent and
-plan, and treats work that skipped an approval as Blocking. Reviewers never record approvals.
+plan, and treats work that skipped an approval as Blocking. Review every commit on the work
+branch since its base plus uncommitted changes. A check the plan leaves to the owner is Missing verification,
+not a finding. Reviewers never record approvals.
 
 ## PLAN — before code edits
 

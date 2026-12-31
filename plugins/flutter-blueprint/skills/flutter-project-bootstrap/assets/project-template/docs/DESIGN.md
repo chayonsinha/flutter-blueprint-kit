@@ -93,7 +93,7 @@ Rules at risk: <core rules that need care or don't apply, with a reason>
 Review the rendered screen where possible, or say the check came from source only. For each core rule
 that the change touches:
 
-- **Blocking or Should fix:** users can't finish, misread something important, lose input, trigger
+- **Blocking or Should fix:** users can't finish, misread something important, lose input or keyboard focus, trigger
   a destructive action by accident, or can't use the screen with selected accessibility needs; or the
   change breaks a recorded design decision or lacks a required state.
 - **Nit:** the screen works but could be clearer. Taste alone is not a finding.

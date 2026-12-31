@@ -38,7 +38,7 @@ release without their yes for that action.
 ## Architecture plan and review
 
 Every code change requires the project architect twice: PLAN before edits, REVIEW after edits and
-before completion or commit. Use `flutter-project-architecture` with
+before completion; without a work item, also before commit. Use `flutter-project-architecture` with
 `.claude/agents/project-architect.md`; if the companion skill is unavailable, use the complete
 bundled architect prompt directly and record the missing installation. Ask the user about open
 product/security questions in the plan.
