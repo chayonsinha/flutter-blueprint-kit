@@ -4,7 +4,7 @@ Write the fenced block below to `test/architecture/layer_rules_test.dart` in the
 reformatting, the same line endings (LF) and one final newline. Before any edit, its SHA-256
 must be:
 
-`627b7e1cce26fcf06fe164b3ddfe296ad8fa7f313c5cc5fe8ffb2c7770751f39`
+`def95beae0579d631a541e2a2b2c166fbce2fa3a90fbd0c1fd2cb1a7c62ba396`
 
 When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 
@@ -12,7 +12,8 @@ When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 // Enforces the dependency direction in docs/FLUTTER_BLUEPRINT.md on every `flutter test` run.
 //
 // Edit the rule table when the architecture deliberately changes (record an ADR and update
-// FLUTTER_BLUEPRINT.md in the same change). Do not add exemptions to make a violation pass.
+// FLUTTER_BLUEPRINT.md in the same change). Never loosen a rule to make a violation pass; violations an
+// adopted app already had go in [_datedExceptions].
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -20,20 +21,34 @@ import 'package:flutter_test/flutter_test.dart';
 /// Files allowed to import every layer: the entry point and the composition root.
 const _compositionRoots = ['lib/main.dart', 'lib/logic/providers/'];
 
+/// Violations that existed when an app adopted this test, each accepted by an ADR on a date. New code never
+/// goes here, and an entry whose violation is gone fails the test, so the list only shrinks.
+///
+/// The key is the reported violation without its reason; copy it from the failing test:
+/// `'lib/presentation/a_page/a_page.dart imports lib/data/repositories/a.dart': 'ADR-0001, 2026-01-31'`
+const _datedExceptions = <String, String>{};
+
 const _importRules = [
   _ImportRule(
     from: 'lib/presentation/',
-    forbidden: ['lib/data/repositories/', 'lib/data/hive/', 'lib/logic/repositories/', 'lib/logic/services/'],
-    reason: 'widgets call BLoC/Cubit methods and events, never repositories or services',
+    forbidden: [
+      'lib/data/repositories/',
+      'lib/data/services/',
+      'lib/data/hive/',
+      'lib/logic/repositories/',
+      'lib/logic/services/',
+      ..._firebasePackages,
+    ],
+    reason: 'widgets call BLoC/Cubit methods and events, never repositories, services or backend SDKs',
   ),
   _ImportRule(
     from: 'lib/logic/',
-    forbidden: ['lib/presentation/', 'lib/router/'],
-    reason: 'logic does not depend on UI or navigation',
+    forbidden: ['lib/presentation/', 'lib/router/', ..._firebasePackages],
+    reason: 'logic does not depend on UI, navigation or backend SDKs',
   ),
   _ImportRule(
     from: 'lib/data/',
-    forbidden: ['lib/logic/blocs/', 'lib/logic/cubits/', 'lib/logic/services/', 'lib/presentation/', 'lib/router/'],
+    forbidden: [..._stateFolders, 'lib/logic/services/', 'lib/presentation/', 'lib/router/'],
     reason: 'data implements repository contracts; it never reaches up into state or UI',
   ),
   _ImportRule(
@@ -43,10 +58,16 @@ const _importRules = [
   ),
   _ImportRule(
     from: 'lib/utils/',
-    forbidden: ['lib/presentation/', 'lib/logic/blocs/', 'lib/logic/cubits/', 'lib/data/repositories/'],
+    forbidden: ['lib/presentation/', ..._stateFolders, 'lib/data/repositories/'],
     reason: 'utilities are leaf helpers',
   ),
 ];
+
+/// Adopted apps may keep singular folder names.
+const _stateFolders = ['lib/logic/blocs/', 'lib/logic/cubits/', 'lib/logic/bloc/', 'lib/logic/cubit/'];
+
+/// Import prefixes: every FlutterFire package is `firebase_*` except these two.
+const _firebasePackages = ['package:firebase_', 'package:cloud_firestore/', 'package:cloud_functions/'];
 
 const _forbiddenPackages = {'get_it': 'use constructor injection through AppProviderSetup, not a service locator'};
 
@@ -65,42 +86,66 @@ void main() {
       ? Directory('${root.path}/lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))
       : const <File>[];
 
-  test('lib/ imports follow the layer dependency direction', () {
-    final violations = <String>[];
-    for (final file in files) {
-      final path = _relative(root, file.uri);
-      if (_compositionRoots.any(path.startsWith)) continue;
-      for (final target in _imports(file.readAsStringSync())) {
-        final resolved = _resolve(target, file.uri, root, packageName);
-        if (resolved == null) {
-          final package = target.startsWith('package:') ? target.substring(8).split('/').first : null;
-          final reason = _forbiddenPackages[package];
-          if (reason != null) violations.add('$path imports $target: $reason');
-          continue;
-        }
-        for (final rule in _importRules) {
-          if (!path.startsWith(rule.from)) continue;
-          for (final banned in rule.forbidden) {
-            if (resolved.startsWith(banned)) violations.add('$path imports $resolved: ${rule.reason}');
-          }
-        }
-      }
-    }
-    expect(violations, isEmpty, reason: violations.join('\n'));
-  });
+  final imports = _importViolations(files, root, packageName);
+  final lookups = _contextViolations(files, root);
 
-  test('logic classes do not use BuildContext or context lookups', () {
-    final violations = <String>[];
-    for (final file in files) {
-      final path = _relative(root, file.uri);
-      if (!path.startsWith('lib/logic/') || _compositionRoots.any(path.startsWith)) continue;
-      final code = _withoutComments(file.readAsStringSync());
-      for (final MapEntry(key: pattern, value: reason) in _logicCodePatterns.entries) {
-        if (pattern.hasMatch(code)) violations.add('$path: $reason');
+  test('lib/ imports follow the layer dependency direction', () => _expectNone(imports));
+
+  test('logic classes do not use BuildContext or context lookups', () => _expectNone(lookups));
+
+  test('dated exceptions name an ADR and still match a violation', () {
+    final problems = [
+      for (final MapEntry(:key, :value) in _datedExceptions.entries) ...[
+        if (!RegExp(r'^ADR-\d{4}, \d{4}-\d{2}-\d{2}$').hasMatch(value))
+          '$key: write the exception as "ADR-0001, 2026-01-31", not "$value"',
+        if (!imports.containsKey(key) && !lookups.containsKey(key)) '$key: no longer needed, remove it',
+      ],
+    ];
+    expect(problems, isEmpty, reason: problems.join('\n'));
+  });
+}
+
+/// Violations keyed as [_datedExceptions] lists them; the value is the full message.
+Map<String, String> _importViolations(Iterable<File> files, Directory root, String packageName) {
+  final violations = <String, String>{};
+  for (final file in files) {
+    final path = _relative(root, file.uri);
+    if (_compositionRoots.any(path.startsWith)) continue;
+    for (final target in _imports(file.readAsStringSync())) {
+      final imported = _resolve(target, file.uri, root, packageName) ?? target;
+      final key = '$path imports $imported';
+      final package = imported.startsWith('package:') ? imported.substring(8).split('/').first : null;
+      final packageReason = _forbiddenPackages[package];
+      if (packageReason != null) violations[key] = '$key: $packageReason';
+      for (final rule in _importRules) {
+        if (path.startsWith(rule.from) && rule.forbidden.any(imported.startsWith)) {
+          violations[key] = '$key: ${rule.reason}';
+        }
       }
     }
-    expect(violations, isEmpty, reason: violations.join('\n'));
-  });
+  }
+  return violations;
+}
+
+Map<String, String> _contextViolations(Iterable<File> files, Directory root) {
+  final violations = <String, String>{};
+  for (final file in files) {
+    final path = _relative(root, file.uri);
+    if (!path.startsWith('lib/logic/') || _compositionRoots.any(path.startsWith)) continue;
+    final code = _withoutComments(file.readAsStringSync());
+    for (final MapEntry(key: pattern, value: reason) in _logicCodePatterns.entries) {
+      if (pattern.hasMatch(code)) violations['$path: $reason'] = '$path: $reason';
+    }
+  }
+  return violations;
+}
+
+void _expectNone(Map<String, String> violations) {
+  final open = [
+    for (final MapEntry(:key, value: message) in violations.entries)
+      if (!_datedExceptions.containsKey(key)) message,
+  ];
+  expect(open, isEmpty, reason: open.join('\n'));
 }
 
 class _ImportRule {

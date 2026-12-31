@@ -16,9 +16,9 @@ in Codex to print the [guide](COMMANDS.md). Append `save` to keep it in
   code (Result, Failure, BaseRepository, provider setup, a layer-rules test), optional GitHub Actions
   CI and an Android/iOS release script, each written out and checked against its SHA-256.
 - **`flutter-project-architecture` skill:** architecture plans, diff reviews and current app UI audits.
-  Ask “Audit my existing screens against the six optional design principles.” The audit checks
-  visual hierarchy, an 8-point grid, type scale, full-bleed heroes, layered glass and ambient
-  light without editing the app.
+  UI work follows twelve core UI rules, including hierarchy, consistency, accessibility, screen sizes,
+  feedback and copy. Ask “Audit my existing screens against the core UI rules.” The audit never
+  edits the app.
 - **`flutter-blueprint-architect` agent:** read-only planning and review.
 - **Codex:** Select `$flutter-blueprint:flutter-project-architecture` and request `plan`, `feature`,
   `verify`, `review` or `upgrade`. With approval bootstrap can add a read-only architect prompt

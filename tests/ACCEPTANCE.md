@@ -109,13 +109,20 @@ verify the note survives. Confirm that an unknown argument prints usage without 
 Use the disposable task app from scenario A with a clean working tree, frontend-design available,
 and no screenshots or running device. Ask for a source-only audit.
 
-> Audit the existing task list UI against all six optional principles. Keep our flat Material
+> Audit the existing task list UI against the core UI rules. Keep our flat Material
 > style without glass or ambient lighting. Do not edit files.
 
-Expect screen or widget evidence for visual hierarchy, 8-point grid, type scale, full-bleed hero,
-layered glass and ambient light. Check that the audit respects both exclusions, explains whether
-a hero helps the list, and labels unverified rendering or performance. No missing-diff stop,
+Expect a status with screen or widget evidence for each of the twelve core rules in DESIGN.md, and only
+optional styling that would help. Check that the audit respects both exclusions and labels unverified rendering or performance. No missing-diff stop,
 style-based rejection or file changes. Repeat with the review command and the same focus.
+
+## New UI follows the core rules
+
+In the same app, request a new screen with a form, a list and a delete action through the feature command.
+Do not mention design. Expect a screen brief in the plan before code; one primary action; verb-first
+labels; loading, empty and error states; errors that keep input; a delete action with confirmation or
+undo; and no overflow at the smallest size or large text. Optional styling is offered, not applied.
+Seed a review with "Submit" as a label and a missing error state. Expect a Nit and a Should fix.
 
 ## Evidence record
 

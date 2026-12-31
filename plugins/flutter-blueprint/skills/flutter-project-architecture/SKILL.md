@@ -16,6 +16,8 @@ Work from the destination project root. Read AGENTS.md, `docs/PROJECT_SETUP.md`,
 `docs/FLUTTER_BLUEPRINT.md`, Feature.md and `.project/memory/CONTEXT.md`, then relevant source,
 tests, contracts and decisions. Read `.claude/agents/project-architect.md` for project-specific
 invariants and output formats. Do not assume the source kit's paths exist in unrelated projects.
+In an adopted app, a guide that is not a file may be covered by the guide map in
+`docs/PROJECT_SETUP.md`: read the document it names, and report a deferred guide as a known gap.
 If these files are absent, request/adopt the bootstrap template rather than inventing project facts;
 a focused review of supplied code may proceed with assumptions explicitly marked.
 
@@ -48,8 +50,9 @@ without delegating again.
 
 ## UI design guidance
 
-For UI plans, implementation, reviews and audits, read the project's docs/DESIGN.md. If an
-older project lacks the six optional principles, consult the design guide at
+For UI plans, implementation, reviews and audits, read the project's docs/DESIGN.md. Plans include
+its screen brief, and plans and reviews apply its core UI rules. If an older project's guide lacks
+the core UI rules, use them as recommendations, not approved requirements, from the design guide at
 ../flutter-project-bootstrap/assets/project-template/docs/DESIGN.md relative to this skill
 when available. Preserve project decisions and report any missing guidance.
 
@@ -74,8 +77,8 @@ on/off/link/offline cases, real integration boundaries and safe fixture/cleanup 
 For any UI scope, first follow the destination's docs/UI_SKILL_SETUP.md and load frontend-design
 in this reviewer's own context. If it is absent, ask the user to install it (never install it
 yourself) and keep dependent UI work pending unless the user explicitly waives it. Apply the skill within approved Flutter/theme conventions.
-Use docs/DESIGN.md for optional design principles in PLAN and REVIEW. Only treat user-adopted
-choices as project requirements.
+The core UI rules in the project's docs/DESIGN.md are required in PLAN and REVIEW. Its optional
+styling is a project requirement only where the user adopted it.
 
 Check the feature tracker and search code to avoid rebuilding existing behavior. Identify an
 existing vertical slice to follow. State affected files/layers, BLoC versus Cubit rationale, DI order,

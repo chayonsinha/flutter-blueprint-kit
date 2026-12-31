@@ -4,6 +4,40 @@
 
 No changes yet.
 
+## 0.9.0 — 2026-12-31
+
+Field test 3 adopted the kit into a live app
+([record](https://github.com/chayonsinha/flutter-blueprint-kit/blob/main/research/FIELD_TEST_2026-12-30_ADOPTION.md)):
+
+- Fix `build.sh` exiting 0 on macOS's Bash 3.2 when the script stopped on an unset variable. It now
+  fails unless it reached its last line. Projects using the reference script should merge the
+  `finished`/`on_exit` change and the new crash scenario in `tests/scripts/build_sh_test.sh`.
+- The layer rule test has a `_datedExceptions` list for violations an app already had at adoption. Each
+  entry names one violation, its ADR and date; new violations still fail and fixed ones must be removed.
+- The layer rule test also rejects Firebase packages in `lib/presentation/` and `lib/logic/` (except
+  `lib/logic/providers/`), `lib/data/services/` in `lib/presentation/`, and covers `lib/logic/bloc/` and
+  `lib/logic/cubit/`. Migration: merging it can fail existing code. Fix the reported imports, or list
+  them as dated exceptions under an ADR.
+- Adopted apps can map kit guides to their own documents with a guide map in docs/PROJECT_SETUP.md
+  instead of copying every guide. Optional for existing projects; see docs/ADOPTION_AUDIT.md.
+- Kit only: Plan, feature, verify, review, upgrade and the architect use the guide map. Verify identifies
+  a project by docs/PROJECT_SETUP.md and docs/FLUTTER_BLUEPRINT.md, no longer docs/TESTING.md.
+
+UI design:
+
+- UI design guidance now lives in one place, docs/DESIGN.md: a design decisions table, twelve core UI
+  rules, optional styling, a screen brief, review severity and the audit. The core rules (hierarchy,
+  progressive disclosure, consistency, contrast, accessibility, proximity, alignment, screen sizes,
+  feedback, familiar patterns, copy and shortcuts) are adapted from Figma's UI design principles guide
+  to Flutter, with Android and iOS target sizes.
+- Changed requirement: UI plans include a screen brief, and reviews apply the core rules. The former six
+  principles were all optional. Hierarchy and type scale are now core; the 8-point grid, full-bleed
+  hero, layered glass and ambient light stay optional, joined by the 60-30-10 color balance.
+- Migration: merge the new DESIGN.md sections and keep the project's recorded decisions. Also merge the UI
+  lines in AGENTS.md, the project architect, UI_SKILL_SETUP.md, ACCESSIBILITY.md, FLUTTER_BLUEPRINT.md
+  and TESTING.md. Existing screens need no redesign; the rules apply to new and changed UI.
+- Kit only: Plan, feature, review and ui-check use the brief and core rules.
+
 ## 0.8.1 — 2026-12-30
 
 - Dart MCP guidance: read-only work keeps `applyFixes` off in `analyze_files`, and an empty

@@ -14,7 +14,9 @@ Respect project settings. Use CLI or source evidence when MCP is unavailable.
 Use available `analyze_files` and focused `run_tests` for supplemental diagnostics when useful.
 Record these separately. Always run the required CLI checks below even if MCP reports success.
 
-1. Confirm this is a blueprint project (`docs/TESTING.md` exists); otherwise say so and stop.
+1. Confirm this is a blueprint project (`docs/PROJECT_SETUP.md` and `docs/FLUTTER_BLUEPRINT.md` exist);
+   otherwise say so and stop.
+   When a guide named below is not a file, use the guide map in `docs/PROJECT_SETUP.md`, if it has one.
 2. Run from the project root with the project's pinned toolchain, and capture each exit status:
    - `dart format --output=none --set-exit-if-changed` on the changed Dart files
      (from `git status --porcelain`); do not reformat the whole tree.

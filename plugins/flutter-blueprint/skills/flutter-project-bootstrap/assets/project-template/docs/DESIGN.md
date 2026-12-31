@@ -1,45 +1,108 @@
 # Project design system
 
+Everything that decides how the app looks and behaves on screen starts here:
+
+| Question | Where |
+| --- | --- |
+| What does this app look like? | [Design decisions](#design-decisions) |
+| What must every screen do well? | [Core UI rules](#core-ui-rules) |
+| Which styling choices are open? | [Optional styling](#optional-styling) |
+| How is a screen planned, built and reviewed? | [Screen brief](#screen-brief), [Review](#review) |
+| How are existing screens assessed? | [Current app UI audit](#current-app-ui-audit) |
+| How is accessibility tested? | [ACCESSIBILITY.md](ACCESSIBILITY.md) |
+| Languages, RTL and long text | [LOCALIZATION.md](LOCALIZATION.md) |
+| Frame timing and image budgets | [PERFORMANCE_COST.md](PERFORMANCE_COST.md) |
+| Loading the frontend-design skill | [UI_SKILL_SETUP.md](UI_SKILL_SETUP.md) |
+
+Order of authority: accessibility and safety, then the approved decisions below, the core rules,
+frontend-design guidance and last optional styling. Translate web or CSS advice into Flutter widgets.
+
+## Design decisions
+
 Status: interview required. Choose this app's identity; no source application's theme is inherited.
+Record each approved choice with its date. Keep the existing style while a choice is undecided.
 
-Record approved visual references, typography/assets/licenses, ColorScheme, light/dark/high-contrast
-requirements, semantic ThemeExtensions, spacing/radius/type scale, breakpoints, content widths,
-component styles, icon system, motion durations/curves and reduced-motion behavior.
+| Decision | Choice |
+| --- | --- |
+| Visual references, brand, imagery and icon system | UNRESOLVED |
+| Color roles; light, dark and high-contrast themes | UNRESOLVED |
+| Typefaces, licenses and type scale | UNRESOLVED |
+| Spacing scale, one radius system, elevation | UNRESOLVED |
+| Breakpoints, content widths and navigation at each size | UNRESOLVED |
+| Button, field, card, dialog and message styles | UNRESOLVED |
+| Voice and wording for buttons, errors and empty states | UNRESOLVED |
+| Motion durations, curves and reduced-motion behavior | UNRESOLVED |
+| Optional styling adopted, adapted or skipped | UNRESOLVED |
 
-Use theme/app_theme.dart and focused theme files as the source of UI tokens. Pick one radius and
-spacing system. Local fonts/assets are optional project decisions, not copied brand requirements.
-Shared widget styles belong in component themes or reusable widgets, not repeated inline literals.
+`theme/app_theme.dart` and focused theme files are the source of UI tokens. Use `ColorScheme` and
+`TextTheme` roles, and semantic `ThemeExtension`s for the rest. Shared styles belong in component themes
+or reusable widgets, not repeated inline literals. Feature pages own local widgets; shared components
+live in shared widgets.
 
-Layout decisions use available constraints through LayoutBuilder and centralized responsive helpers.
-Test compact, medium and expanded layouts for selected platforms; include text scaling, keyboard
-focus, accessible labels, non-color state indicators and reduced motion. Support touch/mouse/keyboard
-as appropriate. Feature pages own local widgets; genuinely shared components live in shared widgets.
+## Core UI rules
 
-Frontend-design is required before UI planning, coding and review. Follow
-[UI_SKILL_SETUP.md](UI_SKILL_SETUP.md) to check and load it for the active runtime, asking the user before any install.
-This document and theme tokens govern approved identity; translate skill guidance into Flutter.
-If installation is blocked, continue non-UI work and report the exact installation action needed.
-Use [ACCESSIBILITY.md](ACCESSIBILITY.md) for UI acceptance and [LOCALIZATION.md](LOCALIZATION.md)
-for selected regional/RTL behavior. Validate material UI changes against agreed
-[performance budgets](PERFORMANCE_COST.md); visual polish does not waive these requirements.
+Apply these to every new or changed screen. They say what a screen must achieve, not how it should be
+styled, so they fit any visual identity. A rule that doesn't apply to a screen needs a short reason.
 
-## Optional design principles
+| # | Rule | Check | In Flutter |
+| --- | --- | --- | --- |
+| 1 | **Hierarchy** | What users care about most is seen first. Each screen or section has one primary action. Title, body and label are easy to tell apart. | Use `TextTheme` roles, spacing and one filled button; give secondary actions outlined or text buttons. |
+| 2 | **Progressive disclosure** | Show what the current step needs and keep the rest one clear tap away. Never hide required information, costs or consequences. Multi-step flows show where the user is and what remains, and going back keeps entries. | Use steps with progress, expandable sections or a detail page. Keep the flow's draft in its BLoC/Cubit. |
+| 3 | **Consistency** | The same thing looks, reads and behaves the same everywhere. A deviation has a reason. | Reuse theme tokens and shared widgets. Extend an existing component before adding a similar one. |
+| 4 | **Contrast and emphasis** | Strong contrast is saved for what matters. Destructive actions use the error role and name the action, are easy to tell from the safe choice, and offer undo or confirmation. | Use `ColorScheme` role pairs such as `error`/`onError`. Pair color with text or an icon. |
+| 5 | **Accessibility** | Text contrast is at least 4.5:1, or 3:1 for large text and meaningful controls or icons. Everything has a label, a logical focus order and works at large text sizes. | Targets are at least 48×48 dp on Android and 44×44 pt on iOS; WCAG 2.2's 24×24 CSS px is only the web minimum. Test per [ACCESSIBILITY.md](ACCESSIBILITY.md). |
+| 6 | **Proximity** | Related items sit together and unrelated ones apart. A destructive or exit action isn't next to a frequent one. | Use smaller gaps inside a group than between groups. Prefer whitespace to extra dividers and boxes. |
+| 7 | **Alignment and spacing** | Content shares the same edges, and gaps follow one scale. Nothing is cramped on one side and empty on the other. | Use spacing tokens and shared page insets, with directional padding for RTL. Let content set the size; avoid fixed heights around text. |
+| 8 | **Every screen size** | The main task works on the smallest supported window. More space adds useful detail instead of stretching. | Decide from `LayoutBuilder` constraints and shared breakpoints, not device names. Limit reading width. Respect `SafeArea`, the keyboard and rotation. |
+| 9 | **Feedback and states** | Every action responds at once, then shows progress and its result. Loading, empty, error and offline states are designed. Errors say what happened and what to do next, and keep the user's input. | Expose states from the BLoC/Cubit. Disable or guard repeat submissions. Announce important changes to screen readers. |
+| 10 | **Familiar patterns** | Navigation, search, forms and gestures work as people expect on that platform. An unusual pattern earns its learning cost. | Start with Material or Cupertino components and the platform's back behavior. Give a hidden gesture a visible alternative. |
+| 11 | **Clear copy** | Buttons start with a verb and name the result: "Create account", not "Submit". Labels are short. Hints appear before the mistake, not only after it. | Keep field labels visible while typing. Externalize text when localization is selected. |
+| 12 | **Shortcuts** | Frequent tasks take few steps. Experts get a faster route without hiding the normal one. | Use sensible defaults, recent items and autofill; on desktop and web add `Shortcuts`/`Actions` for repeated commands. |
 
-Use these six prompts with frontend-design when planning, building or reviewing UI. Start with
-the screen's primary task and the app's approved identity. Reuse established choices. When a
-proposal changes the design language, show where it helps and ask the user which changes to
-adopt, adapt or skip. Keep the existing style while undecided. Record confirmed project-wide
-choices here and express them through shared theme tokens. Skipping a principle is never a
-review failure. Accessibility and performance requirements still apply.
+## Optional styling
 
-| Principle | What to look for | Flutter approach when useful |
+These are style choices. Offer one only when it helps the screen's task, show the user where, and ask
+whether to adopt, adapt or skip it. Skipping is never a review finding. Record app-wide choices above.
+
+| Option | When it helps | Flutter approach |
 | --- | --- | --- |
-| Visual hierarchy | Can users quickly find the main content and primary action? | Group related items with whitespace and give secondary actions less emphasis. Keep reading and focus order logical. |
-| 8-point grid | Do gaps and insets follow a predictable rhythm? | Use shared spacing tokens such as 8, 16, 24 and 32 logical pixels. Allow 4 for tight pairs and preserve touch targets. |
-| Type scale | Are titles, body text and labels distinct and consistent across screens? | Map roles to TextTheme styles and check wrapping at large text sizes. |
-| Full-bleed hero | Would edge-to-edge imagery help introduce the content without pushing the main task out of reach? | Extend the image to the edges, keep controls in SafeArea and check cropping and text contrast at different widths. |
-| Layered glass | Does seeing content behind an overlay help users keep their place? | Clip BackdropFilter to the panel, check contrast over changing backgrounds and use an opaque surface if readability or frame timing suffers. |
-| Ambient light | Would subtle illumination reinforce a focal point? | Use a restrained theme-based radial gradient behind it. Check both light and dark themes and keep state cues independent of color. |
+| **8-point grid** | The app has no spacing scale yet. | Tokens such as 8, 16, 24 and 32 logical pixels, with 4 for tight pairs. |
+| **60-30-10 color** | Screens lack a focal point or use too many strong colors. | About 60% surface, 30% secondary surfaces and 10% accent. A starting balance, not a measurement. |
+| **Full-bleed hero** | Edge-to-edge imagery introduces the content without pushing the main task out of reach. | Extend the image to the edges, keep controls in `SafeArea`, and check cropping and text contrast at each width. |
+| **Layered glass** | Seeing content behind an overlay helps users keep their place. | Clip `BackdropFilter` to the panel. Use an opaque surface if contrast or frame timing suffers. |
+| **Ambient light** | Subtle illumination reinforces a focal point. | A restrained theme-based radial gradient, checked in light and dark themes. |
+
+## Screen brief
+
+Load frontend-design, then write this before code for each new screen or material UI change. A small
+change needs only the lines it affects.
+
+```text
+Screen and user: <who is here and what they came to do>
+Primary action: <the one thing to make easiest>
+Order: <what is seen first, second, and what is disclosed later and how>
+States: <loading, empty, error, offline, success, and what each says>
+Sizes and input: <smallest window, larger layouts, keyboard/mouse if selected>
+Reuse: <existing screens, tokens and widgets followed; any deviation and why>
+Copy: <title, button labels, errors>
+Rules at risk: <core rules that need care or don't apply, with a reason>
+```
+
+## Review
+
+Review the rendered screen where possible, or say the check came from source only. For each core rule
+that the change touches:
+
+- **Blocking or Should fix:** users can't finish, misread something important, lose input, trigger
+  a destructive action by accident, or can't use the screen with selected accessibility needs; or the
+  change breaks a recorded design decision or lacks a required state.
+- **Nit:** the screen works but could be clearer. Taste alone is not a finding.
+
+Existing screens outside the change belong in an audit, not in this review. Widget tests can check
+states, overflow at the smallest size and large text, and accessibility guidelines. They can't show that
+people understand the screen: suggest trying main flows with a few real users, ideally from an early
+prototype, and record it as NOT RUN until it happens. Visual polish never waives accessibility or
+[performance budgets](PERFORMANCE_COST.md).
 
 ## Current app UI audit
 
@@ -49,9 +112,8 @@ components. For an app-wide request, sample representative journeys and state wh
 states and sizes were covered. Distinguish rendered observations from code inferences and
 identify unverified behavior when screenshots, devices or performance measurements are missing.
 
-For each of the six principles, report **already works**, **opportunity**, **skip** or
-**unverified** with a screen or component reference and a reason. For example, skip a
-full-bleed hero on a transaction list if it would hide recent activity. Prioritize opportunities
-by user benefit, suggest a concrete change and explain how to verify it. Separate optional
-suggestions from confirmed accessibility or design contract violations. Leave implementation
-to a follow-up request.
+For each core rule, report **already works**, **needs work**, **not applicable** or **unverified** with a
+screen or component reference and a reason. Then list only the optional styling that would help this
+app, as **opportunity**, and respect styles the user excluded. Order findings by user benefit, suggest a
+concrete change and explain how to verify it. Separate accessibility and design-decision violations from
+suggestions. Leave implementation to a follow-up request.

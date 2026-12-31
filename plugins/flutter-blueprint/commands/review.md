@@ -17,6 +17,7 @@ widget evidence. Never treat missing live evidence as a pass.
 
 1. Confirm this is a blueprint project (AGENTS.md and `docs/FLUTTER_BLUEPRINT.md` exist); otherwise
    say so and stop.
+   When a guide named below is not a file, use the guide map in `docs/PROJECT_SETUP.md`, if it has one.
    If the user explicitly requests a current app UI audit, follow the architecture skill's
    Current app UI audit section and return its findings even when there are no changes.
    Continue to the diff review only if also requested.
@@ -28,7 +29,7 @@ widget evidence. Never treat missing live evidence as a pass.
    registered, otherwise `flutter-blueprint:flutter-blueprint-architect`. Give it the project root,
    the full change list, the approved plan and any focus. Follow the `flutter-project-architecture`
    skill's REVIEW section; record `reviewMode: self` honestly if no independent agent is available
-   and AGENTS.md permits it.
+   and AGENTS.md permits it. UI changes are reviewed against the core UI rules in `docs/DESIGN.md`.
 5. Report the verdict exactly as returned: Blocking, Should fix, Nits, Missing verification, Drift,
    with file:line references.
 

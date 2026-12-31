@@ -123,7 +123,8 @@ deep-link destinations. Wait for session resolution; enforce the selected profil
 policy as well as sign-in. Restore only allowed internal destinations after login. Route guards are
 UX; backend rules/handlers enforce authorization independently.
 
-Read DESIGN.md before UI work. Use LayoutBuilder constraints and centralized responsive helpers;
+Read DESIGN.md before UI work and apply its core UI rules; it owns design guidance, and this section
+covers code structure only. Use LayoutBuilder constraints and centralized responsive helpers;
 do not confuse a device label with available width. Theme tokens own colors, type, spacing, radii,
 durations and motion. Split large widgets into focused classes; local widgets stay with the feature.
 Support keyboard, text scaling, semantics, reduced motion and selected input models. Use mounted
@@ -151,6 +152,7 @@ writing new versions, then extend it; do not keep a second Result, Failure or co
 
 The layer rule table and analysis options are architecture contracts. Loosening a rule, adding an
 exemption or suppressing a lint for a whole file needs an ADR and a matching update to this document.
+The test's `_datedExceptions` list is only for violations an app already had when it adopted the test.
 
 ## Changes and completion
 

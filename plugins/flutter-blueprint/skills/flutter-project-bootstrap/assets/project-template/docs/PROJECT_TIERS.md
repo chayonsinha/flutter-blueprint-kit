@@ -28,7 +28,8 @@ authorization limits or the rule that only checks actually run are reported.
 The core docs stay in every tier so cross-references always resolve; a prototype saves work through
 shallow completion, fewer ADRs, short session notes and optional release tooling, not by deleting
 guides. Optional guides that aren't selected are omitted: remove their `<!-- if:... -->` blocks during
-bootstrap and check that every link resolves. Changing tier later is a recorded decision. Moving up
+bootstrap and check that every link resolves. An adopted app may instead cover a core guide with its own
+document through the guide map in PROJECT_SETUP.md. Changing tier later is a recorded decision. Moving up
 completes the sections marked not applicable and backfills their decisions. Moving down never deletes evidence that has
 already been recorded.
 

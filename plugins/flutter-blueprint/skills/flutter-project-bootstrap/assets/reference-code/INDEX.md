@@ -11,9 +11,9 @@ documents. The kit's own tests analyze and run the originals; each file below ca
 | [dart-base-repository.md](dart-base-repository.md) | `lib/logic/repositories/base_repository.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `852253e9ee80d2ef…` |
 | [dart-failures.md](dart-failures.md) | `lib/utils/failures.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `7f73fb20280b5be9…` |
 | [dart-result.md](dart-result.md) | `lib/utils/result.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `b74e2fe3a2af65da…` |
-| [release-script.md](release-script.md) | `build.sh` | Android/iOS release tooling selected (docs/RELEASES.md) | `fe18db1c719395b6…` |
-| [release-script-scenarios.md](release-script-scenarios.md) | `tests/scripts/build_sh_test.sh` | Android/iOS release tooling selected (docs/RELEASES.md) | `a8914afe8e7f8148…` |
-| [dart-test-layer-rules.md](dart-test-layer-rules.md) | `test/architecture/layer_rules_test.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `627b7e1cce26fcf0…` |
+| [release-script.md](release-script.md) | `build.sh` | Android/iOS release tooling selected (docs/RELEASES.md) | `0aa7b9ad066eeaf2…` |
+| [release-script-scenarios.md](release-script-scenarios.md) | `tests/scripts/build_sh_test.sh` | Android/iOS release tooling selected (docs/RELEASES.md) | `89477a1fc25e7d13…` |
+| [dart-test-layer-rules.md](dart-test-layer-rules.md) | `test/architecture/layer_rules_test.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `def95beae0579d63…` |
 | [dart-test-app-provider-setup.md](dart-test-app-provider-setup.md) | `test/logic/app_provider_test.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `2dd5a858c41df604…` |
 | [dart-test-base-repository.md](dart-test-base-repository.md) | `test/logic/base_repository_test.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `65b0ce71065bbe7b…` |
 | [dart-test-result.md](dart-test-result.md) | `test/utils/result_test.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `4a173cf690c74ee1…` |

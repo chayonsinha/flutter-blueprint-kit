@@ -4,7 +4,7 @@ Write the fenced block below to `tests/scripts/build_sh_test.sh` in the destinat
 reformatting, the same line endings (LF) and one final newline. Before any edit, its SHA-256
 must be:
 
-`a8914afe8e7f81482bdf27cfe85df70a7fc46ff16baffb946d96a80d25c94f1d`
+`89477a1fc25e7d132675754cbdc794d7ffda14db1bdee7a0187c5cc4a1c9ec96`
 
 When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 
@@ -344,6 +344,16 @@ new_repo linuxhost
 STUB_UNAME=Linux run --targets ios
 check "iOS on a non-macOS host refused" test "$STATUS" -ne 0 -a "$(commits)" -eq 1 -a "$(version)" = "1.0.0+1"
 check "iOS on a non-macOS host refused: message" contains "iOS builds need a macOS host"
+
+# 27. A crash can never exit 0. Bash 3.2 passes status 0 to the EXIT trap after an unset variable under
+#     set -u, so probe with one inserted after the lock is taken.
+new_repo crash
+awk '{print} /^baseline_head=/ {print ": \"$UNSET_PROBE_VARIABLE\""}' build.sh >"$WORK/crash.sh"
+cat "$WORK/crash.sh" >build.sh && git commit -qam "crash probe"
+run --targets android
+check "crash probe reached the unset variable" contains "UNSET_PROBE_VARIABLE"
+check "a crash on an unset variable exits non-zero" test "$STATUS" -ne 0
+check "a crash releases the lock and changes no version" test ! -d ".git/$LOCK" -a "$(version)" = "1.0.0+1"
 
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

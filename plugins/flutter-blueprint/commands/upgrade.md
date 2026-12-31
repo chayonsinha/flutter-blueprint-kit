@@ -20,6 +20,9 @@ compare installed APIs with migration requirements. Preserve existing MCP choice
 1. Confirm the current directory is a project that adopted the blueprint: AGENTS.md,
    `docs/PROJECT_SETUP.md` and `docs/FLUTTER_BLUEPRINT.md` exist. If not, say so and suggest the
    `flutter-project-bootstrap` skill instead.
+   When a guide named below is not a file, use the guide map in `docs/PROJECT_SETUP.md`, if it has one.
+   A change to a mapped guide is merged into the document the map names; a deferred guide stays deferred
+   unless the user asks for it.
 2. Read the adopted kit version, source revision and date from the "Blueprint kit version" row of
    `docs/PROJECT_SETUP.md`. If it is UNRESOLVED or not a MAJOR.MINOR.PATCH version, report that and ask
    the user for it (from Git history, the handoff or the installed skill copies' VERSION files); do not
