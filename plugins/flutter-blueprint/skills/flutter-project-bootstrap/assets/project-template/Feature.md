@@ -3,7 +3,7 @@
 Last verified: NOT YET VERIFIED. App version/revision: NOT YET RECORDED.
 
 Check this file and search code before starting a feature. Each item has a stable ID and links to
-its design/decision/session evidence. Do not mark a feature shipped merely because it merged.
+its work item in `.project/work/` and design/decision/session evidence. Do not mark a feature shipped merely because it merged.
 Keep per-platform release status separate; a feature can be web-live while awaiting store release.
 
 Statuses: Backlog → Planned → In progress → Implemented → Merged. Blocked items name their

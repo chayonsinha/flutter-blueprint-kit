@@ -44,7 +44,7 @@ class ReferenceDartCodeTests(unittest.TestCase):
         cls._temp = tempfile.TemporaryDirectory(prefix='blueprint ref ')
         cls.app = Path(cls._temp.name) / 'app'
         cls.app.mkdir()
-        for name in ('lib', 'test'):
+        for name in ('lib', 'test', 'tool'):
             shutil.copytree(TEMPLATE / name, cls.app / name)
         shutil.copy(ANALYSIS, cls.app)
         # The formatter's style follows the package language version, so pin it to the running SDK.
@@ -72,7 +72,7 @@ class ReferenceDartCodeTests(unittest.TestCase):
                     self.assertIn(package, (PACKAGE, *EXTERNAL), f'{path.name}: bootstrap renames only {PACKAGE}')
 
     def test_formatted(self):
-        result = run(['dart', 'format', '--output=none', '--set-exit-if-changed', 'lib', 'test'], self.app)
+        result = run(['dart', 'format', '--output=none', '--set-exit-if-changed', 'lib', 'test', 'tool'], self.app)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_analyze_clean(self):

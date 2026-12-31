@@ -116,6 +116,7 @@ hosts after the interview, with separate approval for configuration or downloads
     Copy only with explicit agreement, preserving existing versions. Record missing companions.
     For Codex, offer the optional [project architect](assets/codex-architect.md). Explain its
     source and destination, get approval before writing it, and preserve existing agent files.
+    Offer the [effort-level builders](assets/codex-builders.md) for docs/WORKFLOW.md the same way.
 19. For UI work follow [UI skill setup](assets/project-template/docs/UI_SKILL_SETUP.md): load
     frontend-design if it is available. If it is absent, ask the user first, naming the plugin, marketplace or skill, its source and the scope it would change, and install only after they say yes; if they decline, link its install
     instructions and keep only dependent UI work pending. Do not copy machine settings or enable conflicting
@@ -126,12 +127,13 @@ hosts after the interview, with separate approval for configuration or downloads
 20. Write the reference code per `docs/FLUTTER_BLUEPRINT.md` ("Reference implementation") and the
     [reference code index](assets/reference-code/INDEX.md), checking each file's SHA-256: `lib/utils/`,
     `lib/logic/repositories/base_repository.dart`, `lib/logic/providers/app_provider.dart`, their
-    tests, `test/architecture/` and the lint settings (merged into the generated `analysis_options.yaml`).
+    tests, `test/architecture/`, `tool/` (tracked work, docs/WORKFLOW.md) and the lint settings (merged into the generated `analysis_options.yaml`).
     Replace `package:blueprint_app/` with the app's package name (after the hash check), add `flutter_bloc`
     and `equatable` as dependencies (keep the generated `flutter_lints`), and run analyze and test before building on it. In adoption,
     map these onto existing equivalents in the audit instead of copying over them. Then build models,
     state, routes, theme and one minimal real vertical slice. No demo domains, unused packages or
-    empty infrastructure.
+    empty infrastructure. Create the first slice's work item with `dart tool/work.dart new` and record the
+    owner's second-approver, ticket-system and model choices in `.project/work/settings.json`.
 21. Apply the security/privacy, accessibility, localization, performance/cost, flags, acceptance and
     repository-hygiene guides at the tier's depth. Do not enable optional app features, or add a flag
     provider or a CI/test service, automatically. Firebase needs the cost design before schema work.

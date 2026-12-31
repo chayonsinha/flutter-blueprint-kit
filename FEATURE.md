@@ -7,6 +7,9 @@
    by probing the server (tests/ACCEPTANCE.md, "Optional Dart MCP"). Use a throwaway app with a known
    overflow. A prototype-tier app would also recheck the ceremony-vs-size observation from field test 2.
 
+   Run the tracked-work scenarios in tests/ACCEPTANCE.md in the same app, in Claude Code and Codex, including
+   a new screen that uses the core UI rules. Jira subtasks need a connected test project.
+
 2. A tested deploy.sh reference
    build.sh ships with a stubbed scenario suite; deploy.sh and the web/desktop targets exist only as the
    contract in docs/RELEASES.md, so each project's agent writes its own. The first field test showed that
@@ -34,6 +37,7 @@
 | —   | Optional Dart MCP workflows: doctor, run, inspect, debug, ui-check              | 0.8.0–0.8.1 | Server probed live; commands not yet run end to end                                                                                                         |
 | —   | Field test 3: docs-only adoption into a live app                                | 0.9.0       | [Record](research/FIELD_TEST_2026-12-30_ADOPTION.md); crash exit code, dated layer exceptions, wider layer rules, guide map                                  |
 | —   | UI design guide: twelve core rules, screen brief, design decisions              | 0.9.0       | All in docs/DESIGN.md; not yet used by an agent on a real screen                                                                                            |
+| —   | Tracked work: intent, plan, approvals, quick lane, model levels, dashboard      | 0.10.0      | Tool gates and dashboard tested; no agent has run the full workflow yet, and Jira is untested                                                               |
 
 ## Original notes (0.3.0 planning)
 

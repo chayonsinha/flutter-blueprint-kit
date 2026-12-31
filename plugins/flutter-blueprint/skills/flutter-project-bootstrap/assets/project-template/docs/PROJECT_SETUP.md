@@ -130,6 +130,15 @@ REPOSITORY_HYGIENE.md; preserve current instructions/work and keep secrets untra
 
 Acceptance coverage and repository practices: UNRESOLVED.
 
+### Tracked work
+
+[WORKFLOW.md](WORKFLOW.md) governs how changes are requested, approved and recorded. Ask whether one person
+or a team works on the app, who may approve, and whether full-lane work needs a second approver. Ask which
+ticket system is used and whether it is connected here, and which models to use for low, mid and high
+work. Save the choices in `.project/work/settings.json`.
+
+Owners/approvers, ticket system and model levels: UNRESOLVED.
+
 ### Agent tooling
 
 Follow AGENT_TOOLING.md. Frontend-design is required for UI. Ask whether to use Superpowers,

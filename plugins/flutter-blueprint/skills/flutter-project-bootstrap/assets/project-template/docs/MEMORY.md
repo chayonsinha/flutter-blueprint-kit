@@ -18,7 +18,11 @@ At session start read AGENTS.md, Feature.md, CONTEXT.md and only relevant linked
 At session end update CONTEXT with the current branch/revision, what actually changed, remaining
 work/blockers, approvals and verification status. Keep it short; put detail in linked records.
 
-For material work create a dated session note from sessions/TEMPLATE.md and link it in INDEX.md
+Work items in `.project/work/` ([WORKFLOW.md](WORKFLOW.md)) hold the intent, plan, approvals and history of each
+change. Link them from CONTEXT.md and Feature.md instead of repeating them; write a session note only for
+material work that has no item.
+
+For material work without an item create a dated session note from sessions/TEMPLATE.md and link it in INDEX.md
 and Feature.md. For architecture decisions use decisions/TEMPLATE.md and update current contracts.
 If several sessions occur on one date, add a descriptive suffix; do not overwrite earlier records.
 

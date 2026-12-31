@@ -5,7 +5,7 @@ documents. The kit's own tests analyze and run the originals; each file below ca
 
 | Reference file | Destination | Written when | SHA-256 (prefix) |
 | --- | --- | --- | --- |
-| [github-actions-workflow.md](github-actions-workflow.md) | `.github/workflows/ci.yml` | GitHub Actions selected (docs/TESTING.md) | `6b9f30f5c39fb692…` |
+| [github-actions-workflow.md](github-actions-workflow.md) | `.github/workflows/ci.yml` | GitHub Actions selected (docs/TESTING.md) | `0f5eb6e70e159b9f…` |
 | [lint-settings.md](lint-settings.md) | `analysis_options.yaml` | always: merged into the generated file (docs/FLUTTER_BLUEPRINT.md) | `90c332fda98fd7b8…` |
 | [dart-app-provider-setup.md](dart-app-provider-setup.md) | `lib/logic/providers/app_provider.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `55c5adf87a4d76d6…` |
 | [dart-base-repository.md](dart-base-repository.md) | `lib/logic/repositories/base_repository.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `852253e9ee80d2ef…` |
@@ -17,11 +17,15 @@ documents. The kit's own tests analyze and run the originals; each file below ca
 | [dart-test-app-provider-setup.md](dart-test-app-provider-setup.md) | `test/logic/app_provider_test.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `2dd5a858c41df604…` |
 | [dart-test-base-repository.md](dart-test-base-repository.md) | `test/logic/base_repository_test.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `65b0ce71065bbe7b…` |
 | [dart-test-result.md](dart-test-result.md) | `test/utils/result_test.dart` | always: reference code (docs/FLUTTER_BLUEPRINT.md) | `4a173cf690c74ee1…` |
+| [work-tracker.md](work-tracker.md) | `tool/work.dart` | always: tracked work and its dashboard (docs/WORKFLOW.md) | `eafa60cb671a6d19…` |
+| [work-dashboard-page.md](work-dashboard-page.md) | `tool/work_board.dart` | always: tracked work and its dashboard (docs/WORKFLOW.md) | `79404cfe468e757e…` |
 
 ## Writing a reference file
 
-1. Read the reference file and write its fenced block to the destination path exactly: same bytes,
-   LF line endings, one final newline. Do not reformat, reflow or "fix" anything while copying.
+1. Write the reference file's fenced block to the destination path exactly: same bytes, LF line endings,
+   one final newline. Do not reformat, reflow or "fix" anything. Extracting it is faster and safer than
+   retyping it, and long files need not be read first. On macOS, Linux or WSL:
+   `awk '/^````/{n++; next} n==1' <reference file> > <destination>`.
 2. Compute the written file's SHA-256 with the host's tool (`shasum -a 256 <path>` on macOS,
    `sha256sum <path>` on Linux, `Get-FileHash -Algorithm SHA256 <path>` in PowerShell) and compare it
    with the reference file's full hash. On a mismatch, write the file again from the block and recheck;

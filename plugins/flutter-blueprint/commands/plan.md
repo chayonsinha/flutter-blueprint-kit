@@ -31,5 +31,6 @@ search the source for affected callers and layer boundaries.
 4. Present the plan: change class with reason, files and layers, state/DI, tests, risks, and the open
    product or security questions that block dependent work.
 
-Do not edit, create or delete files, and do not commit. Implementation starts only after the user
+If the project has `docs/WORKFLOW.md`, offer to save the result as a tracked work item, and create it only
+after the user agrees. Otherwise do not edit, create or delete files, and do not commit. Implementation starts only after the user
 approves the plan (or use `/flutter-blueprint:feature` for the full loop).

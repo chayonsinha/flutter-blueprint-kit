@@ -18,10 +18,10 @@ REQUIRED = [
     '.claude-plugin/marketplace.json', PLUGIN + '.claude-plugin/plugin.json', PLUGIN + 'LICENSE',
     PLUGIN + 'COMMANDS.md', PLUGIN + 'CHANGELOG.md', PLUGIN + 'skills/flutter-project-bootstrap/SKILL.md',
     PLUGIN + 'skills/flutter-project-architecture/SKILL.md',
-    PLUGIN + 'agents/flutter-blueprint-architect.md', REFERENCE_DOCS + 'INDEX.md',
+    PLUGIN + 'agents/flutter-blueprint-architect.md', PLUGIN + 'agents/flutter-blueprint-builder.md', REFERENCE_DOCS + 'INDEX.md',
     *[f'{PLUGIN}commands/{c}.md' for c in ('help', 'plan', 'review', 'verify', 'feature', 'upgrade',
-                                           'doctor', 'run', 'inspect', 'debug', 'ui-check')],
-    *[TEMPLATE + p for p in ('docs/DART_MCP.md', 'AGENTS.template.md', 'CLAUDE.template.md', 'Feature.md',
+                                           'doctor', 'run', 'inspect', 'debug', 'ui-check', 'work')],
+    *[TEMPLATE + p for p in ('docs/DART_MCP.md', 'docs/WORKFLOW.md', 'AGENTS.template.md', 'CLAUDE.template.md', 'Feature.md',
       'architect-agent/project-architect.md', '.project/memory/CONTEXT.md',
       '.project/memory/INDEX.md', '.project/memory/sessions/TEMPLATE.md',
       '.project/memory/decisions/TEMPLATE.md')],
@@ -29,7 +29,7 @@ REQUIRED = [
 REFERENCE_CODE = [REFERENCE + 'analysis_options.yaml', *[REFERENCE + p for p in (
     'lib/utils/result.dart', 'lib/utils/failures.dart',
     'lib/logic/repositories/base_repository.dart', 'lib/logic/providers/app_provider.dart',
-    'test/architecture/layer_rules_test.dart')]]
+    'test/architecture/layer_rules_test.dart', 'tool/work.dart', 'tool/work_board.dart')]]
 CI_TEMPLATE = REFERENCE + '.github/workflows/ci.yml'
 EXECUTABLE = [REFERENCE + 'scripts/build.sh', REFERENCE + 'scripts/tests/build_sh_test.sh']
 # What Anthropic's plugin directory accepts from an unverified publisher (the portal's rules).

@@ -46,6 +46,8 @@ jobs:
           if [ -s "$RUNNER_TEMP/changed.txt" ]; then xargs -0 dart format --output=none --set-exit-if-changed <"$RUNNER_TEMP/changed.txt"; fi
       - name: Analyze
         run: flutter analyze
+      - name: Tracked work approvals (docs/WORKFLOW.md)
+        run: dart tool/work.dart check
       - name: Test (includes the architecture layer rules)
         run: flutter test
 

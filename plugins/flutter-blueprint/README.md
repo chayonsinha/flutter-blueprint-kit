@@ -19,11 +19,15 @@ in Codex to print the [guide](COMMANDS.md). Append `save` to keep it in
   UI work follows twelve core UI rules, including hierarchy, consistency, accessibility, screen sizes,
   feedback and copy. Ask “Audit my existing screens against the core UI rules.” The audit never
   edits the app.
+- **Tracked work:** `work` turns a request or ticket into a saved intent, an approved plan, built tasks and
+  a tested result. A local read-only dashboard shows every item, its approvals and its code changes. The
+  rules and the small Dart tool live in your project, so other coding agents can use them too.
 - **`flutter-blueprint-architect` agent:** read-only planning and review.
+- **`flutter-blueprint-builder` agent:** builds one approved task, on a cheaper model when the plan allows.
 - **Codex:** Select `$flutter-blueprint:flutter-project-architecture` and request `plan`, `feature`,
   `verify`, `review` or `upgrade`. With approval bootstrap can add a read-only architect prompt
   at `.codex/agents/flutter_blueprint_architect.toml`.
-- **Claude Code commands:** `/flutter-blueprint:help`, `:plan`, `:feature`, `:verify`, `:review` and `:upgrade`.
+- **Claude Code commands:** `/flutter-blueprint:help`, `:work`, `:plan`, `:feature`, `:verify`, `:review` and `:upgrade`.
 
 Both hosts also support `doctor`, `run`, `inspect`, `debug` and `ui-check`. See the
 [command examples](COMMANDS.md) and [optional Dart MCP setup](skills/flutter-project-bootstrap/assets/project-template/docs/DART_MCP.md).
@@ -35,7 +39,7 @@ iOS and macOS targets use Swift Package Manager only.
 Bootstrap asks about these changes during setup:
 
 - **Your project files.** It runs `flutter create` for the platforms you choose and writes `AGENTS.md`,
-  `CLAUDE.md`, `.claude/agents/project-architect.md`, `docs/`, `Feature.md`, `.project/memory/` and the
+  `CLAUDE.md`, `.claude/agents/project-architect.md`, `docs/`, `Feature.md`, `.project/memory/`, `.project/work/`, `tool/` and the
   reference code; with your choices also `.github/workflows/ci.yml` and `build.sh`. It turns on Swift
   Package Manager in that project's `pubspec.yaml` and adds `flutter_bloc` and `equatable`. In an
   existing project it shows an adoption plan first and merges rather than overwrites.
