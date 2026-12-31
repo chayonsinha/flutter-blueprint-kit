@@ -36,8 +36,8 @@
 | —   | Optional UI design principles, current app UI audit, `help` and `help save`     | 0.7.0       | For Claude Code and Codex                                                                                                                                   |
 | —   | Optional Dart MCP workflows: doctor, run, inspect, debug, ui-check              | 0.8.0–0.8.1 | Server probed live; commands not yet run end to end                                                                                                         |
 | —   | Field test 3: docs-only adoption into a live app                                | 0.9.0       | [Record](research/FIELD_TEST_2026-12-30_ADOPTION.md); crash exit code, dated layer exceptions, wider layer rules, guide map                                  |
-| —   | UI design guide: twelve core rules, screen brief, design decisions              | 0.9.0       | All in docs/DESIGN.md; not yet used by an agent on a real screen                                                                                            |
-| —   | Tracked work: intent, plan, approvals, quick lane, model levels, dashboard      | 0.10.0      | Field test 4 passed in Claude Code; Codex, Jira, two people, pull requests and screen readers untested                                                               |
+| —   | UI design guide: twelve core rules, screen brief, design decisions              | 0.9.0       | All in docs/DESIGN.md; used on one new screen in field test 4                                                                                            |
+| —   | Tracked work: intent, plan, approvals, quick lane, model levels, branded dashboard | 0.10.0      | Field test 4 passed in Claude Code; Codex, Jira, two people, pull requests and screen readers untested                                                               |
 
 ## Original notes (0.3.0 planning)
 
