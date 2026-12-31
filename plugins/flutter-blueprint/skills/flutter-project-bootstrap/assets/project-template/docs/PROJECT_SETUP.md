@@ -23,7 +23,8 @@ Ask: What does the app do, for whom, and what is the first useful workflow? What
 outside v1? Is this a new app or adoption into an existing codebase? What name, Dart package name,
 organization/bundle identifiers, repository location, domain and ownership should be used?
 Which Git actions may the agent take: initialize, make the initial commit (and when), later commits?
-Which assets/design references exist? Do localization, accessibility, data sensitivity or regulatory
+Which assets/design references exist? Before the first UI work, settle the
+design decisions table in DESIGN.md with the owner: propose defaults, record what they approve. Do localization, accessibility, data sensitivity or regulatory
 requirements affect the first release? Ask only follow-ups relevant to the actual product.
 
 | Setting | Answer | Evidence/date |
@@ -179,6 +180,16 @@ decisions, manual prerequisites, tests, review mode and authorized external acti
 user's approval/corrections here. Routine code choices can be agent-owned and documented as such.
 
 Approval and scope: NOT YET RECORDED.
+
+<!-- if:adopt -->
+## Guide map
+
+One row for each kit guide, tracker or agent that is not a file under its kit name; see
+[the adoption audit](ADOPTION_AUDIT.md). Commands and agents look here when a guide they name is missing.
+
+| Kit guide | Here (document and section), Deferred or Not applicable | Reason/date |
+| --- | --- | --- |
+<!-- /if -->
 
 ## Bootstrap status
 

@@ -3,7 +3,8 @@
 Accessibility is part of UI correctness. Ask about audience-specific needs and selected platform/input
 targets; don't require the user to opt in to basic semantics, readable text and operable controls.
 Use frontend-design inside these requirements, never instead of them. A plugin scan alone proves
-neither accessibility nor compliance with a named standard.
+neither accessibility nor compliance with a named standard. The core UI rules in [DESIGN.md](DESIGN.md)
+set the contrast and target sizes to design for; this guide verifies them.
 
 ## UI acceptance checks
 
@@ -20,7 +21,9 @@ neither accessibility nor compliance with a named standard.
 - Selected-platform screen-reader tests for main workflows, including forms, errors, overlays and
   changed routes. Include RTL when selected and offline/loading states where relevant.
 
-Use Flutter semantics/widget accessibility tests where applicable plus manual assistive-technology
+Use Flutter semantics/widget accessibility tests where applicable, such as `meetsGuideline` with
+`textContrastGuideline`, `labeledTapTargetGuideline`, `androidTapTargetGuideline` and
+`iOSTapTargetGuideline`, plus manual assistive-technology
 checks on actual selected targets. Record tested devices, settings, flows and failures; a web test
 does not prove native VoiceOver/TalkBack behavior. Ask about standards/targets if formal conformance
 is required and verify their current criteria before claiming it.

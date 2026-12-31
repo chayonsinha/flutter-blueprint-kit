@@ -2,16 +2,19 @@
 
 ## Next
 
-1. Field test 3: adopt an existing app
-   Run the bootstrap's adoption path on a real app (a throwaway copy is fine), as field test 1 planned:
-   ADOPTION_AUDIT, never inheriting the source app's identity, preserving existing work, and for an iOS
-   app still on CocoaPods the planned SPM migration phase. A prototype-tier run would also recheck the
-   ceremony-vs-size observation from field test 2.
+1. Run the Dart MCP commands end to end
+   doctor, run, inspect, debug, ui-check and the MCP steps in the other commands have only been checked
+   by probing the server (tests/ACCEPTANCE.md, "Optional Dart MCP"). Use a throwaway app with a known
+   overflow. A prototype-tier app would also recheck the ceremony-vs-size observation from field test 2.
 
 2. A tested deploy.sh reference
    build.sh ships with a stubbed scenario suite; deploy.sh and the web/desktop targets exist only as the
    contract in docs/RELEASES.md, so each project's agent writes its own. The first field test showed that
    hand-written release scripts are where blocking defects come from.
+
+3. Adoption phases that change code
+   Field test 3 was docs only. Still unproven: adding the layer rule test with dated exceptions to a real
+   app, and the planned CocoaPods to SPM migration.
 
 ## Shipped
 
@@ -26,6 +29,11 @@
 | —   | Kit CI for this repository; `Kit only:` changelog labels                        | 0.4.1       | Follow-ups from the 0.4.0 probes                                                                                                                            |
 | —   | Field test 2: new app with GitHub Actions CI                                    | 0.5.0       | [Record](research/FIELD_TEST_2026-12-13_NEW_APP_CI.md); five findings fixed; SPM made mandatory                                                             |
 | —   | Public release and plugin directory readiness                                   | 0.5.1–0.6.2 | MIT, icon; plugin in `plugins/flutter-blueprint/` holding documents only, reference code as hash-checked Markdown (`reference/` holds the tested originals) |
+| —   | Release script and Codex support restored to the plugin                         | 0.6.6       | Codex marketplace catalog, portable manifest and optional Codex architect                                                                                    |
+| —   | Optional UI design principles, current app UI audit, `help` and `help save`     | 0.7.0       | For Claude Code and Codex                                                                                                                                   |
+| —   | Optional Dart MCP workflows: doctor, run, inspect, debug, ui-check              | 0.8.0–0.8.1 | Server probed live; commands not yet run end to end                                                                                                         |
+| —   | Field test 3: docs-only adoption into a live app                                | 0.9.0       | [Record](research/FIELD_TEST_2026-12-30_ADOPTION.md); crash exit code, dated layer exceptions, wider layer rules, guide map                                  |
+| —   | UI design guide: twelve core rules, screen brief, design decisions              | 0.9.0       | All in docs/DESIGN.md; not yet used by an agent on a real screen                                                                                            |
 
 ## Original notes (0.3.0 planning)
 

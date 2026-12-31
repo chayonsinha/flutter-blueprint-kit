@@ -42,7 +42,8 @@ Scale plans using docs/CHANGE_WORKFLOW.md: short for routine work, full migratio
 for major changes. In Claude Code with the flutter-blueprint plugin, `/flutter-blueprint:plan`,
 `:feature`, `:verify` and `:review` run these steps; they add no rules beyond this file.
 <!-- if:adopt -->
-Follow docs/ADOPTION_AUDIT.md when introducing this kit into an existing app.
+Follow docs/ADOPTION_AUDIT.md when introducing this kit into an existing app. When a guide named here
+is not a file, use the guide map in docs/PROJECT_SETUP.md.
 <!-- /if -->
 
 Use an independent reviewer when available. Regulated-tier projects (docs/PROJECT_TIERS.md) require
@@ -62,7 +63,8 @@ occurred when it did not. A stricter existing project rule overrides this fallba
   local data. Separate local-safe and Firestore serialization when Firebase is selected.
 - Use package imports, final/const where appropriate, debugPrint rather than print, and mounted
   checks after async gaps in State objects. Never edit generated plugin/Firebase files by hand.
-- Centralize UI tokens. Read docs/DESIGN.md and docs/UI_SKILL_SETUP.md before UI changes or audits. Both
+- Centralize UI tokens. Read docs/DESIGN.md and docs/UI_SKILL_SETUP.md before UI changes or audits. Write
+  its screen brief before UI code and apply its core UI rules; its optional styling needs the user's choice. Both
   implementer and architect must load frontend-design before UI planning/coding/review. If it is
   missing, ask the user before installing it; if they decline, keep dependent UI work pending. Apply it
   inside the approved Flutter design language. Record explicit task-specific waivers if given.

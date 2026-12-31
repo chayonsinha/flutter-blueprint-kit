@@ -12,7 +12,8 @@ Follow **Discovery and use** in
 `${CLAUDE_PLUGIN_ROOT}/skills/flutter-project-bootstrap/assets/project-template/docs/DART_MCP.md`.
 Respect project settings. Use CLI or source evidence when MCP is unavailable.
 
-Read-only. Confirm screen, viewport and acceptance criteria. Follow the architecture skill's
+Read-only. Confirm screen, viewport and acceptance criteria. If none were given, use the core UI rules
+in `docs/DESIGN.md`, or the bundled template copy next to DART_MCP.md in an unadopted app. Follow the architecture skill's
 Current app UI audit rules for adopted projects, including UI skill requirements. Inspect
 the current subtree and runtime errors. Compare against available screenshots or rendered
 evidence for spacing, overflow and clipping. Check semantics and loading, empty and error

@@ -30,7 +30,7 @@ mocks complete immediately can pass without exercising the defect. Record that t
 | Architecture | `test/architecture/layer_rules_test.dart` stays green; rule changes need an ADR |
 | Models/repositories | codecs, nullable clearing, malformed data, failure mapping, selected offline behavior |
 | BLoC/Cubit | success/failure, duplicate submit, stale result/account switch, subscription disposal |
-| UI | user-visible behavior, states, responsive constraints and relevant accessibility/widget tests |
+| UI | user-visible behavior, loading/empty/error states, smallest supported size and large text without overflow, relevant accessibility/widget tests, and the core UI rules review in DESIGN.md |
 | Offline engine | durable restart/queue recovery, pending edits under remote sync, tombstones/conflicts |
 | Auth/roles | provider errors/cancel/timeout, routing/session policy, backend authorization |
 | Functions | lint/build, pure-logic tests, idempotency/retry/claim recovery as relevant |

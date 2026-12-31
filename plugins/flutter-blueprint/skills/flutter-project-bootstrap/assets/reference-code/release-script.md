@@ -4,7 +4,7 @@ Write the fenced block below to `build.sh` in the destination project, exactly a
 reformatting, the same line endings (LF) and one final newline. Before any edit, its SHA-256
 must be:
 
-`fe18db1c719395b6bcce8977e4be4082cd5357dddf567c4d7ae7fd293ba87aca`
+`0aa7b9ad066eeaf2d0b55ab63680cf220445db7582a0435a528c2ac46e6db946`
 
 When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 
@@ -128,7 +128,17 @@ release_lock() {
     rmdir "$lock_dir" 2>/dev/null || true # we created it but were interrupted before writing owner
   fi
 }
-trap release_lock EXIT
+finished=0 # set on the last line; exiting earlier with status 0 is a crash, not a success
+on_exit() {
+  local rc=$?
+  release_lock
+  # Bash 3.2 (macOS) passes 0 here after an unset variable under `set -u`.
+  if [[ $rc -eq 0 && $finished -eq 0 ]]; then
+    printf 'build.sh: error: stopped before the release finished\n' >&2
+    exit 1
+  fi
+}
+trap on_exit EXIT
 printf 'token=%s\nhost=%s\npid=%s\nstarted=%s\n' "$token" "$(hostname)" "$$" "$(date -u +%FT%TZ)" >"$lock_dir/owner"
 
 git ls-files --error-unmatch pubspec.yaml >/dev/null 2>&1 || die "pubspec.yaml is not tracked by Git"
@@ -332,4 +342,5 @@ prov="releases/provenance-$new_version-$run_ts.json"
 info "done: $new_version. Provenance: $prov"
 [[ $build_ios -eq 1 && $want_ipa -eq 0 ]] && info "iOS: unsigned build only — archive, sign and upload in Xcode."
 info "Uploads to Play Console / App Store Connect are manual (docs/RELEASES.md)."
+finished=1
 ````

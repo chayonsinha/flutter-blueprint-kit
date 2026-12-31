@@ -17,7 +17,7 @@ with a shared [Codex plugin](#install-codex) and portable skills. Install the la
 For a shared project, pin it at project scope so collaborators get the same version:
 
 ```bash
-claude plugin marketplace add "https://github.com/chayonsinha/flutter-blueprint-kit.git#v0.8.1" --scope project
+claude plugin marketplace add "https://github.com/chayonsinha/flutter-blueprint-kit.git#v0.9.0" --scope project
 claude plugin install flutter-blueprint@flutter-blueprint-tools --scope project
 ```
 
@@ -62,7 +62,7 @@ application.
 
 ## Install (Codex)
 
-Install from GitHub with the Codex CLI. Add `--ref v0.8.1` to the first command to pin a release.
+Install from GitHub with the Codex CLI. Add `--ref v0.9.0` to the first command to pin a release.
 
 ```bash
 codex plugin marketplace add chayonsinha/flutter-blueprint-kit
@@ -159,9 +159,9 @@ update both from the same kit version. Project-local instructions remain the sou
 
 - [Required UI skill setup](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/UI_SKILL_SETUP.md):
   check/install frontend-design for Claude Code and Codex before UI work.
-- [Optional UI design principles](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/DESIGN.md)
-  guide new screens and read-only audits. Try “Audit my current app UI against all six principles
-  and recommend which ones fit each screen.”
+- [UI design guide](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/DESIGN.md):
+  design decisions, twelve core UI rules, optional styling, a screen brief and a read-only audit. Try
+  “Audit my current app UI against the core UI rules.”
 - [Agent plugin selection](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/AGENT_TOOLING.md):
   optional Superpowers, Flutter/Dart, Firebase, browser, security and research tools.
 - [Bootstrap skill](plugins/flutter-blueprint/skills/flutter-project-bootstrap/SKILL.md): interview, adaptation, setup, handoff.
@@ -171,7 +171,7 @@ update both from the same kit version. Project-local instructions remain the sou
   [the architecture blueprint](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/FLUTTER_BLUEPRINT.md).
 - [Project template](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/PROJECT_SETUP.md):
   project questions, Flutter architecture, Firebase, platforms, releases, testing and memory.
-- Field test records ([1](research/FIELD_TEST_2026-11-18_BOOTSTRAP.md), [2](research/FIELD_TEST_2026-12-13_NEW_APP_CI.md)):
+- Field test records ([1](research/FIELD_TEST_2026-11-18_BOOTSTRAP.md), [2](research/FIELD_TEST_2026-12-13_NEW_APP_CI.md), [3](research/FIELD_TEST_2026-12-30_ADOPTION.md)):
   real bootstraps and what they changed in the kit.
 - [Verification record](research/VALIDATION.md): checks actually performed on this delivery.
 

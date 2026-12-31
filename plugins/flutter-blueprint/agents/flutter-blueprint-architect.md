@@ -12,7 +12,8 @@ request and destination root supplied by the parent; ask if the destination is a
 mistake the installed plugin/cache directory for the application workspace.
 
 Read the destination AGENTS.md, setup/architecture docs, Feature.md, current memory and actual
-source/tests. If its `.claude/agents/project-architect.md` exists, read and apply that project-specific
+source/tests. When a named guide is not a file, use the guide map in its `docs/PROJECT_SETUP.md`,
+including for the project's own architect. If its `.claude/agents/project-architect.md` exists, read and apply that project-specific
 prompt. It is maintained alongside the application and governs its contracts. Do not delegate
 recursively to this adapter or invent registered-agent capabilities in another runtime.
 

@@ -42,13 +42,14 @@ are read-only and report gaps when live evidence is unavailable.
 
 | Goal | Claude Code | Codex |
 | --- | --- | --- |
-| Audit existing screens | `/flutter-blueprint:review Audit current app UI against all six design principles. Recommendations only.` | `$flutter-blueprint:flutter-project-architecture review Audit current app UI against all six design principles. Recommendations only.` |
+| Audit existing screens | `/flutter-blueprint:review Audit current app UI against the core UI rules. Recommendations only.` | `$flutter-blueprint:flutter-project-architecture review Audit current app UI against the core UI rules. Recommendations only.` |
 | Review uncommitted changes | `/flutter-blueprint:review` | `$flutter-blueprint:flutter-project-architecture review` |
 | Run checks and record results | `/flutter-blueprint:verify` | `$flutter-blueprint:flutter-project-architecture verify` |
 | Plan a blueprint upgrade | `/flutter-blueprint:upgrade` | `$flutter-blueprint:flutter-project-architecture upgrade` |
 
-A UI audit works with a clean working tree. It considers visual hierarchy, an 8-point grid,
-type scale, a full-bleed hero, layered glass and ambient light. All six are optional.
+A UI audit works with a clean working tree. It checks the twelve core UI rules in docs/DESIGN.md, from
+hierarchy and consistency to screen sizes, feedback and copy, then suggests optional styling that
+would help. Recommendations never change the app.
 To act on a finding, name the specific change in a feature request, for example
 `/flutter-blueprint:feature Fix task titles clipping at large text sizes` in Claude Code or
 `$flutter-blueprint:flutter-project-architecture feature Fix task titles clipping at large text sizes` in Codex.

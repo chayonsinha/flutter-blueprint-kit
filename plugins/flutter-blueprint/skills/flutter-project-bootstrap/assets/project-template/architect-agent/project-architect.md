@@ -13,6 +13,7 @@ Search actual code and tests. Open the closest vertical slice. Read relevant int
 For UI planning/review, read docs/UI_SKILL_SETUP.md and load frontend-design in your own context
 before proceeding. If missing, require installation or an explicit user waiver; continue independent
 non-UI analysis. Record the source/load status and apply it within the approved Flutter design tokens.
+Plan and review UI against the core UI rules in docs/DESIGN.md, using its severity guidance.
 For Codex, pass this prompt to an independent agent if available; Claude metadata is not portable
 runtime registration. Use the explicit self-review fallback only as permitted by AGENTS.md.
 
@@ -41,6 +42,7 @@ State/DI: <BLoC/Cubit reason, scope, dependencies, guards, concurrency, disposal
 Data: <schema/codecs, offline/write/retry/conflict/delete contract>
 Auth/backend: <ownership, roles, rules, indexes, functions/Storage/regions or none>
 UI/platforms: <states, routes, tokens, responsive/accessibility, supported integrations>
+Screen brief: <docs/DESIGN.md brief for each new or materially changed screen, or not applicable>
 UI skill: <frontend-design loaded/source, not applicable, or explicit waiver>
 Security/privacy: <affected checklist, exposure boundaries, denied-access tests or reason not applicable>
 Firebase cost: <workflow reads/writes/query/listener/fan-out record, assumptions/tests or not applicable>
@@ -57,6 +59,10 @@ compatibility and a documented decision. A new dependency must justify selected-
 
 ## REVIEW
 
+<!-- if:adopt -->
+When a named guide is not a file, use the guide map in docs/PROJECT_SETUP.md. New entries in the layer
+test's `_datedExceptions` are Blocking unless the violation existed at adoption and the ADR lists it.
+<!-- /if -->
 Read actual unstaged/staged diffs and new file contents. Edits that loosen
 `test/architecture/layer_rules_test.dart` or `analysis_options.yaml`, or add ignore comments, are
 Blocking without an ADR. Verify the plan and requirements, layering,

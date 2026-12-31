@@ -21,8 +21,11 @@ and keep optional styling suggestions separate from migration requirements.
 
 Map the reference code (Result, Failure, BaseRepository, AppProviderSetup, analysis options and the
 layer rule test) onto existing equivalents. When the approved plan adds the layer rule test, run it
-first and list existing violations in the plan. Fix them in a bounded phase or record each as a named,
-dated exception under an ADR; never loosen the rules themselves to make an existing tree pass.
+first and list existing violations in the plan. Fix them in a bounded phase or record each in the test's
+`_datedExceptions` list with its ADR and date; never loosen the rules themselves to make an existing
+tree pass. An entry covers one import, new violations still fail, and a fixed one must leave the list.
+If the app's folder names differ from the rule table, map the table to them in the same ADR, or the
+rules silently check nothing.
 Merge instructions and link canonical existing documents instead of maintaining conflicting copies.
 Preserve project identity, Firebase projects, signing, CI, version history, design tokens and live
 data contracts. Back up or retain reviewable diffs for edited docs; don't overwrite user memory.
@@ -36,6 +39,20 @@ An existing iOS/macOS project on CocoaPods is migrated to Swift Package Manager 
 reviewed phase: inventory every pod and plugin's Swift package support, decide replacements for any
 without it, then deintegrate and rebuild per PLATFORMS.md with the app's behavior verified. Until that
 phase lands, do not add new pods or CocoaPods-only plugins.
+
+## Guide map
+
+An app with its own documentation doesn't need a second copy of every kit guide. Create a guide as a
+file when it adds content the project lacks; otherwise add a row to the guide map in PROJECT_SETUP.md
+naming the document and section that already covers it, or `Deferred` or `Not applicable` with a reason.
+Read the mapped section before accepting it: a row claims that the guide's requirements are met there.
+Deferred is an open gap, so it also goes in the handoff. In links and instructions copied from the
+kit, replace the names of mapped guides.
+
+These are always files, because commands and agents identify the project by them: AGENTS.md,
+docs/PROJECT_SETUP.md, docs/FLUTTER_BLUEPRINT.md (with the app's real folder and type names) and
+`.project/memory/CONTEXT.md`. An existing feature tracker or architect agent may keep its own name; map it too.
+A regulated-tier app may map guides but not defer them.
 
 ## Implement in bounded phases
 

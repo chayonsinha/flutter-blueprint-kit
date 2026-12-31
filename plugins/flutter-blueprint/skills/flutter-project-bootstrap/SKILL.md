@@ -102,7 +102,8 @@ hosts after the interview, with separate approval for configuration or downloads
 ## F. Instructions, skills and memory
 
 15. Copy and tailor the core template docs plus the selected optional guides, under their destination
-    names (above); merge existing files after reading them. Keep AGENTS.md canonical and CLAUDE.md a
+    names (above); merge existing files after reading them. In adoption, use the guide map (see the
+    adoption audit) for guides the app's own documents already cover. Keep AGENTS.md canonical and CLAUDE.md a
     thin pointer. Fill the AGENTS.md
     "This project" section, including the third-party plugin override when such plugins are enabled.
 16. Remove `<!-- if:name -->…<!-- /if -->` blocks for guides not adopted (keep the content and drop
