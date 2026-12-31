@@ -104,8 +104,9 @@ class WorkToolTests(unittest.TestCase):
         self.git('add', '-A')
         self.git('commit', '-qm', message)
 
-    def work(self, *args, ok=True):
-        result = subprocess.run([str(self.exe), *args], cwd=self.repo, capture_output=True, text=True)
+    def work(self, *args, ok=True, actor=None):
+        env = {k: v for k, v in os.environ.items() if k not in ('CLAUDECODE', 'WORK_ACTOR')} | (actor or {})
+        result = subprocess.run([str(self.exe), *args], cwd=self.repo, capture_output=True, text=True, env=env)
         out = result.stdout + result.stderr
         self.assertEqual(result.returncode == 0, ok, f'{args}: {out}')
         return out
@@ -352,6 +353,74 @@ class WorkToolTests(unittest.TestCase):
         entry = next(i for i in data['items'] if i['id'] == item)
         self.assertEqual([f['path'] for f in entry['files']], ['apps/mobile/lib/search.dart'])
 
+    def test_log_names_the_assistant_that_acted(self):
+        item = self.new()
+        def last():
+            return self.path(item, 'log.md').read_text().strip().splitlines()[-1]
+        self.work('log', item, 'note', 'by hand')
+        self.assertIn('| note | Dana |', last())
+        self.work('log', item, 'note', 'by agent', actor={'CLAUDECODE': '1'})
+        self.assertIn('| note | Claude Code for Dana |', last())
+        self.work('log', item, 'note', 'other agent', actor={'CLAUDECODE': '1', 'WORK_ACTOR': 'Codex'})
+        self.assertIn('| note | Codex for Dana |', last())
+        self.path(item, 'intent.md').write_text(self.answered())
+        self.work('approve', item, 'intent', '--by', 'Dana', '--quote', 'yes', actor={'CLAUDECODE': '1'})
+        self.assertIn('| approved-intent | Dana |', last())
+        made = self.work('new', 'Second', '--by', 'Dana', actor={'CLAUDECODE': '1'})
+        second = re.search(r'\.project/work/([\w.-]+)', made).group(1)
+        text = self.path(second, 'log.md').read_text()
+        self.assertIn('owner: Dana', text)
+        self.assertIn('| created | Claude Code for Dana |', text)
+
+    def test_leaving_the_branch_stops_waiting_for_a_choice(self):
+        item = self.reviewed()
+        for r in ('R1', 'R2'):
+            self.work('log', item, 'proof', f'{r} pass: test')
+        self.approve(item, 'result')
+        self.work('move', item, 'done')
+        self.assertIn('WAITING ON YOU: Choose', self.work('status'))
+        self.work('set', item, 'delivery', 'left on the branch, Dana 2026-12-31')
+        out = self.work('status')
+        self.assertNotIn('WAITING ON YOU', out)
+        self.assertIn('left on the branch', out)
+
+    def test_wrapped_text_and_nested_lists_are_read_whole(self):
+        item = self.new()
+        self.path(item, 'intent.md').write_text(
+            INTENT.replace('finds tasks by title.', 'finds tasks\n  by title.')
+            .replace('Proof: widget test\n- R2', 'Proof: widget test\n  and a manual check\n- R2')
+            .replace('archived tasks appear?\n  Answer:', 'archived\n  tasks appear?\n  Answer:\n  No, active\n  tasks only.'))
+        self.approve(item, 'intent')
+        self.work('move', item, 'plan')
+        self.path(item, 'plan.md').write_text(
+            PLAN.replace('- Tests: test/logic/search_cubit_test.dart',
+                         '- Tests:\n  - `test/logic/search_cubit_test.dart`: matches\n    and misses\n  - T9 is only a word here')
+            .replace('- After: none', '- After: none\n  - R9 is only a word here'))
+        self.approve(item, 'plan')
+        _, data = self.board()
+        entry = next(i for i in data['items'] if i['id'] == item)
+        self.assertEqual(entry['requirements'][0]['text'], 'Search finds tasks by title.')
+        self.assertEqual(entry['requirements'][0]['proof'], 'widget test and a manual check')
+        self.assertEqual(entry['questions'][0]['text'], 'Should archived tasks appear?')
+        self.assertEqual(entry['questions'][0]['answer'], 'No, active tasks only.')
+        self.assertIn('matches and misses', entry['tasks'][0]['tests'])
+
+    def test_board_marks_an_approval_that_an_edit_made_out_of_date(self):
+        item = self.new()
+        self.path(item, 'intent.md').write_text(self.answered())
+        self.approve(item, 'intent')
+        self.assertIsNone(self.board()[1]['items'][0]['approvals']['intent'])
+        with self.path(item, 'intent.md').open('a') as f:
+            f.write('\nMore.\n')
+        self.assertIn('changed after approval', self.board()[1]['items'][0]['approvals']['intent'])
+
+    def test_check_ready_lists_document_problems_before_approval(self):
+        item = self.new()
+        out = self.work('check', item, '--ready', ok=False)
+        self.assertIn('intent.md still has', out)
+        self.path(item, 'intent.md').write_text(self.answered())
+        self.assertIn('ready', self.work('check', item, '--ready'))
+
     def test_malformed_item_is_reported_not_fatal(self):
         item = self.new()
         self.path(item, 'log.md').write_text('broken')
@@ -383,6 +452,11 @@ class WorkToolTests(unittest.TestCase):
             self.skipTest('NOT RUN: Chrome is not installed')
         item = self.reviewed()
         self.work('log', item, 'proof', 'R1 pass: search_cubit_test.dart')
+        stale = self.new(title='Changed later')
+        self.path(stale, 'intent.md').write_text(self.answered())
+        self.approve(stale, 'intent')
+        with self.path(stale, 'intent.md').open('a') as f:
+            f.write('\nMore.\n')
         self.board()
         page = (self.repo / '.project/work/board.html').as_uri()
         views = {'': ['Work items', 'Task search', 'Test the result'],
@@ -390,6 +464,7 @@ class WorkToolTests(unittest.TestCase):
                  f'#{item}/intent': ['Search finds tasks by title.'],
                  f'#{item}/plan': ['T2: Search screen', 'Done'],
                  f'#{item}/changes': ['Add search', 'lib/search.dart'],
+                 f'#{stale}': ['Dana approved an earlier version'],
                  f'#{item}/history': ['Plan approved', 'yes, go ahead']}
         with tempfile.TemporaryDirectory(prefix='work chrome ', ignore_cleanup_errors=True) as home:
             running = {}

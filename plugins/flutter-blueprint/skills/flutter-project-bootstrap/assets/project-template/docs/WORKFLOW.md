@@ -52,6 +52,9 @@ repository's readers should not see, and tell the owner what you left out. Link 
 
 ## Approvals
 
+Before asking, run `dart tool/work.dart check APP-12 --ready` and fix what it lists. Never edit a document between
+the person's yes and recording it: if something must change, show the change and ask again.
+
 Record an approval only when a person gave it for this item and this document, in this conversation or in a
 message you can link to. Quote their words exactly:
 
@@ -62,6 +65,11 @@ dart tool/work.dart approve APP-12 intent --by "Dana" --quote "Yes, go ahead wit
 Never approve for someone, treat silence or a ticket's status as approval, or count approval of the intent
 as approval of the plan. The tool fingerprints the approved file, so any later edit needs a new approval.
 It can't prove who typed the command: a false record is a serious breach, and Git history shows who made it.
+
+An owner may approve their own work; the log keeps their name, the time and their words. Every other entry
+names who acted: Claude Code is recognized, and other assistants set `WORK_ACTOR` (for example
+`WORK_ACTOR=Codex dart tool/work.dart ...`), so an agent's work is never logged as the person's. Use `--by`
+for something a person did themselves, such as a manual check.
 
 With `"secondApprover": true` in the settings, a full-lane item needs approval from someone other than its
 owner. Turn it on when a team has a second person; regulated-tier projects should always have it on.
@@ -89,20 +97,22 @@ owner. Turn it on when a team has a second person; regulated-tier projects shoul
    share no files, and each has its own working copy.
 4. After each task check the diff and results yourself, then
    `dart tool/work.dart log APP-12 task "T1 done; level=mid; model=<model used>"`. Commit the task only if
-   the owner authorized commits, staging its files by name.
+   the owner authorized commits, staging its files by name. These commits on the work branch come before the
+   final review, which must cover all of them.
 5. A task that fails twice moves up one model level with what was learned. If that fails too, record
    `T1 failed` with the reason and ask the owner. Never weaken a test or the plan to make it pass.
 6. If the plan is wrong, stop. Log the change, correct the plan and ask for approval again.
 7. Run the project's checks from [TESTING.md](TESTING.md) and get the architect REVIEW of the whole diff. Log fixes
    with `fix`, results with `test`, and the verdict with
-   `dart tool/work.dart log APP-12 review "APPROVE; reviewMode: independent"`.
+   `dart tool/work.dart log APP-12 review "APPROVE; reviewMode: independent"`. Checks the plan leaves to the
+   owner are listed as not run and don't hold up the verdict. Fix cheap nits; log the others as a `note`.
 8. Record proof for each requirement:
    `dart tool/work.dart log APP-12 proof "R1 pass: search_page_test.dart"`. Leave a manual check for the owner.
 
 ## 4. Your review
 
-Move the item to `review`. Tell the owner how to try it, what was checked, what was not, and which
-requirements they need to test by hand. Sort what comes back:
+Move the item to `review`. Tell the owner how to try it, what was checked, what was not, which
+requirements they need to test by hand, and every review finding that was not fixed. Sort what comes back:
 
 | Feedback | What happens |
 | --- | --- |
@@ -115,13 +125,15 @@ confirmation, record it with `approve ... result`, and move the item to `done`.
 
 ## 5. Close and release
 
-Update Feature.md and the shared memory, then ask what to do with the branch. Do only what they choose:
+Update Feature.md and the shared memory. If commits on the work branch were authorized, commit these closing
+records there too, so the branch holds the whole history. Then ask what to do with the branch. Do only what they choose:
 
 - **Open a pull request** (suggested): push the branch, open it, record the link with
   `dart tool/work.dart set APP-12 pr <url>`.
 - **Merge to the main branch:** run the checks on the merged result first.
 - **Start another branch from this one:** the new item waits for this one to merge.
-- **Leave it:** nothing is pushed.
+- **Leave it:** nothing is pushed. Record it with
+  `dart tool/work.dart set APP-12 delivery "left on the branch"`.
 
 After merging, record the commit with `set ... merge <commit>` so the history survives a deleted branch. When
 a build ships, record its version with `set ... release` and move the item to `released`. Pushing, merging

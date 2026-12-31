@@ -4,7 +4,7 @@ Write the fenced block below to `tool/work_board.dart` in the destination projec
 reformatting, the same line endings (LF) and one final newline. Before any edit, its SHA-256
 must be:
 
-`79404cfe468e757e652ed6c49e980405b85ec5f573776f6d17f10e838ec6775d`
+`c3a9a0e21485b25a4ef3c24cd82974e972473985d704c6c47795c73632cbb976`
 
 When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 
@@ -291,6 +291,7 @@ const views = {
     fact('Branch', item.branch && el('span', {class: 'mono'}, item.branch));
     fact('Started from', item.base && el('span', {class: 'mono'}, item.base.slice(0, 12)));
     fact('Pull request', item.pr && web(item.pr));
+    fact('Branch decision', item.delivery);
     fact('Merged as', item.merge && el('span', {class: 'mono'}, item.merge));
     fact('Release', item.release);
     fact('Work files read from', item.source || 'this folder');
@@ -337,7 +338,7 @@ function detail(item, view) {
   document.title = item.title + ': tracked work';
   const names = el('div', {class: 'stage-names', 'aria-hidden': 'true'}, stages.map(s => {
     const gate = gateOf[s] && item.events.filter(e => e.type === gateOf[s]).pop();
-    return el('span', {}, el('strong', {}, stageNames[s]), gate ? [el('br'), el('span', {class: 'quiet'}, gate.by + ' approved')] : '');
+    return el('span', {}, el('strong', {}, stageNames[s]), gate ? [el('br'), el('span', {class: 'quiet'}, gate.by + (item.approvals[gateOf[s].replace('approved-', '')] ? ' approved an earlier version' : ' approved'))] : '');
   }));
   const tone = item.blocked || (item.problems.length && item.stage !== 'cancelled') ? 'bad' : waiting(item) ? 'you' : 'agent';
   main.replaceChildren(...[
