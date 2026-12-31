@@ -4,6 +4,8 @@ A portable starting kit for Flutter projects using BLoC/Cubit, constructor injec
 Firebase, and version-committing release scripts. Built from a study of a production Flutter app, with
 product details removed and known implementation gaps turned into explicit engineering requirements.
 
+Website: [chayonsinha.com/flutter-blueprint](https://chayonsinha.com/flutter-blueprint/)
+
 **New in 0.10.0:** [tracked work with a dashboard](#track-work-from-request-to-release). Describe a feature or paste a
 ticket; the agent asks what it doesn't know, waits for your approval, builds, and records everything.
 
@@ -22,7 +24,7 @@ with a shared [Codex plugin](#install-codex) and portable skills. Install the la
 For a shared project, pin it at project scope so collaborators get the same version:
 
 ```bash
-claude plugin marketplace add "https://github.com/chayonsinha/flutter-blueprint-kit.git#v0.10.0" --scope project
+claude plugin marketplace add "https://github.com/chayonsinha/flutter-blueprint-kit.git#v0.10.1" --scope project
 claude plugin install flutter-blueprint@flutter-blueprint-tools --scope project
 ```
 
@@ -67,7 +69,7 @@ application.
 
 ## Install (Codex)
 
-Install from GitHub with the Codex CLI. Add `--ref v0.10.0` to the first command to pin a release.
+Install from GitHub with the Codex CLI. Add `--ref v0.10.1` to the first command to pin a release.
 
 ```bash
 codex plugin marketplace add chayonsinha/flutter-blueprint-kit

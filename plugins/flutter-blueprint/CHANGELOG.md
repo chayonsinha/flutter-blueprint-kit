@@ -4,6 +4,11 @@
 
 No changes yet.
 
+## 0.10.1 — 2027-01-01
+
+- Kit only: The plugin has a website with install steps, commands and help, and its homepage link now opens it:
+  https://chayonsinha.com/flutter-blueprint/
+
 ## 0.10.0 — 2026-12-31
 
 - Tracked work: docs/WORKFLOW.md takes each request or ticket through intent, plan, build, your review and

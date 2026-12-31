@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Flutter Blueprint</title>
+<meta name="description" content="A plugin for Claude Code and Codex that sets up Flutter projects, keeps their layers honest and tracks each change from request to release.">
+<link rel="canonical" href="https://chayonsinha.com/flutter-blueprint/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chayonsinha.com/flutter-blueprint/">
+<meta property="og:title" content="Flutter Blueprint">
+<meta property="og:description" content="A plugin for Claude Code and Codex that sets up Flutter projects, keeps their layers honest and tracks each change from request to release.">
+<meta property="og:image" content="https://chayonsinha.com/flutter-blueprint/images/work-dashboard.png">
+<meta property="og:image:alt" content="The Flutter Blueprint work dashboard">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23102e55'/%3E%3Cg stroke='%23eaf2ff' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='m32 28 20 10-20 10-20-10z' fill='%231f5fa8'/%3E%3Cpath d='m32 21 20 10-20 10-20-10z' fill='%232f7fd6'/%3E%3Cpath d='m32 14 20 10-20 10-20-10z' fill='%2356b3f8'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* Colors come from the plugin icon; type matches the work dashboard. */
+:root {
+  color-scheme: light dark;
+  --deep: #102e55; --line: #2b5c97; --top: #56b3f8; --mid: #2f7fd6; --low: #1f5fa8; --chalk: #eaf2ff;
+  --ground: #f2f6fc; --sheet: #ffffff; --ink: #10233f; --soft: #4a5d7a; --rule: #cfdbec; --link: #1a5aa6;
+  --good: #167350; --bad: #b3261e; --you: #8f4e00; --you-ground: #ffeccf;
+  --sign: "DIN Alternate", Bahnschrift, "Roboto Condensed", "Ubuntu Condensed", "Avenir Next", "Segoe UI", sans-serif;
+  --text: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Ubuntu, system-ui, sans-serif;
+  --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --ground: #0b1b33; --sheet: #12284a; --ink: #eaf2ff; --soft: #b0c2de; --rule: #2a4670; --link: #8fcbff;
+  --good: #6fd6a8; --bad: #ff9d94; --you: #ffc069; --you-ground: #46300f;
+} }
+*, ::before, ::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.6 var(--text); }
+.in { width: min(1160px, 100% - 40px); margin: 0 auto; }
+h1, h2, h3 { font-family: var(--sign); font-weight: 700; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(42px, 6.4vw, 76px); line-height: 1; letter-spacing: -.01em; }
+h2 { font-size: clamp(30px, 3.8vw, 44px); line-height: 1.1; }
+h3 { font-size: 22px; line-height: 1.25; }
+p { margin: 12px 0 0; max-width: 62ch; }
+a { color: var(--link); text-underline-offset: 3px; }
+code, pre { font-family: var(--code); font-size: 14px; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 4px; }
+button { font: 600 16px/1.2 var(--text); min-height: 44px; cursor: pointer; }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 16px; top: 16px; z-index: 9; background: var(--sheet); padding: 12px; }
+
+header { color: var(--chalk); background:
+  linear-gradient(rgb(86 141 206 / .3) 1px, transparent 1px) 0 0 / 128px 128px, linear-gradient(90deg, rgb(86 141 206 / .3) 1px, transparent 1px) 0 0 / 128px 128px,
+  linear-gradient(rgb(86 141 206 / .13) 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(90deg, rgb(86 141 206 / .13) 1px, transparent 1px) 0 0 / 32px 32px,
+  var(--deep); }
+header a { color: inherit; } header :focus-visible { outline-color: var(--chalk); }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; padding: 16px 0; }
+nav a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav .name { font: 700 22px var(--sign); margin-right: auto; } nav svg { width: 40px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 32px 56px; align-items: center; padding: 24px 0 72px; }
+.hero p { font-size: 20px; line-height: 1.5; max-width: 34em; margin-top: 20px; }
+
+.pick { display: inline-flex; margin-top: 28px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--deep); }
+.pick label { position: relative; cursor: pointer; } .pick input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.pick span { display: grid; place-items: center; min-height: 44px; padding: 0 18px; border-radius: 8px; font-weight: 600; }
+.pick input:checked + span { background: var(--chalk); color: var(--deep); }
+.pick input:focus-visible + span { outline: 3px solid var(--top); outline-offset: 2px; }
+.copy { display: grid; gap: 8px; justify-items: start; margin-top: 12px; }
+.copy pre { width: 100%; margin: 0; padding: 14px 16px; border-radius: 10px; background: #081b36; color: var(--chalk); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
+.copy button { width: 120px; border: 0; border-radius: 10px; background: var(--top); color: #0a2242; }
+.copy button:hover { background: #7cc6ff; }
+
+.drawing svg { display: block; width: 100%; max-width: 500px; margin: 0 auto; }
+.layer path { stroke: var(--chalk); stroke-width: 7; stroke-linejoin: round; }
+.layer .t { font: 700 27px var(--sign); } .layer .f { font: 17px var(--text); } .layer text { text-anchor: middle; }
+@media (prefers-reduced-motion: no-preference) {
+  .layer { animation: part .9s cubic-bezier(.2, .8, .2, 1) backwards .15s; } .logic { --y: -96px; } .data { --y: -192px; }
+  @keyframes part { from { transform: translateY(var(--y, 0)); } }
+}
+.rules { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 56px; align-items: start; margin-top: 36px; }
+.map { position: sticky; top: 24px; margin: 0; padding: 28px 12px 24px 28px; border-radius: 16px; color: var(--chalk); background:
+  linear-gradient(rgb(86 141 206 / .13) 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(90deg, rgb(86 141 206 / .13) 1px, transparent 1px) 0 0 / 32px 32px, var(--deep); }
+.lanes { --h: 76px; --gap: 16px; position: relative; display: grid; gap: var(--gap); padding-right: 92px; }
+.lane { height: var(--h); padding: 0 18px; display: flex; flex-direction: column; justify-content: center; border: 2px solid transparent; border-radius: 10px; line-height: 1.35; transition: border-color .2s; }
+.lane b { font: 700 20px/1.3 var(--sign); } .lane span { font-size: 15px; }
+.lane:nth-child(1) { background: var(--top); color: #0a2242; } .lane:nth-child(2) { background: #256bb8; } .lane:nth-child(3) { background: #1f5fa8; }
+.lane:nth-child(4) { border: 2px dashed #7fa6d6; background: var(--deep); }
+.lane.on { border: 2px solid var(--chalk); }
+.map svg { position: absolute; top: 0; right: 0; width: 92px; height: 100%; overflow: visible; fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ok { --c: #7be3b4; } .no { --c: #ffa59c; } .no .wire { stroke-dasharray: 1 9; } .map .badge { fill: var(--deep); } .map .dot { fill: var(--c); }
+.map figcaption { margin-top: 18px; padding-right: 16px; color: var(--chalk); }
+.rules h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; } .rules h3:not(:first-child) { margin-top: 36px; }
+.rules h3 svg { width: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.good { color: var(--good); } .bad { color: var(--bad); }
+.rules summary { padding: 10px 0; font: 600 17px/1.4 var(--text); }
+.rules details p { font-size: 16px; margin-bottom: 10px; } .rules details p:last-child { margin-bottom: 20px; }
+.rules .dev { color: var(--soft); font-size: 15px; }
+
+section { padding: 80px 0 0; }
+.route { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+.route li { position: relative; padding: 36px 20px 0 0; }
+.route li::before { content: ""; position: absolute; top: 9px; left: 0; right: 0; height: 6px; background: var(--mid); }
+.route li:first-child::before { border-radius: 3px 0 0 3px; } .route li:last-child::before { border-radius: 0 3px 3px 0; }
+.route li::after { content: ""; position: absolute; top: 0; left: 0; width: 24px; height: 24px; border-radius: 50%; border: 5px solid var(--mid); background: var(--ground); }
+.route .you::after { border-color: var(--you); background: var(--you-ground); }
+.route p { font-size: 16px; line-height: 1.5; margin-top: 6px; }
+.who { display: inline-block; margin-top: 12px; font-size: 15px; color: var(--soft); } .you .who { color: var(--you); font-weight: 600; }
+
+.board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 48px; align-items: center; }
+.board figure { margin: 0; } .board img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--rule); box-shadow: 0 32px 64px -40px rgb(8 27 54 / .7); }
+figcaption { margin-top: 10px; font-size: 15px; color: var(--soft); }
+.views { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.views button { padding: 0 18px; border-radius: 10px; border: 1px solid var(--link); background: none; color: var(--link); }
+.views button[aria-pressed=true] { background: var(--link); color: var(--ground); }
+
+.say { margin: 32px 0 0; border-top: 1px solid var(--rule); }
+.say div { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr) 92px; gap: 20px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.say dt { font-weight: 600; } .say dd { margin: 0; } .say code { overflow-wrap: anywhere; }
+.say button { width: 92px; border: 1px solid var(--link); border-radius: 10px; background: none; color: var(--link); }
+.say button:hover, .views button:hover { background: var(--link); color: var(--ground); }
+
+.help { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px; align-items: start; margin-top: 28px; }
+details { border-top: 1px solid var(--rule); } details:last-of-type { border-bottom: 1px solid var(--rule); }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; font: 700 20px/1.3 var(--sign); cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; } summary::after { content: "+"; font-size: 28px; color: var(--link); } [open] > summary::after { content: "\2212"; }
+details p { margin: 0 0 16px; } details pre { margin: 0 0 16px; padding: 14px 16px; border-radius: 10px; background: var(--sheet); border: 1px solid var(--rule); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tested { padding: 28px; border-radius: 16px; background: var(--sheet); border: 1px solid var(--rule); }
+.tested ul { margin: 10px 0 20px; padding-left: 20px; } .tested li { margin: 4px 0; } .tested ul:last-child { margin-bottom: 0; }
+footer { margin-top: 96px; padding: 28px 0 40px; border-top: 1px solid var(--rule); }
+footer .in { display: flex; flex-wrap: wrap; gap: 4px 28px; } footer a, footer span { display: inline-flex; align-items: center; min-height: 44px; } footer span { margin-right: auto; }
+
+@media (max-width: 900px) {
+  .rules { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .map { z-index: 1; top: 8px; padding: 14px 6px 12px 14px; } .lanes { --h: 46px; --gap: 8px; padding-right: 76px; } .map svg { width: 76px; stroke-width: 3.5; }
+  .lane { padding: 0 12px; } .lane b { font-size: 16px; line-height: 1.2; } .lane span { font-size: 13px; line-height: 1.3; } .map figcaption { margin-top: 10px; font-size: 14px; }
+  .hero, .board, .help { grid-template-columns: minmax(0, 1fr); } .hero { padding-bottom: 48px; } section { padding-top: 64px; }
+  .route { grid-template-columns: 1fr; } .route li { padding: 0 0 28px 44px; }
+  .route li::before { top: 0; bottom: 0; left: 9px; right: auto; width: 6px; height: auto; } .route li:last-child::before { bottom: 28px; }
+  .say div { grid-template-columns: minmax(0, 1fr) 92px; gap: 4px 16px; } .say dt { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) and (max-height: 700px) { .map { position: static; } }
+@media (max-width: 380px) { .lanes { --h: 64px; } }
+@media (max-width: 560px) { nav { gap: 0 20px; } nav .name { width: 100%; } .copy button { width: 100%; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="in">
+    <nav aria-label="Page">
+      <a class="name" href="#main"><svg viewBox="0 0 64 64" aria-hidden="true" stroke="#eaf2ff" stroke-width="3.5" stroke-linejoin="round"><path d="m32 28 26 13-26 13L6 41z" fill="#1f5fa8"/><path d="m32 19 26 13-26 13L6 32z" fill="#2f7fd6"/><path d="m32 10 26 13-26 13L6 23z" fill="#56b3f8"/></svg>Flutter Blueprint</a>
+      <a href="#work">How it works</a><a href="#commands">Commands</a><a href="#help">Help</a><a href="https://github.com/chayonsinha/flutter-blueprint-kit">GitHub</a>
+    </nav>
+    <div class="hero" id="main">
+      <div>
+        <h1>Flutter apps built to a plan you approved</h1>
+        <p>A plugin for Claude Code and Codex. It sets up the project, keeps each layer in its place, and tracks every change from request to release.</p>
+        <div class="pick" role="radiogroup" aria-label="Your coding assistant">
+          <label><input type="radio" name="host" value="claude" checked><span>Claude Code</span></label>
+          <label><input type="radio" name="host" value="codex"><span>Codex</span></label>
+        </div>
+        <div class="copy"><pre id="install"></pre><button type="button" data-copy="install">Copy</button></div>
+      </div>
+      <div class="drawing">
+        <svg viewBox="14 0 472 670" role="img" aria-label="An app in three stacked layers: presentation is what people see, logic makes decisions, data loads and saves. Firebase and other packages sit underneath.">
+          <g class="layer data"><path d="m250 330 226 115-226 115L24 445z" fill="#1f5fa8"/><text class="t" x="250" y="482" fill="#fff">Data</text><text class="f" x="250" y="508" fill="#fff">Loads and saves</text></g>
+          <g class="layer logic"><path d="m250 170 226 115-226 115L24 285z" fill="#256bb8"/><text class="t" x="250" y="322" fill="#fff">Logic</text><text class="f" x="250" y="348" fill="#fff">Makes decisions</text></g>
+          <g class="layer"><path d="m250 10 226 115-226 115L24 125z" fill="#56b3f8"/><text class="t" x="250" y="138" fill="#0a2242">Presentation</text><text class="f" x="250" y="164" fill="#0a2242">What people see</text></g>
+          <g stroke="#eaf2ff" stroke-width="5" stroke-linecap="round" fill="#eaf2ff"><path d="M24 612h452M24 596v32M476 596v32"/><circle cx="250" cy="612" r="9"/></g>
+          <text x="250" y="656" text-anchor="middle" fill="#eaf2ff" style="font: 18px var(--text)">Firebase and other packages</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="layers"><div class="in">
+    <h2>Every file has one job</h2>
+    <p>Say you ask for a to-do app. Its screens, its decisions and its saved tasks should live in separate places, so changing one doesn't break the others. AI agents can take shortcuts between them. The kit adds a test that catches these shortcuts, so you don't have to spot them in the code.</p>
+    <div class="rules">
+      <figure class="map">
+        <div class="lanes">
+          <div class="lane"><b>Presentation</b><span>The screens people see and tap</span></div>
+          <div class="lane"><b>Logic</b><span>Decides what happens next</span></div>
+          <div class="lane"><b>Data</b><span>Loads and saves information</span></div>
+          <div class="lane"><b>Outside services</b><span>Firebase and other packages</span></div>
+          <svg id="wire" aria-hidden="true"></svg>
+        </div>
+        <figcaption id="says" aria-live="polite"></figcaption>
+      </figure>
+      <div>
+        <h3 class="bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 8.5 7 7m0-7-7 7"/></svg>Shortcuts the test stops</h3>
+        <details name="rule" data-from="0" data-to="2" open><summary>A screen loads its own data</summary><p>It works at first. But if every screen loads data its own way, changing where that data lives means fixing every screen.</p><p><b>What happens instead:</b> The screen asks the logic. The logic gets the data through the data layer.</p><p class="dev">In code: a page imports a repository. The test says: “widgets call BLoC/Cubit methods and events, never repositories, services or backend SDKs.”</p></details>
+        <details name="rule" data-from="1" data-to="3"><summary>The logic talks straight to Firebase</summary><p>Your app’s decisions get tied to one service. Testing them needs Firebase, and switching service later means rewriting them.</p><p><b>What happens instead:</b> The logic asks for what it needs. Only the data layer knows it comes from Firebase.</p><p class="dev">In code: a cubit imports Firestore. The test says: “logic does not depend on UI, navigation or backend SDKs.”</p></details>
+        <details name="rule" data-from="2" data-to="0"><summary>The data code reaches up to a screen</summary><p>Saving shouldn’t depend on what is on screen. Redesign or remove that screen, and saving could break.</p><p><b>What happens instead:</b> The data layer hands back a result. The logic decides what the screen shows.</p><p class="dev">In code: a repository imports a page. The test says: “data implements repository contracts; it never reaches up into state or UI.”</p></details>
+        <h3 class="good"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-7"/></svg>Connections it allows</h3>
+        <details name="rule" data-from="0" data-to="1"><summary>A screen asks the logic to do something</summary><p>Someone taps “Add task”. The screen passes that on, and the logic decides what to do. You can redesign the screen without breaking how tasks work.</p><p class="dev">In code: a page imports a cubit.</p></details>
+        <details name="rule" data-from="2" data-to="1"><summary>The data code follows the logic’s request list</summary><p>The logic keeps a list of what it needs, such as “save this task”. The data layer does each job on it. You can change where tasks are saved without touching the logic.</p><p class="dev">In code: a repository imports the contract it implements.</p></details>
+        <details name="rule" data-from="2" data-to="3"><summary>The data code saves to Firebase</summary><p>This is the one layer that deals with outside services. If Firebase changes, you know where to look.</p><p class="dev">In code: a repository imports Firestore.</p></details>
+      </div>
+    </div>
+  </div></section>
+
+  <section id="work"><div class="in">
+    <h2>You sign off before anything is built</h2>
+    <p>Describe a feature or paste a ticket. If something is unclear, the agent asks instead of guessing. Small fixes take a quick lane with one approval.</p>
+    <ol class="route">
+      <li class="you"><h3>Intent</h3><p>The agent writes down what you want and lists its questions.</p><span class="who">You answer and approve</span></li>
+      <li class="you"><h3>Plan</h3><p>Tasks, files, tests and risks, saved where you can edit them.</p><span class="who">You approve</span></li>
+      <li><h3>Build</h3><p>Agents build one task at a time, on cheaper models where the plan allows.</p><span class="who">Agents work</span></li>
+      <li class="you"><h3>Your review</h3><p>You try the result. Every fix and extra request is logged.</p><span class="who">You accept</span></li>
+      <li class="you"><h3>Release</h3><p>Commit, merge, or start the next branch from this one.</p><span class="who">You choose</span></li>
+    </ol>
+  </div></section>
+
+  <section><div class="in board">
+    <div>
+      <h2>See what needs you</h2>
+      <p>The dashboard is one file in your project. It shows each item's intent, plan, approvals, proof, commits and file changes.</p>
+      <p>It wears your app icon, or a logo, color and name you choose.</p>
+      <div class="views" role="group" aria-label="Screenshot"><button type="button" aria-pressed="true" data-view="work-dashboard">All work</button><button type="button" aria-pressed="false" data-view="work-item">One item</button></div>
+    </div>
+    <figure><img id="shot" src="images/work-dashboard.png" width="1280" height="1000" alt="Dashboard showing three items that need attention and a count of items at each stage"><figcaption>Sample data from a made-up app.</figcaption></figure>
+  </div></section>
+
+  <section id="commands"><div class="in">
+    <h2>What to type</h2>
+    <p>Run these in your app folder. They are written for <span id="hostname">Claude Code</span>; switch assistant at the top of the page.</p>
+    <dl class="say" id="say"></dl>
+    <p><a href="https://github.com/chayonsinha/flutter-blueprint-kit/blob/main/plugins/flutter-blueprint/COMMANDS.md">See every command</a></p>
+  </div></section>
+
+  <section id="help"><div class="in">
+    <h2>Help</h2>
+    <div class="help">
+      <div>
+        <details open><summary>Add it to an app I already have</summary><p>Ask for an adoption audit first. It reports gaps and proposes a phased plan without editing anything. You can keep your own documents and point the kit to them.</p></details>
+        <details><summary>Update to the latest version</summary><p>In Claude Code, run these, then restart it:</p><pre>/plugin marketplace update flutter-blueprint-tools
+/plugin update flutter-blueprint@flutter-blueprint-tools</pre><p>This updates the plugin. To bring an app's own files up to date, run the upgrade command in that app. It shows a plan and waits for your approval.</p></details>
+        <details><summary>The version doesn't change after updating</summary><p>The marketplace may be pinned to an older release, or the project may have its own copy. Run <code>claude plugin list</code> to see each installed copy and its version.</p></details>
+        <details><summary>What it does to my computer</summary><p>The plugin contains documents, with no servers or hooks. Setup writes files into your project folder, and it asks before installing another plugin or making a commit.</p></details>
+        <details><summary>Report a problem</summary><p><a href="https://github.com/chayonsinha/flutter-blueprint-kit/issues/new">Open an issue on GitHub</a> with the command you ran, what you expected and the plugin version. Issues are public, so leave out passwords, keys and private code.</p></details>
+      </div>
+      <aside class="tested">
+        <h3>Tried in real runs</h3>
+        <ul><li>New apps, including GitHub Actions</li><li>Adoption into a live app, documents only</li><li>Tracked work in Claude Code</li></ul>
+      </aside>
+    </div>
+  </div></section>
+</main>
+<footer><div class="in"><a href="https://chayonsinha.com/">By Chayon Sinha</a><span>MIT license</span><a href="https://github.com/chayonsinha/flutter-blueprint-kit/releases">Releases</a><a href="https://github.com/chayonsinha/flutter-blueprint-kit/blob/main/plugins/flutter-blueprint/CHANGELOG.md">Changelog</a><a href="https://github.com/chayonsinha/flutter-blueprint-kit/issues">Issues</a></div></footer>
+<script>
+const $ = id => document.getElementById(id);
+const hosts = {
+  claude: {name: 'Claude Code', skill: '/flutter-blueprint:flutter-project-bootstrap ', run: '/flutter-blueprint:',
+    install: '/plugin marketplace add chayonsinha/flutter-blueprint-kit\n/plugin install flutter-blueprint@flutter-blueprint-tools'},
+  codex: {name: 'Codex', skill: '$flutter-blueprint:flutter-project-bootstrap ', run: '$flutter-blueprint:flutter-project-architecture ',
+    install: 'codex plugin marketplace add chayonsinha/flutter-blueprint-kit\ncodex plugin add flutter-blueprint@flutter-blueprint-tools'},
+};
+const goals = [
+  ['Start a new app', 'skill', 'Create a Flutter task app for Android and iOS.'],
+  ['Check an app I already have', 'skill', 'Audit this app for blueprint adoption. No edits.'],
+  ['Build a feature or fix a bug', 'run', 'work Add task search'],
+  ['Open the dashboard', 'run', 'work board'],
+  ['Review my changes', 'run', 'review'],
+  ['Update an app to the installed version', 'run', 'upgrade'],
+  ['See the full guide', 'run', 'help'],
+];
+async function copy(button, node) {
+  let said = 'Copied';
+  try { await navigator.clipboard.writeText(node.textContent); }
+  catch { getSelection().selectAllChildren(node); said = 'Selected'; }
+  button.textContent = said;
+  setTimeout(() => button.textContent = 'Copy', 2000);
+}
+function show(host) {
+  const h = hosts[host];
+  $('install').textContent = h.install; $('hostname').textContent = h.name;
+  $('say').replaceChildren(...goals.map(([goal, kind, words]) => {
+    const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'), code = document.createElement('code'), last = document.createElement('dd'), b = document.createElement('button');
+    dt.textContent = goal; code.textContent = h[kind] + words; dd.append(code);
+    b.type = 'button'; b.textContent = 'Copy'; b.setAttribute('aria-label', 'Copy command: ' + goal); b.onclick = () => copy(b, code);
+    last.append(b); row.append(dt, dd, last); return row;
+  }));
+}
+document.querySelectorAll('[name=host]').forEach(r => r.onchange = () => show(r.value));
+document.querySelector('[data-copy]').onclick = e => copy(e.target, $('install'));
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('shot').src = 'images/' + b.dataset.view + '.png';
+  $('shot').alt = b.dataset.view === 'work-item' ? 'One work item with its stages, approvals, requirements and proof' : 'Dashboard showing three items that need attention and a count of items at each stage';
+});
+// Opening a rule draws its arrow on the map. Positions come from the layout, so the arrow fits at every width.
+const lanes = [...document.querySelectorAll('.lane')], rules = [...document.querySelectorAll('[data-from]')];
+let shown = rules[0];
+function draw() {
+  const from = lanes[shown.dataset.from], to = lanes[shown.dataset.to], bad = !!shown.querySelector('b');
+  const mid = l => l.offsetTop + l.offsetHeight / 2, a = mid(from), b = mid(to), m = (a + b) / 2, x = $('wire').clientWidth - 32;
+  $('wire').setAttribute('class', bad ? 'no' : 'ok');
+  $('wire').innerHTML = `<circle class="dot" cx="9" cy="${a}" r="3"/><path class="wire" d="M9 ${a}C${x * 1.3} ${a} ${x * 1.3} ${b} 12 ${b}"/><path d="M19 ${b - 8}L10 ${b}l9 8"/><circle class="badge" cx="${x}" cy="${m}" r="14"/><path d="${bad ? `M${x - 5} ${m - 5}l10 10m0-10l-10 10` : `M${x - 6} ${m}l4 5 8-9`}"/>`;
+  lanes.forEach(l => l.classList.toggle('on', l === from || l === to));
+  const name = l => l.querySelector('b').textContent.toLowerCase();
+  $('says').textContent = `${bad ? 'Stopped' : 'Allowed'}: ${name(from)} using ${name(to)}${bad ? ' directly' : ''}.`;
+}
+rules.forEach(r => r.ontoggle = () => { if (r.open) { shown = r; draw(); } });
+addEventListener('resize', draw);
+show('claude'); draw();
+</script>
+</body>
+</html>

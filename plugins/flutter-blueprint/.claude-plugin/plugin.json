@@ -1,6 +1,6 @@
 {
   "name": "flutter-blueprint",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "Bootstrap, build and review Flutter BLoC/Cubit projects: a setup interview, then project docs, memory and tested reference code written into your project folder. Tracks work from request to release with a local dashboard. Asks before installing any other plugin or skill, and before any commit.",
   "author": {
     "name": "Chayon Sinha",
@@ -14,7 +14,7 @@
     "firebase",
     "project-template"
   ],
-  "homepage": "https://github.com/chayonsinha/flutter-blueprint-kit",
+  "homepage": "https://chayonsinha.com/flutter-blueprint/",
   "repository": "https://github.com/chayonsinha/flutter-blueprint-kit",
   "license": "MIT",
   "icon": ".claude-plugin/icon.png"
