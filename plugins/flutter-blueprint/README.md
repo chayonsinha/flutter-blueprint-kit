@@ -20,7 +20,8 @@ in Codex to print the [guide](COMMANDS.md). Append `save` to keep it in
   feedback and copy. Ask “Audit my existing screens against the core UI rules.” The audit never
   edits the app.
 - **Tracked work:** `work` turns a request or ticket into a saved intent, an approved plan, built tasks and
-  a tested result. A local read-only dashboard shows every item, its approvals and its code changes. The
+  a tested result. A local read-only dashboard shows every item, its approvals and its code changes, with your
+  own logo and color ([screenshots](https://github.com/chayonsinha/flutter-blueprint-kit#track-work-from-request-to-release)). The
   rules and the small Dart tool live in your project, so other coding agents can use them too.
 - **`flutter-blueprint-architect` agent:** read-only planning and review.
 - **`flutter-blueprint-builder` agent:** builds one approved task, on a cheaper model when the plan allows.

@@ -118,7 +118,7 @@ real repository URL/revision. Do not copy the whole repository into a single ski
 Follow the runtime's discovery/reload guidance, verify both skill names, then request
 `$flutter-project-bootstrap` in the destination project. Use an available independent
 subagent with the project prompt or the explicitly permitted self-review fallback.
-Standalone copies omit the eleven plugin workflow documents.
+Standalone copies omit the twelve plugin workflow documents.
 
 ## 6. Acceptance checklist
 
