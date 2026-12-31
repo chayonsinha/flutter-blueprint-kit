@@ -1,6 +1,9 @@
 """Behavior of tool/work.dart: approval gates, checks, and the generated dashboard, in disposable Git repos."""
 import json
 import os
+import zlib
+import struct
+import base64
 from pathlib import Path
 import re
 import shutil
@@ -64,6 +67,16 @@ QUICK = """# Quick change: Clipped title
 - Level: low
 - After: none
 """
+
+
+
+def png(color, size=192):
+    """A square, single-color PNG."""
+    def chunk(kind, body):
+        return struct.pack('>I', len(body)) + kind + body + struct.pack('>I', zlib.crc32(kind + body))
+    rows = (b'\0' + bytes(color) * size) * size
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', size, size, 8, 2, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
 
 
 class WorkToolTests(unittest.TestCase):
@@ -442,6 +455,70 @@ class WorkToolTests(unittest.TestCase):
         entry = next(i for i in data['items'] if i['id'] == item)
         self.assertEqual([c['subject'] for c in entry['commits']], ['Add search'])
 
+    def test_dashboard_uses_the_app_icon_and_name(self):
+        self.new()
+        self.assertEqual(self.board()[1]['brand'], {'name': 'App', 'logo': '', 'color': '', 'logoBackground': ''})
+        icons = self.repo / 'ios/Runner/Assets.xcassets/AppIcon.appiconset'
+        icons.mkdir(parents=True)
+        for size in (40, 180, 1024):
+            (icons / f'icon-{size}.png').write_bytes(png((200, 30, 30), size))
+        logo = self.board()[1]['brand']['logo']
+        self.assertEqual(logo, 'data:image/png;base64,' + base64.b64encode(png((200, 30, 30), 180)).decode())
+
+    def test_stock_flutter_icon_is_not_shown_as_the_brand(self):
+        flutter = shutil.which('flutter')
+        if not flutter:
+            self.skipTest('NOT RUN: flutter is required')
+        with tempfile.TemporaryDirectory() as temp:
+            subprocess.run([flutter, 'create', '--no-pub', '--platforms', 'ios,android,web,macos', 'stock'],
+                           cwd=temp, check=True, capture_output=True)
+            for folder in ('ios', 'android', 'web', 'macos'):
+                shutil.copytree(Path(temp) / 'stock' / folder, self.repo / folder)
+        self.new()
+        self.assertEqual(self.board()[1]['brand']['logo'], '')
+
+    def test_customize_sets_logo_color_and_name_and_keeps_other_settings(self):
+        self.new()
+        settings = self.repo / '.project/work/settings.json'
+        data = json.loads(settings.read_text())
+        data['secondApprover'] = True
+        settings.write_text(json.dumps(data))
+        (self.repo / 'assets').mkdir()
+        (self.repo / 'assets/logo.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+        self.work('customize', '--logo', 'assets/logo.svg', '--color', '#0A7', '--name', 'Acme <b>', '--logo-background', '#222222')
+        saved = json.loads(settings.read_text())
+        self.assertTrue(saved['secondApprover'])
+        self.assertEqual(saved['models'], data['models'])
+        brand = self.board()[1]['brand']
+        self.assertTrue(brand['logo'].startswith('data:image/svg+xml;base64,'))
+        self.assertEqual((brand['name'], brand['color'], brand['logoBackground']), ('Acme <b>', '#00aa77', '#222222'))
+        self.work('customize', '--logo', 'none', '--color', 'auto', '--name', '')
+        self.assertEqual(self.board()[1]['brand'], {'name': 'App', 'logo': '', 'color': '', 'logoBackground': '#222222'})
+
+    def test_customize_refuses_values_it_cannot_use(self):
+        self.new()
+        settings = self.repo / '.project/work/settings.json'
+        before = settings.read_text()
+        (self.repo.parent / 'outside.png').write_bytes(png((1, 2, 3)))
+        (self.repo / 'link.png').symlink_to(self.repo.parent / 'outside.png')
+        (self.repo / 'notes.txt').write_text('no')
+        (self.repo / 'huge.png').write_bytes(b'0' * 1_100_000)
+        for args in (['--logo', '../outside.png'], ['--logo', 'link.png'], ['--logo', 'notes.txt'], ['--logo', 'huge.png'],
+                     ['--logo', 'missing.png'], ['--color', 'red'], ['--color', '#12'], []):
+            with self.subTest(args=args):
+                self.work('customize', *args, ok=False)
+        self.assertEqual(settings.read_text(), before)
+
+    def test_missing_logo_is_reported_but_the_board_is_still_written(self):
+        self.new()
+        logo = self.repo / 'logo.png'
+        logo.write_bytes(png((1, 90, 200)))
+        self.work('customize', '--logo', 'logo.png')
+        logo.unlink()
+        _, data = self.board()
+        self.assertEqual(data['brand']['logo'], '')
+        self.assertIn('logo.png', data['problems'][0])
+
     def test_every_view_renders_in_a_browser(self):
         names = ('google-chrome', 'chromium', 'chromium-browser')
         chrome = next(filter(None, map(shutil.which, names)), None)
@@ -457,9 +534,11 @@ class WorkToolTests(unittest.TestCase):
         self.approve(stale, 'intent')
         with self.path(stale, 'intent.md').open('a') as f:
             f.write('\nMore.\n')
+        (self.repo / 'logo.png').write_bytes(png((200, 30, 30)))
+        self.work('customize', '--logo', 'logo.png', '--name', 'Acme')
         self.board()
         page = (self.repo / '.project/work/board.html').as_uri()
-        views = {'': ['Work items', 'Task search', 'Test the result'],
+        views = {'': ['2 items need you', 'Task search', 'Test the result', 'Acme', 'alt="Acme logo"', '--brand: #c81e1e'],
                  f'#{item}': ['Requirements and proof', 'Passed: search_cubit_test.dart', 'No, active tasks only.'],
                  f'#{item}/intent': ['Search finds tasks by title.'],
                  f'#{item}/plan': ['T2: Search screen', 'Done'],

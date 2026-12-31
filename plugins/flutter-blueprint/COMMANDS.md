@@ -23,6 +23,7 @@ blueprint. You can open or save this guide at any time.
 | Continue an item | `/flutter-blueprint:work APP-12` | `$flutter-blueprint:flutter-project-architecture work APP-12` |
 | See who needs to act | `/flutter-blueprint:work status` | `$flutter-blueprint:flutter-project-architecture work status` |
 | Open the dashboard | `/flutter-blueprint:work board` | `$flutter-blueprint:flutter-project-architecture work board` |
+| Use your logo and color | `/flutter-blueprint:work customize the dashboard with assets/logo.png` | `$flutter-blueprint:flutter-project-architecture work customize the dashboard with assets/logo.png` |
 
 The assistant writes down what you want, asks what it doesn't know, and waits for your approval of the
 intent and the plan. Small fixes use a quick lane with one approval. You test the result and confirm it

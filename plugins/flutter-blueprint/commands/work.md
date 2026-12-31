@@ -15,6 +15,8 @@ Request: $ARGUMENTS
 3. Decide what was asked:
    - nothing or `status`: run `dart tool/work.dart status`, say who needs to act on each item, and stop.
    - `board`: run `dart tool/work.dart board --open`, give the file path, and stop.
+   - a new logo, color or name for the dashboard: run `dart tool/work.dart customize` with the options in the
+     guide, using an image inside the project, then give the file path.
    - an item ID, or a description that matches an open item: run `status` for it, read its files and
      continue from its stage.
    - anything else is a new request, pasted ticket or link: suggest a lane and start an item.
