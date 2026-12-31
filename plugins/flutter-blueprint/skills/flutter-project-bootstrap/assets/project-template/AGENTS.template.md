@@ -28,6 +28,13 @@ treat an existing permissive rule as justification to weaken the approved securi
 Architecture docs govern structure; current source/tests establish what is actually implemented.
 Report disagreements, verify them and update stale docs instead of silently choosing convenient text.
 
+## Tracked work
+
+Follow docs/WORKFLOW.md for every change that needs a plan. Start a session with
+`dart tool/work.dart status`. Save the intent and plan, ask instead of guessing, and stop for each approval.
+Record an approval only in the person's own words. Never push, merge, open a pull request, change a ticket or
+release without their yes for that action.
+
 ## Architecture plan and review
 
 Every code change requires the project architect twice: PLAN before edits, REVIEW after edits and

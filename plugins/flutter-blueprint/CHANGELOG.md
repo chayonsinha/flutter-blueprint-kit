@@ -4,6 +4,23 @@
 
 No changes yet.
 
+## 0.10.0 — 2026-12-31
+
+- Tracked work: docs/WORKFLOW.md takes each request or ticket through intent, plan, build, your review and
+  release. Each item is saved in `.project/work/` with its questions, approvals, fixes and proof. Small
+  changes use a quick lane with one approval.
+- `tool/work.dart` creates and checks work items and writes a read-only dashboard with documents, approvals,
+  branch, commits and file changes, including items on other branches. It needs only Dart and Git.
+  Approvals are tied to the exact document text, so later edits need a new approval.
+- Low, mid and high model levels per assistant in `.project/work/settings.json`, and an optional second approver.
+- The optional GitHub Actions workflow runs `dart tool/work.dart check`. Merge it only together with `tool/`.
+- Reference code can be extracted with one command instead of being retyped.
+- Migration: optional for existing projects. Add docs/WORKFLOW.md and `tool/`, then merge the tracked-work
+  sections of AGENTS.md, CHANGE_WORKFLOW.md, MEMORY.md and PROJECT_SETUP.md. Start with new work; old records
+  stay where they are.
+- Kit only: Add the `work` command, the `flutter-blueprint-builder` agent and optional Codex builders. Feature
+  uses tracked work when the project has it; plan, verify and architect reviews know about it.
+
 ## 0.9.0 — 2026-12-31
 
 Field test 3 adopted the kit into a live app

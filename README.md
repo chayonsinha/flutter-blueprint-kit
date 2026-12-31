@@ -17,7 +17,7 @@ with a shared [Codex plugin](#install-codex) and portable skills. Install the la
 For a shared project, pin it at project scope so collaborators get the same version:
 
 ```bash
-claude plugin marketplace add "https://github.com/chayonsinha/flutter-blueprint-kit.git#v0.9.0" --scope project
+claude plugin marketplace add "https://github.com/chayonsinha/flutter-blueprint-kit.git#v0.10.0" --scope project
 claude plugin install flutter-blueprint@flutter-blueprint-tools --scope project
 ```
 
@@ -62,7 +62,7 @@ application.
 
 ## Install (Codex)
 
-Install from GitHub with the Codex CLI. Add `--ref v0.9.0` to the first command to pin a release.
+Install from GitHub with the Codex CLI. Add `--ref v0.10.0` to the first command to pin a release.
 
 ```bash
 codex plugin marketplace add chayonsinha/flutter-blueprint-kit
@@ -159,6 +159,8 @@ update both from the same kit version. Project-local instructions remain the sou
 
 - [Required UI skill setup](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/UI_SKILL_SETUP.md):
   check/install frontend-design for Claude Code and Codex before UI work.
+- [Tracked work](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/WORKFLOW.md):
+  saved intents and plans, approvals, a quick lane, model levels and a local dashboard.
 - [UI design guide](plugins/flutter-blueprint/skills/flutter-project-bootstrap/assets/project-template/docs/DESIGN.md):
   design decisions, twelve core UI rules, optional styling, a screen brief and a read-only audit. Try
   “Audit my current app UI against the core UI rules.”

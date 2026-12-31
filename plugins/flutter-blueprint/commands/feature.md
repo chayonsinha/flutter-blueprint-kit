@@ -20,6 +20,10 @@ For approved UI work, capture the symptom before edits. After edits use `hot_rel
 on the authorized debug target, repeat approved test steps and compare fresh runtime errors
 and widget evidence. Report unobserved outcomes as NOT RUN. Keep all verification steps.
 
+If `docs/WORKFLOW.md` and `tool/work.dart` exist, follow `/flutter-blueprint:work` with this request instead
+of the steps below; it adds saved intents, plans, approvals and history. Otherwise continue here and
+mention that the upgrade workflow can add tracked work.
+
 1. **Check.** Read Feature.md, `.project/memory/CONTEXT.md` and search the code. For a bug fix,
    identify the affected feature, reproduce the problem where possible and plan a regression
    test. An existing feature is expected for a fix. If new functionality already exists or

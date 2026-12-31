@@ -4,7 +4,7 @@ Write the fenced block below to `.github/workflows/ci.yml` in the destination pr
 reformatting, the same line endings (LF) and one final newline. Before any edit, its SHA-256
 must be:
 
-`6b9f30f5c39fb692742ec16e423e24d7fe466f6c8e035fbcf6e290d205b054af`
+`0f5eb6e70e159b9f55f0679b8dad5ef318425e58779ec42bedb57c5c30e7adc8`
 
 When to write it and which edits are allowed afterwards: [INDEX.md](INDEX.md).
 
@@ -57,6 +57,8 @@ jobs:
           if [ -s "$RUNNER_TEMP/changed.txt" ]; then xargs -0 dart format --output=none --set-exit-if-changed <"$RUNNER_TEMP/changed.txt"; fi
       - name: Analyze
         run: flutter analyze
+      - name: Tracked work approvals (docs/WORKFLOW.md)
+        run: dart tool/work.dart check
       - name: Test (includes the architecture layer rules)
         run: flutter test
 

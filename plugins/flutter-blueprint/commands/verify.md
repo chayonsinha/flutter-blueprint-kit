@@ -22,6 +22,7 @@ Record these separately. Always run the required CLI checks below even if MCP re
      (from `git status --porcelain`); do not reformat the whole tree.
    - `flutter analyze`
    - `flutter test` (this includes `test/architecture/layer_rules_test.dart` when it was adopted)
+   - `dart tool/work.dart check` when that file exists
    - the checks `docs/TESTING.md` requires for the changed areas or the requested scope, such as the
      release-script suite or emulator rule tests, when their tools are available.
 3. Report each check as passed, failed (with the relevant output) or NOT RUN with its reason. A

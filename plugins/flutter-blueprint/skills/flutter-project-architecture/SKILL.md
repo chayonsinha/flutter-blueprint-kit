@@ -32,6 +32,7 @@ the regular PLAN or REVIEW when applicable.
 - `help` → `../../commands/help.md` (print the guide, optionally `help save`)
 - `plan` → `../../commands/plan.md` (read-only)
 - `feature` → `../../commands/feature.md` (wait for approval before edits)
+- `work` → `../../commands/work.md` (tracked work: intent, plan, build, review, dashboard)
 - `verify` → `../../commands/verify.md` (checks and evidence only)
 - `review` → `../../commands/review.md` (read-only)
 - `upgrade` → `../../commands/upgrade.md` (plan first, preserve project customizations)
@@ -61,6 +62,12 @@ when available. Preserve project decisions and report any missing guidance.
 For a user-requested audit of existing screens, follow the UI skill loading rules below and
 the current app UI audit in docs/DESIGN.md. This is a read-only assessment independent of
 a diff, prior PLAN or approval verdict.
+
+## Tracked work
+
+When the project has docs/WORKFLOW.md, an item in `.project/work/` holds its approved intent and plan. A PLAN
+request fills that item's plan.md through the caller; a REVIEW compares the diff with its approved intent and
+plan, and treats work that skipped an approval as Blocking. Reviewers never record approvals.
 
 ## PLAN — before code edits
 

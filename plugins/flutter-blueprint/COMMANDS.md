@@ -14,6 +14,21 @@ For a new app, answer the setup interview. For an existing app, review the adopt
 approve the parts you want to merge. Use the workflows below once the project has adopted the
 blueprint. You can open or save this guide at any time.
 
+## Track work from request to release
+
+| Goal | Claude Code | Codex |
+| --- | --- | --- |
+| Start from a request | `/flutter-blueprint:work Add task search` | `$flutter-blueprint:flutter-project-architecture work Add task search` |
+| Start from a ticket | `/flutter-blueprint:work APP-12 <paste the ticket or its link>` | `$flutter-blueprint:flutter-project-architecture work APP-12 <paste the ticket or its link>` |
+| Continue an item | `/flutter-blueprint:work APP-12` | `$flutter-blueprint:flutter-project-architecture work APP-12` |
+| See who needs to act | `/flutter-blueprint:work status` | `$flutter-blueprint:flutter-project-architecture work status` |
+| Open the dashboard | `/flutter-blueprint:work board` | `$flutter-blueprint:flutter-project-architecture work board` |
+
+The assistant writes down what you want, asks what it doesn't know, and waits for your approval of the
+intent and the plan. Small fixes use a quick lane with one approval. You test the result and confirm it
+before it closes. Everything is saved in `.project/work/`; docs/WORKFLOW.md has the rules. With any other
+coding agent, say "Follow docs/WORKFLOW.md for this request". Without one, run `dart tool/work.dart help`.
+
 ## Plan, build and fix
 
 | Goal | Claude Code | Codex |
@@ -22,7 +37,7 @@ blueprint. You can open or save this guide at any time.
 | Build a feature | `/flutter-blueprint:feature Add task search` | `$flutter-blueprint:flutter-project-architecture feature Add task search` |
 | Fix a bug | `/flutter-blueprint:feature Fix duplicate tasks after a double tap. Add a regression test.` | `$flutter-blueprint:flutter-project-architecture feature Fix duplicate tasks after a double tap. Add a regression test.` |
 
-The feature workflow waits for plan approval, implements the change, runs checks, reviews the
+In a project with tracked work, feature follows the same steps as work. Otherwise it waits for plan approval, implements the change, runs checks, reviews the
 diff and updates project records. For a fix, describe what happened and what you expected.
 
 ## Check development tools and a running app

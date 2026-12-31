@@ -12,6 +12,9 @@ evidence depth; it never removes the PLAN/REVIEW gates. Do not re-ask already se
 | Feature | New screen/workflow/entity within approved architecture | Feature acceptance criteria, layer/state/data/UI plan, failure/offline cases, test coverage and memory links |
 | Major | Auth/role boundary, sync/storage migration, platform/minimum-OS change, breaking backend contract, new architecture or risky toolchain upgrade | ADR with alternatives, compatibility, migration/rollback, rollout and validation; resolve material decisions before dependent work |
 
+Track each class except the exemption as a work item in [WORKFLOW.md](WORKFLOW.md): routine changes normally
+use its quick lane; feature and major changes use the full lane.
+
 A one-line rules relaxation can be major. A large set of generated translations may be contained.
 Substantive build/deploy script changes are code changes. Contract-changing documentation is not a
 way to evade review. Changes to governing architecture, security or release contracts require
@@ -31,4 +34,4 @@ Run TESTING.md checks appropriate to the change and mandatory project gates; sma
 waive required checks. Review actual diffs/new files until APPROVE and record review mode honestly.
 Update affected current contracts, features and safe session evidence proportionally. Do not create
 an ADR for every tiny edit; create one when a lasting architecture/tradeoff decision needs explaining.
-No extra approval rounds are required merely for routine choices within existing authorization.
+Beyond the approvals in WORKFLOW.md, no extra rounds are required for routine choices within existing authorization.

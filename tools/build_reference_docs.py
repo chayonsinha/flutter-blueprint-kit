@@ -26,6 +26,8 @@ DESTINATIONS = {
 }
 DESTINATIONS['analysis_options.yaml'] = ('analysis_options.yaml',
                                          'always: merged into the generated file (docs/FLUTTER_BLUEPRINT.md)')
+for _tool in ('tool/work.dart', 'tool/work_board.dart'):
+    DESTINATIONS[_tool] = (_tool, 'always: tracked work and its dashboard (docs/WORKFLOW.md)')
 ALWAYS = 'always: reference code (docs/FLUTTER_BLUEPRINT.md)'
 # Plugin-side names. The plugin directory flags plugin files whose names appear in shell commands, so
 # a copy never carries its file's own name (`build.sh.md` would match `./build.sh`).
@@ -42,6 +44,8 @@ DOC_NAMES = {
     'scripts/build.sh': 'release-script',
     'scripts/tests/build_sh_test.sh': 'release-script-scenarios',
     '.github/workflows/ci.yml': 'github-actions-workflow',
+    'tool/work.dart': 'work-tracker',
+    'tool/work_board.dart': 'work-dashboard-page',
 }
 
 
@@ -92,8 +96,10 @@ documents. The kit's own tests analyze and run the originals; each file below ca
 INDEX_TAIL = """
 ## Writing a reference file
 
-1. Read the reference file and write its fenced block to the destination path exactly: same bytes,
-   LF line endings, one final newline. Do not reformat, reflow or "fix" anything while copying.
+1. Write the reference file's fenced block to the destination path exactly: same bytes, LF line endings,
+   one final newline. Do not reformat, reflow or "fix" anything. Extracting it is faster and safer than
+   retyping it, and long files need not be read first. On macOS, Linux or WSL:
+   `awk '/^````/{n++; next} n==1' <reference file> > <destination>`.
 2. Compute the written file's SHA-256 with the host's tool (`shasum -a 256 <path>` on macOS,
    `sha256sum <path>` on Linux, `Get-FileHash -Algorithm SHA256 <path>` in PowerShell) and compare it
    with the reference file's full hash. On a mismatch, write the file again from the block and recheck;
