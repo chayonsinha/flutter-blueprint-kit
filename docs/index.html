@@ -3,26 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'">
 <title>Flutter Blueprint</title>
-<meta name="description" content="A plugin for Claude Code and Codex that sets up Flutter projects, keeps their layers honest and tracks each change from request to release.">
+<meta name="description" content="A plugin for Claude Code and Codex that sets up Flutter projects, waits for your approval on every plan and tracks each change from request to release.">
 <link rel="canonical" href="https://chayonsinha.com/flutter-blueprint/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chayonsinha.com/flutter-blueprint/">
 <meta property="og:title" content="Flutter Blueprint">
-<meta property="og:description" content="A plugin for Claude Code and Codex that sets up Flutter projects, keeps their layers honest and tracks each change from request to release.">
+<meta property="og:description" content="A plugin for Claude Code and Codex that sets up Flutter projects, waits for your approval on every plan and tracks each change from request to release.">
 <meta property="og:image" content="https://chayonsinha.com/flutter-blueprint/images/work-dashboard.png">
 <meta property="og:image:alt" content="The Flutter Blueprint work dashboard">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23102e55'/%3E%3Cg stroke='%23eaf2ff' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='m32 28 20 10-20 10-20-10z' fill='%231f5fa8'/%3E%3Cpath d='m32 21 20 10-20 10-20-10z' fill='%232f7fd6'/%3E%3Cpath d='m32 14 20 10-20 10-20-10z' fill='%2356b3f8'/%3E%3C/g%3E%3C/svg%3E">
 <style>
-/* Colors come from the plugin icon; type matches the work dashboard. */
+/* Headings: a subset of Saira SemiCondensed SemiBold, renamed. Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), SIL Open Font License 1.1, https://openfontlicense.org */
+@font-face { font-family: "Blueprint Sign"; font-weight: 600 700; src: url(data:font/woff2;base64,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) format("woff2"); }
+/* Colors come from the plugin icon. Amber always means it is your turn. */
 :root {
   color-scheme: light dark;
-  --deep: #102e55; --line: #2b5c97; --top: #56b3f8; --mid: #2f7fd6; --low: #1f5fa8; --chalk: #eaf2ff;
+  --deep: #102e55; --line: #2b5c97; --top: #56b3f8; --mid: #2f7fd6; --low: #1f5fa8; --chalk: #eaf2ff; --amber: #ffc069;
   --ground: #f2f6fc; --sheet: #ffffff; --ink: #10233f; --soft: #4a5d7a; --rule: #cfdbec; --link: #1a5aa6;
   --good: #167350; --bad: #b3261e; --you: #8f4e00; --you-ground: #ffeccf;
-  --sign: "DIN Alternate", Bahnschrift, "Roboto Condensed", "Ubuntu Condensed", "Avenir Next", "Segoe UI", sans-serif;
+  --sign: "Blueprint Sign", "DIN Alternate", Bahnschrift, "Avenir Next", "Segoe UI", sans-serif;
   --text: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Ubuntu, system-ui, sans-serif;
   --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
@@ -62,18 +64,33 @@ nav .name { font: 700 22px var(--sign); margin-right: auto; } nav svg { width: 4
 .pick span { display: grid; place-items: center; min-height: 44px; padding: 0 18px; border-radius: 8px; font-weight: 600; }
 .pick input:checked + span { background: var(--chalk); color: var(--deep); }
 .pick input:focus-visible + span { outline: 3px solid var(--top); outline-offset: 2px; }
+main .pick { margin-top: 24px; border-color: var(--rule); background: var(--sheet); } main .pick input:checked + span { background: var(--link); color: var(--ground); }
 .copy { display: grid; gap: 8px; justify-items: start; margin-top: 12px; }
 .copy pre { width: 100%; margin: 0; padding: 14px 16px; border-radius: 10px; background: #081b36; color: var(--chalk); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
 .copy button { width: 120px; border: 0; border-radius: 10px; background: var(--top); color: #0a2242; }
 .copy button:hover { background: #7cc6ff; }
 
-.drawing svg { display: block; width: 100%; max-width: 500px; margin: 0 auto; }
-.layer path { stroke: var(--chalk); stroke-width: 7; stroke-linejoin: round; }
-.layer .t { font: 700 27px var(--sign); } .layer .f { font: 17px var(--text); } .layer text { text-anchor: middle; }
+.sheet { max-width: 560px; width: 100%; justify-self: end; border: 2px solid var(--chalk); outline: 1px solid var(--line); outline-offset: 6px; background: var(--deep); }
+.sheet > * { padding: 20px 24px; }
+.sheet h2 { font-size: 30px; } .sheet .ask p { font-size: 17px; margin-top: 6px; }
+.draft { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 20px; align-items: center; border-top: 1px solid var(--line); }
+.draft ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.draft li { position: relative; padding-left: 34px; line-height: 1.35; } .draft li b { display: block; font-weight: 600; } .draft li span { font-size: 15px; color: #b9cdea; }
+.draft li::before { content: ""; position: absolute; left: 0; top: 5px; width: 22px; height: 12px; background: var(--c); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.draft .p { --c: var(--top); --n: 2; } .draft .l { --c: #3a86dc; --n: 1; } .draft .d { --c: #2467b5; --n: 0; }
+.draft svg { display: block; width: 100%; } .draft path { stroke: var(--chalk); stroke-width: 3; stroke-linejoin: round; }
+.ghost { fill: none; stroke-dasharray: 5 7; opacity: .6; } .built { fill: var(--c); opacity: 0; transform: translateY(-26px); }
+.sign { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; border-top: 2px solid var(--chalk); }
+.sign div { flex: 1; border-bottom: 1px solid var(--chalk); display: flex; align-items: end; gap: 12px; min-height: 48px; } .sign span { font-size: 15px; padding-bottom: 4px; white-space: nowrap; }
+.sign svg { width: 100%; max-width: 170px; min-width: 0; } .sign path { fill: none; stroke: var(--amber); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.1; }
+#approve { padding: 0 20px; border: 0; border-radius: 10px; background: var(--amber); color: #2e1d00; } #approve:hover { background: #ffd08c; }
+.hero #state { max-width: none; margin: 0; font-size: 16px; border-top: 1px solid var(--line); }
+.approved .built { opacity: 1; transform: none; } .approved .sign path { stroke-dashoffset: 0; } .approved #approve { background: none; color: var(--chalk); box-shadow: inset 0 0 0 1px #7fa6d6; }
 @media (prefers-reduced-motion: no-preference) {
-  .layer { animation: part .9s cubic-bezier(.2, .8, .2, 1) backwards .15s; } .logic { --y: -96px; } .data { --y: -192px; }
-  @keyframes part { from { transform: translateY(var(--y, 0)); } }
+  .approved .sign path { transition: stroke-dashoffset .7s ease-out; }
+  .approved .built { transition: opacity .25s, transform .5s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(.7s + var(--n) * .28s); }
 }
+
 .rules { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 56px; align-items: start; margin-top: 36px; }
 .map { position: sticky; top: 24px; margin: 0; padding: 28px 12px 24px 28px; border-radius: 16px; color: var(--chalk); background:
   linear-gradient(rgb(86 141 206 / .13) 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(90deg, rgb(86 141 206 / .13) 1px, transparent 1px) 0 0 / 32px 32px, var(--deep); }
@@ -103,6 +120,16 @@ section { padding: 80px 0 0; }
 .route p { font-size: 16px; line-height: 1.5; margin-top: 6px; }
 .who { display: inline-block; margin-top: 12px; font-size: 15px; color: var(--soft); } .you .who { color: var(--you); font-weight: 600; }
 
+/* The flow plays once in view. Without script, or with reduced motion, the plain steps stay. */
+.flow { position: relative; } .item, .flow #play { display: none; }
+.live .item { display: block; position: absolute; z-index: 1; top: 0; left: 0; padding: 5px 12px; border-radius: 8px; font-weight: 600; font-size: 15px; line-height: 1.4; white-space: nowrap; background: var(--link); color: var(--ground); opacity: 0; transition: transform .6s cubic-bezier(.5, 0, .2, 1), background-color .2s, opacity .3s; }
+.live .item.on { opacity: 1; } .live .item.wait { background: var(--amber); color: #2e1d00; } .live .item::after { content: ""; position: absolute; left: 7px; top: 100%; border: 5px solid transparent; border-top-color: var(--link); } .live .item.wait::after { border-top-color: var(--amber); }
+.live .route { padding-top: 46px; margin-top: 28px; }
+.live .route li::before { background: linear-gradient(var(--mid), var(--mid)) no-repeat 0 0 / 0 100% var(--rule); transition: background-size .6s cubic-bezier(.5, 0, .2, 1); } .live .route .past::before { background-size: 100% 100%; }
+.live .route li::after { transition: background-color .3s, box-shadow .3s; } .live .route .now::after { box-shadow: 0 0 0 6px color-mix(in srgb, var(--mid) 28%, transparent); } .live .route .you.now::after { box-shadow: 0 0 0 6px color-mix(in srgb, var(--amber) 55%, transparent); }
+.live .route .ticked::after { background: var(--mid); } .live .route .you.ticked::after { background: var(--you); }
+.live #play { display: block; margin-top: 28px; min-width: 120px; padding: 0 18px; border: 1px solid var(--link); border-radius: 10px; background: none; color: var(--link); } #play:hover { background: var(--link); color: var(--ground); }
+
 .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 48px; align-items: center; }
 .board figure { margin: 0; } .board img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--rule); box-shadow: 0 32px 64px -40px rgb(8 27 54 / .7); }
 figcaption { margin-top: 10px; font-size: 15px; color: var(--soft); }
@@ -111,18 +138,18 @@ figcaption { margin-top: 10px; font-size: 15px; color: var(--soft); }
 .views button[aria-pressed=true] { background: var(--link); color: var(--ground); }
 
 .say { margin: 32px 0 0; border-top: 1px solid var(--rule); }
+.more { border-top: 0; } .more .say { margin: 0 0 20px; }
 .say div { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr) 92px; gap: 20px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--rule); }
 .say dt { font-weight: 600; } .say dd { margin: 0; } .say code { overflow-wrap: anywhere; }
 .say button { width: 92px; border: 1px solid var(--link); border-radius: 10px; background: none; color: var(--link); }
 .say button:hover, .views button:hover { background: var(--link); color: var(--ground); }
 
-.help { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px; align-items: start; margin-top: 28px; }
+.help { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 24px 48px; align-items: start; }
 details { border-top: 1px solid var(--rule); } details:last-of-type { border-bottom: 1px solid var(--rule); }
 summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; font: 700 20px/1.3 var(--sign); cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; } summary::after { content: "+"; font-size: 28px; color: var(--link); } [open] > summary::after { content: "\2212"; }
 details p { margin: 0 0 16px; } details pre { margin: 0 0 16px; padding: 14px 16px; border-radius: 10px; background: var(--sheet); border: 1px solid var(--rule); white-space: pre-wrap; overflow-wrap: anywhere; }
-.tested { padding: 28px; border-radius: 16px; background: var(--sheet); border: 1px solid var(--rule); }
-.tested ul { margin: 10px 0 20px; padding-left: 20px; } .tested li { margin: 4px 0; } .tested ul:last-child { margin-bottom: 0; }
+.help ul { margin: 0 0 16px; padding-left: 20px; }
 footer { margin-top: 96px; padding: 28px 0 40px; border-top: 1px solid var(--rule); }
 footer .in { display: flex; flex-wrap: wrap; gap: 4px 28px; } footer a, footer span { display: inline-flex; align-items: center; min-height: 44px; } footer span { margin-right: auto; }
 
@@ -130,14 +157,15 @@ footer .in { display: flex; flex-wrap: wrap; gap: 4px 28px; } footer a, footer s
   .rules { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .map { z-index: 1; top: 8px; padding: 14px 6px 12px 14px; } .lanes { --h: 46px; --gap: 8px; padding-right: 76px; } .map svg { width: 76px; stroke-width: 3.5; }
   .lane { padding: 0 12px; } .lane b { font-size: 16px; line-height: 1.2; } .lane span { font-size: 13px; line-height: 1.3; } .map figcaption { margin-top: 10px; font-size: 14px; }
-  .hero, .board, .help { grid-template-columns: minmax(0, 1fr); } .hero { padding-bottom: 48px; } section { padding-top: 64px; }
+  .hero, .board, .help { grid-template-columns: minmax(0, 1fr); } .hero { padding-bottom: 48px; } .sheet { justify-self: center; } section { padding-top: 64px; }
   .route { grid-template-columns: 1fr; } .route li { padding: 0 0 28px 44px; }
   .route li::before { top: 0; bottom: 0; left: 9px; right: auto; width: 6px; height: auto; } .route li:last-child::before { bottom: 28px; }
+  .live .route { padding-top: 0; } .live .route li::before { background-size: 100% 0; } .live .item { left: auto; right: 0; font-size: 14px; } .live .item::after { left: -10px; top: 9px; border-color: transparent; border-right-color: var(--link); } .live .item.wait::after { border-color: transparent; border-right-color: var(--amber); }
   .say div { grid-template-columns: minmax(0, 1fr) 92px; gap: 4px 16px; } .say dt { grid-column: 1 / -1; }
 }
 @media (max-width: 900px) and (max-height: 700px) { .map { position: static; } }
-@media (max-width: 380px) { .lanes { --h: 64px; } }
-@media (max-width: 560px) { nav { gap: 0 20px; } nav .name { width: 100%; } .copy button { width: 100%; } }
+@media (max-width: 380px) { .live .item { padding: 5px 8px; font-size: 13px; } .lanes { --h: 64px; } }
+@media (max-width: 560px) { nav { gap: 0; justify-content: space-between; } nav .name { width: 100%; } nav a:not(.name) { font-size: 15px; } .sheet > * { padding: 16px; } .sheet h2 { font-size: 26px; } .draft { grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; } .draft ul { gap: 14px; } .draft li { padding-left: 30px; } .sign { flex-wrap: wrap; } .sign div { flex-basis: 100%; } #approve { width: 100%; } .hero #state { min-height: 82px; } .copy button { width: 100%; } }
 </style>
 </head>
 <body>
@@ -151,26 +179,61 @@ footer .in { display: flex; flex-wrap: wrap; gap: 4px 28px; } footer a, footer s
     <div class="hero" id="main">
       <div>
         <h1>Flutter apps built to a plan you approved</h1>
-        <p>A plugin for Claude Code and Codex. It sets up the project, keeps each layer in its place, and tracks every change from request to release.</p>
+        <p>A plugin for Claude Code and Codex. You say what you want and approve the plan. Your agent builds it, and every change is tracked from request to release.</p>
         <div class="pick" role="radiogroup" aria-label="Your coding assistant">
           <label><input type="radio" name="host" value="claude" checked><span>Claude Code</span></label>
           <label><input type="radio" name="host" value="codex"><span>Codex</span></label>
         </div>
         <div class="copy"><pre id="install"></pre><button type="button" data-copy="install">Copy</button></div>
       </div>
-      <div class="drawing">
-        <svg viewBox="14 0 472 670" role="img" aria-label="An app in three stacked layers: presentation is what people see, logic makes decisions, data loads and saves. Firebase and other packages sit underneath.">
-          <g class="layer data"><path d="m250 330 226 115-226 115L24 445z" fill="#1f5fa8"/><text class="t" x="250" y="482" fill="#fff">Data</text><text class="f" x="250" y="508" fill="#fff">Loads and saves</text></g>
-          <g class="layer logic"><path d="m250 170 226 115-226 115L24 285z" fill="#256bb8"/><text class="t" x="250" y="322" fill="#fff">Logic</text><text class="f" x="250" y="348" fill="#fff">Makes decisions</text></g>
-          <g class="layer"><path d="m250 10 226 115-226 115L24 125z" fill="#56b3f8"/><text class="t" x="250" y="138" fill="#0a2242">Presentation</text><text class="f" x="250" y="164" fill="#0a2242">What people see</text></g>
-          <g stroke="#eaf2ff" stroke-width="5" stroke-linecap="round" fill="#eaf2ff"><path d="M24 612h452M24 596v32M476 596v32"/><circle cx="250" cy="612" r="9"/></g>
-          <text x="250" y="656" text-anchor="middle" fill="#eaf2ff" style="font: 18px var(--text)">Firebase and other packages</text>
-        </svg>
+      <div class="sheet" id="sheet" role="group" aria-labelledby="plan">
+        <div class="ask"><h2 id="plan">Plan: add task search</h2><p>You asked: “Let me find a task by typing part of its name.”</p></div>
+        <div class="draft">
+          <ul>
+            <li class="p"><b>Put a search box above the list</b><span>What people see</span></li>
+            <li class="l"><b>Decide which tasks match</b><span>How the app decides</span></li>
+            <li class="d"><b>Look through the saved tasks</b><span>Where tasks are kept</span></li>
+          </ul>
+          <svg viewBox="0 0 200 236" aria-hidden="true">
+            <g transform="translate(0 132)"><path class="ghost" d="M100 4 196 52 100 100 4 52z"/><path class="built d" d="M100 4 196 52 100 100 4 52z"/></g>
+            <g transform="translate(0 66)"><path class="ghost" d="M100 4 196 52 100 100 4 52z"/><path class="built l" d="M100 4 196 52 100 100 4 52z"/></g>
+            <g><path class="ghost" d="M100 4 196 52 100 100 4 52z"/><path class="built p" d="M100 4 196 52 100 100 4 52z"/></g>
+          </svg>
+        </div>
+        <div class="sign">
+          <div><span>Approved by</span><svg viewBox="0 0 170 44" aria-hidden="true"><path pathLength="1" d="M8 30C20 4 32 2 28 18S14 42 22 36 44 14 48 18 38 34 46 33 62 16 65 19 58 33 66 32 80 12 86 8 74 36 84 33 100 18 106 20 100 34 110 31 132 20 162 22"/></svg></div>
+          <button type="button" id="approve">Approve plan</button>
+        </div>
+        <p id="state" aria-live="polite">Nothing is built until you approve it.</p>
       </div>
     </div>
   </div>
 </header>
 <main>
+  <section id="work"><div class="in">
+    <h2>You sign off before anything is built</h2>
+    <p>Describe a feature or paste a ticket. If something is unclear, the agent asks instead of guessing. Small fixes take a quick lane with one approval.</p>
+    <div class="flow" id="flow"><span class="item" id="item" aria-hidden="true"></span>
+    <ol class="route">
+      <li class="you"><h3>Intent</h3><p>The agent writes down what you want and lists its questions.</p><span class="who">You answer and approve</span></li>
+      <li class="you"><h3>Plan</h3><p>Tasks, files, tests and risks, saved where you can edit them.</p><span class="who">You approve</span></li>
+      <li><h3>Build</h3><p>Agents build one task at a time, on cheaper models where the plan allows.</p><span class="who">Agents work</span></li>
+      <li class="you"><h3>Your review</h3><p>You try the result. Every fix and extra request is logged.</p><span class="who">You accept</span></li>
+      <li class="you"><h3>Release</h3><p>Commit, merge, or start the next branch from this one.</p><span class="who">You choose</span></li>
+    </ol>
+    <button type="button" id="play" hidden>Pause</button></div>
+  </div></section>
+
+  <section><div class="in board">
+    <div>
+      <h2>See what needs you</h2>
+      <p>The dashboard is one file in your project. It shows each item's intent, plan, approvals, proof, commits and file changes.</p>
+      <p>It wears your app icon, or a logo, color and name you choose.</p>
+      <div class="views" role="group" aria-label="Screenshot"><button type="button" aria-pressed="true" data-view="work-dashboard">All work</button><button type="button" aria-pressed="false" data-view="work-item">One item</button></div>
+    </div>
+    <figure><img id="shot" src="images/work-dashboard.png" width="1280" height="1000" alt="Dashboard showing three items that need attention and a count of items at each stage"><figcaption>Sample data from a made-up app.</figcaption></figure>
+  </div></section>
+
   <section id="layers"><div class="in">
     <h2>Every file has one job</h2>
     <p>Say you ask for a to-do app. Its screens, its decisions and its saved tasks should live in separate places, so changing one doesn't break the others. AI agents can take shortcuts between them. The kit adds a test that catches these shortcuts, so you don't have to spot them in the code.</p>
@@ -198,50 +261,32 @@ footer .in { display: flex; flex-wrap: wrap; gap: 4px 28px; } footer a, footer s
     </div>
   </div></section>
 
-  <section id="work"><div class="in">
-    <h2>You sign off before anything is built</h2>
-    <p>Describe a feature or paste a ticket. If something is unclear, the agent asks instead of guessing. Small fixes take a quick lane with one approval.</p>
-    <ol class="route">
-      <li class="you"><h3>Intent</h3><p>The agent writes down what you want and lists its questions.</p><span class="who">You answer and approve</span></li>
-      <li class="you"><h3>Plan</h3><p>Tasks, files, tests and risks, saved where you can edit them.</p><span class="who">You approve</span></li>
-      <li><h3>Build</h3><p>Agents build one task at a time, on cheaper models where the plan allows.</p><span class="who">Agents work</span></li>
-      <li class="you"><h3>Your review</h3><p>You try the result. Every fix and extra request is logged.</p><span class="who">You accept</span></li>
-      <li class="you"><h3>Release</h3><p>Commit, merge, or start the next branch from this one.</p><span class="who">You choose</span></li>
-    </ol>
-  </div></section>
-
-  <section><div class="in board">
-    <div>
-      <h2>See what needs you</h2>
-      <p>The dashboard is one file in your project. It shows each item's intent, plan, approvals, proof, commits and file changes.</p>
-      <p>It wears your app icon, or a logo, color and name you choose.</p>
-      <div class="views" role="group" aria-label="Screenshot"><button type="button" aria-pressed="true" data-view="work-dashboard">All work</button><button type="button" aria-pressed="false" data-view="work-item">One item</button></div>
-    </div>
-    <figure><img id="shot" src="images/work-dashboard.png" width="1280" height="1000" alt="Dashboard showing three items that need attention and a count of items at each stage"><figcaption>Sample data from a made-up app.</figcaption></figure>
-  </div></section>
-
   <section id="commands"><div class="in">
     <h2>What to type</h2>
-    <p>Run these in your app folder. They are written for <span id="hostname">Claude Code</span>; switch assistant at the top of the page.</p>
+    <p>Run these in your app folder.</p>
+    <div class="pick" role="radiogroup" aria-label="Show commands for">
+      <label><input type="radio" name="host2" value="claude" checked><span>Claude Code</span></label>
+      <label><input type="radio" name="host2" value="codex"><span>Codex</span></label>
+    </div>
     <dl class="say" id="say"></dl>
-    <p><a href="https://github.com/chayonsinha/flutter-blueprint-kit/blob/main/plugins/flutter-blueprint/COMMANDS.md">See every command</a></p>
+    <details class="more"><summary>More commands</summary>
+      <dl class="say" id="say-more"></dl>
+      <p><a href="https://github.com/chayonsinha/flutter-blueprint-kit/blob/main/plugins/flutter-blueprint/COMMANDS.md">See every command</a></p>
+    </details>
   </div></section>
 
   <section id="help"><div class="in">
-    <h2>Help</h2>
     <div class="help">
+      <h2>Help</h2>
       <div>
         <details open><summary>Add it to an app I already have</summary><p>Ask for an adoption audit first. It reports gaps and proposes a phased plan without editing anything. You can keep your own documents and point the kit to them.</p></details>
         <details><summary>Update to the latest version</summary><p>In Claude Code, run these, then restart it:</p><pre>/plugin marketplace update flutter-blueprint-tools
 /plugin update flutter-blueprint@flutter-blueprint-tools</pre><p>This updates the plugin. To bring an app's own files up to date, run the upgrade command in that app. It shows a plan and waits for your approval.</p></details>
         <details><summary>The version doesn't change after updating</summary><p>The marketplace may be pinned to an older release, or the project may have its own copy. Run <code>claude plugin list</code> to see each installed copy and its version.</p></details>
         <details><summary>What it does to my computer</summary><p>The plugin contains documents, with no servers or hooks. Setup writes files into your project folder, and it asks before installing another plugin or making a commit.</p></details>
+        <details><summary>What has been tried so far</summary><p>The plugin has been used in real runs to:</p><ul><li>Create new apps, including GitHub Actions</li><li>Adopt a live app, documents only</li><li>Track work in Claude Code</li></ul></details>
         <details><summary>Report a problem</summary><p><a href="https://github.com/chayonsinha/flutter-blueprint-kit/issues/new">Open an issue on GitHub</a> with the command you ran, what you expected and the plugin version. Issues are public, so leave out passwords, keys and private code.</p></details>
       </div>
-      <aside class="tested">
-        <h3>Tried in real runs</h3>
-        <ul><li>New apps, including GitHub Actions</li><li>Adoption into a live app, documents only</li><li>Tracked work in Claude Code</li></ul>
-      </aside>
     </div>
   </div></section>
 </main>
@@ -272,21 +317,57 @@ async function copy(button, node) {
 }
 function show(host) {
   const h = hosts[host];
-  $('install').textContent = h.install; $('hostname').textContent = h.name;
-  $('say').replaceChildren(...goals.map(([goal, kind, words]) => {
+  $('install').textContent = h.install;
+  const rows = goals.map(([goal, kind, words]) => {
     const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'), code = document.createElement('code'), last = document.createElement('dd'), b = document.createElement('button');
     dt.textContent = goal; code.textContent = h[kind] + words; dd.append(code);
     b.type = 'button'; b.textContent = 'Copy'; b.setAttribute('aria-label', 'Copy command: ' + goal); b.onclick = () => copy(b, code);
     last.append(b); row.append(dt, dd, last); return row;
-  }));
+  });
+  $('say').replaceChildren(...rows.slice(0, 3)); $('say-more').replaceChildren(...rows.slice(3));
 }
-document.querySelectorAll('[name=host]').forEach(r => r.onchange = () => show(r.value));
+const picks = document.querySelectorAll('.pick input');
+picks.forEach(r => r.onchange = () => { picks.forEach(p => p.checked = p.value === r.value); show(r.value); });
+$('approve').onclick = () => {
+  const yes = $('sheet').classList.toggle('approved');
+  $('approve').textContent = yes ? 'Undo approval' : 'Approve plan';
+  $('state').textContent = yes ? 'Approved. The agent builds it, then you try it.' : 'Nothing is built until you approve it.';
+};
 document.querySelector('[data-copy]').onclick = e => copy(e.target, $('install'));
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x === b));
   $('shot').src = 'images/' + b.dataset.view + '.png';
   $('shot').alt = b.dataset.view === 'work-item' ? 'One work item with its stages, approvals, requirements and proof' : 'Dashboard showing three items that need attention and a count of items at each stage';
 });
+// One piece of work moves along the steps: it waits at the amber ones and runs through Build on its own.
+const steps = [...document.querySelectorAll('.route li')], item = $('item'), play = $('play');
+const says = [['2 questions', 'Answered'], ['Plan is ready', 'Approved'], ['Task 1 of 3', 'Task 2 of 3', 'Task 3 of 3'], ['Ready to try', 'Accepted'], ['Merge it?', 'Released']];
+const beats = says.flatMap((words, step) => words.map((word, n) => ({word, step, first: !n, last: n === words.length - 1})));
+let beat = 0, timer;
+function place() {
+  const li = steps[beats[Math.max(0, beat - 1)].step];
+  item.style.transform = matchMedia('(max-width: 900px)').matches ? `translateY(${li.offsetTop}px)` : `translateX(${li.offsetLeft}px)`;
+}
+function tick() {
+  if (beat === beats.length) { play.textContent = 'Play again'; timer = 0; return; }
+  const {word, step, first, last} = beats[beat], li = steps[step], yours = li.classList.contains('you');
+  // On a phone the steps are taller than the screen, so wait for the reader to reach the next one.
+  if (li.getBoundingClientRect().top > innerHeight * .8) { timer = setTimeout(tick, 250); return; }
+  beat++;
+  steps.forEach((s, i) => { s.classList.toggle('past', i < step || (last && step === steps.length - 1)); s.classList.toggle('now', i === step && !(last && yours)); s.classList.toggle('ticked', i < step || (i === step && last)); });
+  item.textContent = word; item.className = 'item on' + (yours && first ? ' wait' : ''); place();
+  timer = setTimeout(tick, yours && first ? 1700 : 1000);
+}
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  $('flow').classList.add('live'); play.hidden = false;
+  new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { o.disconnect(); tick(); } }, {rootMargin: '0px 0px -35% 0px'}).observe(steps[0]);
+  play.onclick = () => {
+    if (timer) { clearTimeout(timer); timer = 0; play.textContent = 'Continue'; return; }
+    if (beat === beats.length) { beat = 0; if (steps[0].getBoundingClientRect().top < 60) $('flow').scrollIntoView({block: 'center'}); }
+    play.textContent = 'Pause'; tick();
+  };
+  addEventListener('resize', place);
+}
 // Opening a rule draws its arrow on the map. Positions come from the layout, so the arrow fits at every width.
 const lanes = [...document.querySelectorAll('.lane')], rules = [...document.querySelectorAll('[data-from]')];
 let shown = rules[0];
